@@ -49,6 +49,9 @@ async function main() {
       filename text primary key,
       applied_at timestamptz not null default now()
     );
+    -- Internal bookkeeping: no policies, so the Data API (anon/authenticated)
+    -- cannot touch it. The table owner used here bypasses RLS.
+    alter table _migrations enable row level security;
   `);
 
   // Bootstrap: si la base de datos ya tenia el esquema de 0001_init.sql
