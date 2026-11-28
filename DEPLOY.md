@@ -38,7 +38,7 @@ git push -u origin main
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production, Preview, Development | Sí |
 | `SUPABASE_SERVICE_ROLE_KEY` | Production, Preview, Development | Sí (IA + API) |
 | `GROQ_API_KEY` | Production, Preview, Development | Sí (si usas Groq) |
-| `GROQ_MODEL` | Production, Preview, Development | Opcional (`llama-3.3-70b-versatile`) |
+| `GROQ_MODEL` | Production, Preview, Development | Opcional (`openai/gpt-oss-120b`) |
 | `OPENAI_API_KEY` | Production, Preview, Development | Solo si no usas Groq |
 
 Copia los valores desde tu `.env.local` local.

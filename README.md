@@ -41,7 +41,7 @@ Rellena `.env.local` con las claves de Supabase y, para la generación con IA:
 ```env
 # Groq (recomendado, gratis con límites) — https://console.groq.com/keys
 GROQ_API_KEY=gsk_...
-GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_MODEL=openai/gpt-oss-120b
 
 # Alternativa opcional
 OPENAI_API_KEY=
