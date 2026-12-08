@@ -1,117 +1,117 @@
-# Despliegue en Vercel — Deutschlernen
+# Deploying to Vercel — Deutschlernen
 
-Guía paso a paso para publicar la app y conectarla a tu dominio (ej. `deutsch.arkapp.com` si el raíz ya está ocupado).
+Step-by-step guide to publish the app and connect it to your domain (e.g. `deutsch.arkapp.com` if the root is already taken).
 
-## Requisitos previos
+## Prerequisites
 
-- Cuenta en [vercel.com](https://vercel.com)
-- Proyecto Supabase ya creado (el que usas en local)
-- Repo en GitHub **recomendado** (Vercel despliega automáticamente en cada push)
+- Account on [vercel.com](https://vercel.com)
+- Supabase project already created (the one you use locally)
+- GitHub repo **recommended** (Vercel deploys automatically on every push)
 
 ---
 
-## 1. Subir el código a GitHub
+## 1. Push the code to GitHub
 
-Si aún no tienes remoto:
+If you have no remote yet:
 
 ```bash
-# En github.com crea un repo vacío (ej. deutsch-app)
+# On github.com create an empty repo (e.g. deutsch-app)
 git add .
-git commit -m "App Deutschlernen lista para producción"
-git remote add origin git@github.com:TU_USUARIO/deutsch-app.git
+git commit -m "Deutschlernen app ready for production"
+git remote add origin git@github.com:YOUR_USER/deutsch-app.git
 git push -u origin main
 ```
 
 ---
 
-## 2. Importar en Vercel
+## 2. Import into Vercel
 
 1. [vercel.com/new](https://vercel.com/new) → **Import Git Repository**
-2. Elige el repo
-3. Framework: **Next.js** (detectado solo)
-4. **No cambies** Build Command (`npm run build`) ni Output Directory
-5. Antes de **Deploy**, abre **Environment Variables** y añade:
+2. Pick the repo
+3. Framework: **Next.js** (auto-detected)
+4. **Do not change** Build Command (`npm run build`) or Output Directory
+5. Before **Deploy**, open **Environment Variables** and add:
 
-| Variable | Entorno | ¿Obligatoria? |
+| Variable | Environment | Required? |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Production, Preview, Development | Sí |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production, Preview, Development | Sí |
-| `SUPABASE_SERVICE_ROLE_KEY` | Production, Preview, Development | Sí (IA + API) |
-| `GROQ_API_KEY` | Production, Preview, Development | Sí (si usas Groq) |
-| `GROQ_MODEL` | Production, Preview, Development | Opcional (`openai/gpt-oss-120b`) |
-| `OPENAI_API_KEY` | Production, Preview, Development | Solo si no usas Groq |
+| `NEXT_PUBLIC_SUPABASE_URL` | Production, Preview, Development | Yes |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production, Preview, Development | Yes |
+| `SUPABASE_SERVICE_ROLE_KEY` | Production, Preview, Development | Yes (AI + API) |
+| `GROQ_API_KEY` | Production, Preview, Development | Yes (if you use Groq) |
+| `GROQ_MODEL` | Production, Preview, Development | Optional (`openai/gpt-oss-120b`) |
+| `OPENAI_API_KEY` | Production, Preview, Development | Only if you don't use Groq |
 
-Copia los valores desde tu `.env.local` local.
+Copy the values from your local `.env.local`.
 
-**No subas** `DATABASE_URL` a Vercel: solo la usas en tu PC para migraciones.
+**Do not upload** `DATABASE_URL` to Vercel: you only use it on your machine for migrations.
 
-6. Pulsa **Deploy** y espera ~2 minutos.
+6. Click **Deploy** and wait ~2 minutes.
 
-Tu app quedará en una URL tipo: `https://deutsch-app-xxxxx.vercel.app`
+Your app will be at a URL like `https://deutsch-app-xxxxx.vercel.app`
 
 ---
 
-## 3. Base de datos (una sola vez)
+## 3. Database (one time only)
 
-Desde **tu máquina**, con `.env.local` apuntando al mismo Supabase de producción:
+From **your machine**, with `.env.local` pointing to the same production Supabase:
 
 ```bash
 npm run db:migrate
 npm run db:seed
 ```
 
-Esto crea tablas y carga vocabulario, lecciones y situaciones.
+This creates the tables and loads vocabulary, lessons and situations.
 
 ---
 
-## 4. Supabase Auth (importante)
+## 4. Supabase Auth (important)
 
-En [Supabase Dashboard](https://supabase.com/dashboard) → tu proyecto → **Authentication** → **URL Configuration**:
+In the [Supabase Dashboard](https://supabase.com/dashboard) → your project → **Authentication** → **URL Configuration**:
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
-| **Site URL** | `https://TU-DOMINIO` (ej. `https://deutsch.arkapp.com`) |
-| **Redirect URLs** | Añade ambas: |
-| | `https://TU-DOMINIO/**` |
+| **Site URL** | `https://YOUR-DOMAIN` (e.g. `https://deutsch.arkapp.com`) |
+| **Redirect URLs** | Add both: |
+| | `https://YOUR-DOMAIN/**` |
 | | `https://deutsch-app-xxxxx.vercel.app/**` |
 
-Sin esto el login por email puede fallar en producción.
+Without this, email login may fail in production.
 
-Opcional: **Authentication → Providers → Email** — confirma si quieres confirmación de email activada o desactivada (en dev a veces se desactiva por rate limit).
+Optional: **Authentication → Providers → Email** — choose whether email confirmation is on or off (in dev it is sometimes turned off because of rate limits).
 
 ---
 
-## 5. Dominio personalizado (arkapp)
+## 5. Custom domain (arkapp)
 
-Si `arkapp.com` (o tu dominio raíz) ya apunta a otra web, usa un **subdominio**:
+If `arkapp.com` (or your root domain) already points to another site, use a **subdomain**:
 
-1. Vercel → tu proyecto → **Settings** → **Domains**
-2. Añade: `deutsch.arkapp.com` (o `app.arkapp.com`, `learn.arkapp.com`, etc.)
-3. Vercel te muestra el registro DNS. En tu proveedor (Cloudflare, Namecheap, etc.):
+1. Vercel → your project → **Settings** → **Domains**
+2. Add `deutsch.arkapp.com` (or `app.arkapp.com`, `learn.arkapp.com`, etc.)
+3. Vercel shows you the DNS record. At your provider (Cloudflare, Namecheap, etc.):
 
-| Tipo | Nombre | Valor |
+| Type | Name | Value |
 |---|---|---|
 | **CNAME** | `deutsch` | `cname.vercel-dns.com` |
 
-4. Espera propagación DNS (minutos u horas)
-5. Vercel activa HTTPS automáticamente
-6. Actualiza **Site URL** en Supabase al dominio final
+4. Wait for DNS propagation (minutes or hours)
+5. Vercel enables HTTPS automatically
+6. Update the **Site URL** in Supabase to the final domain
 
 ---
 
-## 6. PWA en Android
+## 6. PWA on Android
 
-1. Abre la URL de producción en **Chrome**
-2. Menú **⋮** → **Añadir a pantalla de inicio**
-3. El service worker solo se registra en producción (`NODE_ENV=production`)
+1. Open the production URL in **Chrome**
+2. Menu **⋮** → **Add to Home screen**
+3. The service worker only registers in production (`NODE_ENV=production`)
 
 ---
 
-## 7. Despliegues siguientes
+## 7. Later deployments
 
-Con GitHub conectado, cada `git push` a `main` redeploya solo.
+With GitHub connected, every `git push` to `main` redeploys by itself.
 
-Para desplegar desde terminal (alternativa):
+To deploy from the terminal (alternative):
 
 ```bash
 npm i -g vercel@latest
@@ -119,7 +119,7 @@ vercel login
 vercel --prod
 ```
 
-Las variables de entorno se configuran en el dashboard o con:
+Environment variables are set in the dashboard or with:
 
 ```bash
 vercel env add NEXT_PUBLIC_SUPABASE_URL production
@@ -127,25 +127,25 @@ vercel env add NEXT_PUBLIC_SUPABASE_URL production
 
 ---
 
-## Checklist rápido
+## Quick checklist
 
-- [ ] Repo en GitHub
-- [ ] Proyecto importado en Vercel
-- [ ] 4–6 variables de entorno en Vercel
-- [ ] Primer deploy OK (`npm run build` pasa)
-- [ ] `npm run db:migrate` + `npm run db:seed` ejecutados
-- [ ] Site URL + Redirect URLs en Supabase
-- [ ] (Opcional) Subdominio CNAME → Vercel
-- [ ] Probar registro, login, tarjetas e IA en la URL de producción
+- [ ] Repo on GitHub
+- [ ] Project imported into Vercel
+- [ ] 4–6 environment variables in Vercel
+- [ ] First deploy OK (`npm run build` passes)
+- [ ] `npm run db:migrate` + `npm run db:seed` run
+- [ ] Site URL + Redirect URLs in Supabase
+- [ ] (Optional) CNAME subdomain → Vercel
+- [ ] Test sign-up, login, cards and AI on the production URL
 
 ---
 
-## Problemas frecuentes
+## Common problems
 
-| Síntoma | Solución |
+| Symptom | Fix |
 |---|---|
-| Pantalla en blanco / error Supabase | Faltan `NEXT_PUBLIC_*` en Vercel o redeploy tras añadirlas |
-| Login no funciona | Revisa Redirect URLs en Supabase |
-| IA no genera | Falta `GROQ_API_KEY` o `SUPABASE_SERVICE_ROLE_KEY` en Vercel |
-| No hay contenido | Ejecuta `npm run db:seed` contra el Supabase de prod |
-| PWA no instala en dev | Normal: instala solo en la URL de producción |
+| Blank screen / Supabase error | `NEXT_PUBLIC_*` missing in Vercel, or redeploy after adding them |
+| Login does not work | Check Redirect URLs in Supabase |
+| AI does not generate | `GROQ_API_KEY` or `SUPABASE_SERVICE_ROLE_KEY` missing in Vercel |
+| No content | Run `npm run db:seed` against the production Supabase |
+| PWA does not install in dev | Expected: it installs only from the production URL |
