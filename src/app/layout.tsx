@@ -23,7 +23,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: "Deutschlernen — Aprende alemán de verdad",
   description:
-    "Aprende alemán A1-A2: lecciones cortas, repaso espaciado diario, audio nativo, situaciones reales y pronunciación.",
+    "Aprende alemán A1-B2: lecciones cortas, repaso espaciado diario, audio nativo, situaciones reales y pronunciación.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
