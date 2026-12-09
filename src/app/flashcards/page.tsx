@@ -574,7 +574,6 @@ function FlashcardsContent() {
             onDeleted={handleDeckDeleted}
           />
           <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-8 text-center">
-          <p className="mb-1 text-4xl">🎉</p>
           <h2 className="text-lg font-semibold">Este mazo está vacío.</h2>
           <p className="text-sm text-stone-400">
             Vuelve más tarde o pide tarjetas nuevas de un tema que te interese.

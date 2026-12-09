@@ -9,6 +9,7 @@ import Confetti from "@/components/Confetti";
 import { getReviewSession, submitReview } from "@/lib/data/flashcards";
 import { exerciseForCard, type Exercise } from "@/lib/exercises";
 import { addXp } from "@/lib/dailyGoal";
+import { IconCheck, IconClose } from "@/components/icons";
 import type { Card, SrsState } from "@/lib/types/database";
 
 const SESSION_SIZE = 12;
@@ -52,7 +53,9 @@ function PracticeContent() {
     return (
       <div className="animate-fade-in space-y-4 rounded-3xl border border-emerald-800/40 bg-emerald-950/20 p-8 text-center">
         {done > 0 && <Confetti />}
-        <p className="animate-pop text-6xl">{done > 0 ? "🏆" : "✅"}</p>
+        <span className="animate-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-emerald-950">
+          <IconCheck size={32} />
+        </span>
         <h1 className="text-2xl font-bold">
           {done > 0 ? `¡${result!.correct} de ${done} a la primera!` : "Hoy no tienes nada pendiente"}
         </h1>
@@ -90,9 +93,9 @@ function PracticeContent() {
           aria-label="Salir"
           className="flex h-10 w-10 items-center justify-center rounded-full text-xl text-stone-400 active:bg-stone-800"
         >
-          ✕
+          <IconClose size={20} />
         </Link>
-        <h1 className="font-bold">🧠 Repaso del día</h1>
+        <h1 className="font-display text-lg font-semibold">Repaso del día</h1>
       </div>
       <QuizRunner exercises={prepared.exercises} onFinish={setResult} onAnswer={handleAnswer} />
     </div>

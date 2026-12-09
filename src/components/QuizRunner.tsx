@@ -105,7 +105,7 @@ export default function QuizRunner({
       <div key={`${item.id}-${item.retry}`} className="animate-fade-in space-y-5">
         {item.retry && (
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-400">
-            Otra vez, para que se quede 💪
+            Otra vez, para que se quede
           </p>
         )}
         <h2 className="text-xl font-bold leading-snug">{ex.prompt}</h2>
@@ -192,8 +192,8 @@ export default function QuizRunner({
               <p className={`font-bold ${checked ? "text-emerald-300" : "text-rose-300"}`}>
                 {checked
                   ? combo >= 3
-                    ? `🔥 ¡${combo} seguidas!`
-                    : "¡Correcto! 🎉"
+                    ? `¡${combo} seguidas!`
+                    : "¡Correcto!"
                   : "Casi… ¡a la siguiente la clavas!"}
               </p>
               {!checked && (

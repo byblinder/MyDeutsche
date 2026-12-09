@@ -10,6 +10,23 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+}
+
+/* Accent: vermilion instead of the default amber, applied app-wide through
+   the existing amber-* utilities. */
+@theme {
+  --color-amber-50: #fff1ec;
+  --color-amber-100: #ffe0d5;
+  --color-amber-200: #ffbfa9;
+  --color-amber-300: #ff9b7c;
+  --color-amber-400: #ff7a52;
+  --color-amber-500: #f05a2d;
+  --color-amber-600: #d4451f;
+  --color-amber-700: #a93616;
+  --color-amber-800: #7e2a14;
+  --color-amber-900: #5a2010;
+  --color-amber-950: #34120a;
 }
 
 html {
@@ -22,7 +39,7 @@ body {
 }
 
 ::selection {
-  background: #f59e0b;
+  background: #f05a2d;
   color: #0c0a09;
 }
 
@@ -142,10 +159,10 @@ input:focus-visible {
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgb(245 158 11 / 0.5);
+    box-shadow: 0 0 0 0 rgb(240 90 45 / 0.5);
   }
   100% {
-    box-shadow: 0 0 0 16px rgb(245 158 11 / 0);
+    box-shadow: 0 0 0 16px rgb(240 90 45 / 0);
   }
 }
 .pulse-ring {

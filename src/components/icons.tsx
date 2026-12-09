@@ -87,3 +87,52 @@ export function IconVolume({ className, size = 16 }: IconProps) {
     </svg>
   );
 }
+
+export function IconCheck({ className, size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" className={className ?? defaults.className} aria-hidden>
+      <path d="M3 8.5l3.2 3.2L13 4.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function IconLock({ className, size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className={className ?? defaults.className} aria-hidden>
+      <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
+      <path d="M5.5 7V5.5a2.5 2.5 0 015 0V7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IconFlame({ className, size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" className={className ?? defaults.className} aria-hidden>
+      <path d="M8.6 1.2c.3 2-.9 3.1-1.9 4.2-.9 1-1.7 2-1.7 3.5a3.2 3.2 0 006.4 0c0-1-.4-1.8-1-2.5-.1.8-.5 1.3-1 1.5.4-2.3-.1-4.6-.8-6.7zM4 9.3C2.8 10 2.2 11 2.2 12.1A5.8 5.8 0 008 14.8a5.8 5.8 0 005.8-2.7c-.9.9-2 1.3-3.3 1.2-2.7-.2-4.5-1.9-4.5-4z" />
+    </svg>
+  );
+}
+
+export function IconClose({ className, size = 18 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" className={className ?? defaults.className} aria-hidden>
+      <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function IconArrowRight({ className, size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" className={className ?? defaults.className} aria-hidden>
+      <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function IconRepeat({ className, size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className={className ?? defaults.className} aria-hidden>
+      <path d="M2.5 7.5V6.5a2 2 0 012-2h8M10.5 2l2.5 2.5L10.5 7M13.5 8.5v1a2 2 0 01-2 2h-8M5.5 14L3 11.5 5.5 9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

@@ -20,6 +20,7 @@ import { buildCardExercises, fromGrammar, type Exercise } from "@/lib/exercises"
 import { addXp, XP_PER_CORRECT } from "@/lib/dailyGoal";
 import { haptic } from "@/lib/feedback";
 import SpeakButton from "@/components/SpeakButton";
+import { IconCheck, IconClose } from "@/components/icons";
 import QuizRunner, { type QuizResult } from "@/components/QuizRunner";
 import Confetti from "@/components/Confetti";
 import { splitSentences } from "@/components/GermanText";
@@ -172,15 +173,15 @@ function StepContent() {
         <Link
           href="/learn"
           aria-label="Salir de la lección"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl text-stone-400 active:bg-stone-800"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-stone-400 transition hover:text-stone-100 active:bg-stone-800"
         >
-          ✕
+          <IconClose size={20} />
         </Link>
         <div className="flex flex-1 gap-1.5">
           {visiblePhases.map((p, i) => (
             <div
               key={p}
-              className={`h-2 flex-1 rounded-full transition-colors ${
+              className={`h-1 flex-1 rounded-full transition-colors ${
                 i < phaseIndex
                   ? "bg-amber-500"
                   : i === phaseIndex
@@ -194,10 +195,10 @@ function StepContent() {
 
       {phase !== "done" && phase !== "intro" && (
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-amber-400">
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-400">
             {step.level} · {PHASE_LABEL[phase]}
           </span>
-          <h1 className="text-2xl font-bold">{step.title}</h1>
+          <h1 className="font-display text-3xl leading-tight font-semibold">{step.title}</h1>
         </div>
       )}
 
@@ -216,11 +217,11 @@ function StepContent() {
               setVocabFlipped((f) => !f);
             }}
             onKeyDown={(e) => e.key === "Enter" && setVocabFlipped((f) => !f)}
-            className="flex min-h-[260px] w-full cursor-pointer select-none flex-col items-center justify-center rounded-3xl border border-stone-800 bg-gradient-to-b from-stone-900 to-stone-900/40 p-8 text-center transition active:scale-[0.99]"
+            className="flex min-h-[260px] w-full cursor-pointer select-none flex-col items-center justify-center rounded-2xl border border-stone-800 bg-stone-900/50 p-8 text-center transition active:scale-[0.99]"
           >
             {!vocabFlipped ? (
               <>
-                <p className="text-4xl font-bold">
+                <p className="font-display text-5xl font-semibold">
                   {cards[vocabIndex].article && (
                     <span className={`${articleClass[cards[vocabIndex].article!]} mr-2`}>
                       {cards[vocabIndex].article}
@@ -234,7 +235,7 @@ function StepContent() {
               </>
             ) : (
               <>
-                <p className="text-3xl font-semibold text-amber-300">
+                <p className="font-display text-3xl font-semibold text-amber-300">
                   {cards[vocabIndex].translation}
                 </p>
                 {cards[vocabIndex].example_sentence && (
@@ -306,7 +307,7 @@ function StepContent() {
                     listening ? "animate-pulse bg-stone-700" : "bg-rose-600"
                   }`}
                 >
-                  {listening ? "⏹ Parar" : "🎙️ Repetir"}
+                  {listening ? "Parar" : "Repetir"}
                 </button>
               )}
             </div>
@@ -316,8 +317,8 @@ function StepContent() {
                 <p className="text-sm">{transcript}</p>
                 <p className="mt-1 text-sm font-semibold text-amber-400">
                   {similarityScore(pronunciationPhrases[pronIndex], transcript) > 0.75
-                    ? "✅ ¡Bien dicho!"
-                    : "🔁 Casi: escucha al nativo y repite"}
+                    ? "Bien dicho."
+                    : "Casi: escucha al nativo y repite."}
                 </p>
               </div>
             )}
@@ -357,7 +358,10 @@ function StepContent() {
 
       {phase === "quiz" && result && (
         <div className="space-y-4 rounded-3xl border border-stone-800 bg-stone-900/50 p-6 text-center">
-          <p className="text-5xl">{examFailed ? "😕" : "💪"}</p>
+          <p className="font-display text-6xl font-semibold">
+            {Math.round(quizScore * 100)}
+            <span className="text-3xl text-stone-500">%</span>
+          </p>
           <p className="text-lg font-bold">
             {result.correct} / {result.total} a la primera
           </p>
@@ -368,7 +372,7 @@ function StepContent() {
                 la teoría e inténtalo de nuevo.
               </p>
               <button onClick={retryExam} className={PRIMARY_BTN}>
-                🔁 Reintentar examen
+                Reintentar examen
               </button>
             </>
           ) : (
@@ -438,8 +442,10 @@ function StepDone({
   return (
     <div className="space-y-5 rounded-3xl border border-emerald-800/40 bg-gradient-to-b from-emerald-950/40 to-emerald-950/10 p-8 text-center">
       <Confetti />
-      <p className="animate-pop text-7xl">🎉</p>
-      <h2 className="text-2xl font-bold">{isExam ? "¡Examen aprobado!" : "¡Paso completado!"}</h2>
+      <span className="animate-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-emerald-950">
+        <IconCheck size={32} />
+      </span>
+      <h2 className="font-display text-3xl font-semibold">{isExam ? "¡Examen aprobado!" : "¡Paso completado!"}</h2>
       <div className="flex justify-center gap-3 text-sm">
         <span className="rounded-full bg-amber-500/15 px-4 py-1.5 font-semibold text-amber-300">
           +{xp} XP
@@ -463,7 +469,7 @@ function StepDone({
             aria-disabled={saving}
             className={`block ${PRIMARY_BTN} ${saving ? "pointer-events-none opacity-50" : ""}`}
           >
-            {saving ? "Guardando..." : "Siguiente paso →"}
+            {saving ? "Guardando..." : "Siguiente paso"}
           </Link>
         )}
         <button
