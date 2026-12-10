@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
 import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
-import { compareWords, similarityScore } from "@/lib/speech";
+import { compareWords, similarityScore, speakGerman } from "@/lib/speech";
 import SpeakButton from "@/components/SpeakButton";
 import { getAllDecksWithCards } from "@/lib/data/flashcards";
 import {
@@ -378,20 +378,22 @@ function PronunciationContent() {
                     <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap gap-1.5">
                         {checks.map((c, i) => (
-                          <span
+                          <button
                             key={i}
-                            className={`rounded-lg px-2 py-0.5 text-sm font-medium ${
+                            onClick={() => speakGerman(c.word)}
+                            title="Escuchar esta palabra"
+                            className={`rounded-lg px-2 py-0.5 text-sm font-medium transition hover:brightness-125 ${
                               c.ok
                                 ? "bg-emerald-500/10 text-emerald-300"
                                 : "bg-rose-500/10 text-rose-300 underline decoration-rose-400/60 decoration-wavy underline-offset-4"
                             }`}
                           >
                             {c.word}
-                          </span>
+                          </button>
                         ))}
                       </div>
                       <p className="text-xs text-stone-500">
-                        Se reconoció: <span className="text-stone-300">{transcript}</span>
+                        Toca una palabra para oírla. Se reconoció: <span className="text-stone-300">{transcript}</span>
                       </p>
                     </div>
                   </div>
@@ -417,13 +419,16 @@ function PronunciationContent() {
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
                           {analysis.good.map((g, i) => (
-                            <span
+                            <button
                               key={i}
-                              className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-sm text-emerald-200"
+                              onClick={() => speakGerman(g)}
+                              title="Escuchar esta palabra"
+                              className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-sm text-emerald-200 transition hover:bg-emerald-500/25"
                             >
                               <IconCheck size={12} />
                               {g}
-                            </span>
+                              <IconVolume size={12} className="ml-0.5 opacity-60" />
+                            </button>
                           ))}
                         </div>
                       )}
@@ -435,7 +440,14 @@ function PronunciationContent() {
                       <ul className="space-y-2">
                         {analysis.improve.map((m, i) => (
                           <li key={i} className="text-sm">
-                            <span className="font-semibold text-amber-200">{m.word}</span>
+                            <button
+                              onClick={() => speakGerman(m.word)}
+                              title="Escuchar esta palabra"
+                              className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-200 transition hover:bg-amber-500/25"
+                            >
+                              {m.word}
+                              <IconVolume size={12} className="opacity-60" />
+                            </button>
                             <span className="text-stone-400"> — {m.tip}</span>
                           </li>
                         ))}

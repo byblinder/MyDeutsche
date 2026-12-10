@@ -81,6 +81,21 @@ summary {
   touch-action: manipulation;
 }
 
+/* Tailwind v4 deja los botones con el cursor por defecto: manita en todo lo clicable. */
+button:not(:disabled),
+[role="button"],
+[role="tab"],
+[role="slider"],
+summary,
+a[href],
+select,
+label[for] {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
 /* iOS hace zoom al enfocar inputs con fuente < 16px. */
 input,
 textarea,
