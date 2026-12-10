@@ -11,7 +11,6 @@ import {
   savePronunciationAttempt,
   getRecentPronunciationAttempts,
   uploadPronunciationAudio,
-  getPronunciationAudioUrl,
 } from "@/lib/data/pronunciation";
 import type { PronunciationAttempt } from "@/lib/types/database";
 import PageHeader from "@/components/PageHeader";
@@ -28,68 +27,29 @@ interface Practice {
   translation: string;
 }
 
-function HistoryItem({
-  attempt,
-  onRepeat,
+function AttemptRow({
+  phrase,
+  score,
+  onSelect,
 }: {
-  attempt: PronunciationAttempt;
-  onRepeat: (phrase: string) => void;
+  phrase: string;
+  score: number;
+  onSelect: (phrase: string) => void;
 }) {
-  const [playing, setPlaying] = useState(false);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-
-  async function handlePlay() {
-    if (!attempt.audio_path) return;
-    setPlaying(true);
-    try {
-      const url = audioUrl ?? (await getPronunciationAudioUrl(attempt.audio_path));
-      setAudioUrl(url);
-      new Audio(url).play();
-    } finally {
-      setPlaying(false);
-    }
-  }
-
-  const state =
-    attempt.is_match === null ? "none" : attempt.is_match ? "ok" : "review";
   return (
-    <div className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-stone-800/60">
+    <button
+      onClick={() => onSelect(phrase)}
+      title="Practicar esta frase otra vez"
+      className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-stone-800/60"
+    >
       <span
         className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-          state === "ok"
-            ? "bg-emerald-400"
-            : state === "review"
-              ? "bg-amber-500"
-              : "bg-stone-600"
+          score > 0.75 ? "bg-emerald-400" : "bg-amber-500"
         }`}
-        title={state === "ok" ? "Bien" : state === "review" ? "Revisar" : "Sin nota"}
       />
-      <span className="min-w-0 flex-1 truncate text-sm">{attempt.phrase}</span>
-      {attempt.transcript !== null && (
-        <span className="font-mono text-xs text-stone-400">
-          {Math.round(similarityScore(attempt.phrase, attempt.transcript) * 100)}%
-        </span>
-      )}
-      <div className="flex shrink-0 items-center gap-1">
-        {attempt.audio_path && (
-          <button
-            onClick={handlePlay}
-            disabled={playing}
-            aria-label="Escuchar grabación"
-            className="rounded-full p-1.5 text-stone-400 transition hover:bg-stone-700 hover:text-amber-300 disabled:opacity-50"
-          >
-            <IconVolume size={15} />
-          </button>
-        )}
-        <button
-          onClick={() => onRepeat(attempt.phrase)}
-          aria-label="Repetir esta frase"
-          className="rounded-full p-1.5 text-stone-400 transition hover:bg-stone-700 hover:text-amber-300"
-        >
-          <IconRepeat size={15} />
-        </button>
-      </div>
-    </div>
+      <span className="min-w-0 flex-1 truncate text-sm">{phrase}</span>
+      <span className="font-mono text-xs text-stone-400">{Math.round(score * 100)}%</span>
+    </button>
   );
 }
 
@@ -269,6 +229,18 @@ function PronunciationContent() {
     processRef.current = processAttempt;
   });
 
+  const scored = history
+    .filter((h) => h.transcript !== null)
+    .map((h) => ({ id: h.id, phrase: h.phrase, score: similarityScore(h.phrase, h.transcript ?? "") }));
+  const average = scored.length ? scored.reduce((n, h) => n + h.score, 0) / scored.length : null;
+  // Frases cuyo último intento sigue por debajo del 75 %, las peores primero.
+  const latestByPhrase = new Map<string, (typeof scored)[number]>();
+  for (const h of scored) if (!latestByPhrase.has(h.phrase)) latestByPhrase.set(h.phrase, h);
+  const toReview = [...latestByPhrase.values()]
+    .filter((h) => h.score <= 0.75)
+    .sort((x, y) => x.score - y.score)
+    .slice(0, 5);
+
   const checks = hasResult && transcript ? compareWords(current.text, transcript) : [];
   const phraseAttempts = current
     ? history
@@ -288,7 +260,7 @@ function PronunciationContent() {
         subtitle="Escucha, grábate y compara. Practica en voz alta como si hablaras con alguien de verdad."
       />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {!current ? (
           <p className="text-stone-500">Cargando frases de práctica...</p>
         ) : (
@@ -518,19 +490,49 @@ function PronunciationContent() {
           </section>
         )}
 
-        <aside className="lg:sticky lg:top-8 lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-8">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
+              <p className="font-display text-3xl leading-none font-bold">
+                {average === null ? "—" : `${Math.round(average * 100)}%`}
+              </p>
+              <p className="mt-2 font-mono text-[10px] tracking-[0.2em] text-stone-500 uppercase">
+                Media reciente
+              </p>
+            </div>
+            <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
+              <p className="font-display text-3xl leading-none font-bold">{scored.length}</p>
+              <p className="mt-2 font-mono text-[10px] tracking-[0.2em] text-stone-500 uppercase">
+                Intentos
+              </p>
+            </div>
+          </div>
+
+          {toReview.length > 0 && (
+            <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-950/40 to-amber-950/5 p-4">
+              <h2 className="mb-2 font-mono text-[11px] tracking-[0.2em] text-amber-300/80 uppercase">
+                Para repasar
+              </h2>
+              <div className="space-y-0.5">
+                {toReview.map((h) => (
+                  <AttemptRow key={h.id} phrase={h.phrase} score={h.score} onSelect={repeatPhrase} />
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
-            <h2 className="mb-3 font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
-              Intentos recientes
+            <h2 className="mb-2 font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
+              Últimos intentos
             </h2>
-            {history.length === 0 ? (
+            {scored.length === 0 ? (
               <p className="text-sm text-stone-500">
-                Aún no hay intentos. Guarda el primero y aparecerá aquí.
+                Aún no hay intentos. Graba tu primera frase y aparecerá aquí.
               </p>
             ) : (
-              <div className="space-y-1">
-                {history.map((h) => (
-                  <HistoryItem key={h.id} attempt={h} onRepeat={repeatPhrase} />
+              <div className="space-y-0.5">
+                {scored.slice(0, 5).map((h) => (
+                  <AttemptRow key={h.id} phrase={h.phrase} score={h.score} onSelect={repeatPhrase} />
                 ))}
               </div>
             )}
