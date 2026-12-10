@@ -24,6 +24,23 @@ import {
 
 type Tab = "grammar" | "vocab";
 
+const LEGEND_LEVELS: MasteryLevel[] = [...STARTED_LEVELS, "sin_empezar"];
+
+const FOCUS_HINT: Record<MasteryLevel, string> = {
+  necesita_mejorar: "Empieza por aquí: puntuación baja, repásalo hoy.",
+  mejora: "Vas bien, pero aún falla. Un repaso más y subes.",
+  fuerte: "Casi dominado. Un 100% en el test y es tuyo.",
+  dominado: "Esto ya lo controlas. Repásalo de vez en cuando.",
+  sin_empezar: "Aún no lo has empezado.",
+};
+
+interface FocusItem {
+  id: string;
+  label: string;
+  sub: string;
+  href?: string;
+}
+
 const ARTICLE_CLASS: Record<string, string> = {
   der: "text-sky-400",
   die: "text-rose-400",
@@ -40,15 +57,55 @@ function MasteryPill({ mastery }: { mastery: MasteryLevel }) {
   );
 }
 
-function MasteryLegend({ counts }: { counts: Record<MasteryLevel, number> }) {
+function MasteryLegend({
+  counts,
+  selected,
+  onHover,
+  onSelect,
+}: {
+  counts: Record<MasteryLevel, number>;
+  selected: MasteryLevel;
+  onHover: (level: MasteryLevel | null) => void;
+  onSelect: (level: MasteryLevel) => void;
+}) {
+  const total = LEGEND_LEVELS.reduce((sum, l) => sum + counts[l], 0);
   return (
-    <ul className="space-y-2">
-      {STARTED_LEVELS.map((level) => (
-        <li key={level} className="flex items-center justify-between text-sm">
-          <MasteryPill mastery={level} />
-          <span className="font-semibold text-stone-300">{counts[level]}</span>
-        </li>
-      ))}
+    <ul className="space-y-1">
+      {LEGEND_LEVELS.map((level) => {
+        const meta = MASTERY_META[level];
+        const pct = total > 0 ? (counts[level] / total) * 100 : 0;
+        return (
+          <li key={level}>
+            <button
+              onClick={() => onSelect(level)}
+              onMouseEnter={() => onHover(level)}
+              onMouseLeave={() => onHover(null)}
+              aria-pressed={selected === level}
+              className={`w-full rounded-lg px-3 py-2 text-left transition ${
+                selected === level
+                  ? "bg-stone-800/80 ring-1 ring-stone-700"
+                  : "hover:bg-stone-800/40"
+              }`}
+            >
+              <span className="flex items-center justify-between text-sm">
+                <span className={`flex items-center gap-2 ${meta.textClass}`}>
+                  <span className={`h-2.5 w-2.5 rounded-full ${meta.dotClass}`} />
+                  {meta.label}
+                </span>
+                <span className="font-display font-bold text-stone-200">
+                  {counts[level]}
+                </span>
+              </span>
+              <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-stone-800">
+                <span
+                  className={`block h-full rounded-full transition-all duration-500 ${meta.dotClass}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -111,66 +168,123 @@ function StatsHeader({
   toLearn,
   masteryCounts,
   practiceHref,
+  focus,
+  onFocus,
+  items,
 }: {
   title: string;
   learned: number;
   toLearn: number;
   masteryCounts: Record<MasteryLevel, number>;
   practiceHref: string;
+  focus: MasteryLevel;
+  onFocus: (level: MasteryLevel) => void;
+  items: FocusItem[];
 }) {
+  const [hover, setHover] = useState<MasteryLevel | null>(null);
   const donutSegments = STARTED_LEVELS.map((level) => ({
+    key: level,
     value: masteryCounts[level],
     colorClass: MASTERY_META[level].strokeClass,
+    label: MASTERY_META[level].label,
   }));
   const total = learned + toLearn;
   const percent = total > 0 ? Math.round((learned / total) * 100) : 0;
+  const meta = MASTERY_META[focus];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-      <div className="flex flex-col justify-between gap-6 rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-950/60 to-amber-950/10 p-6">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
-            {title} aprendidos
-          </p>
-          <div className="mt-2 flex items-baseline gap-3">
-            <span className="font-display text-6xl leading-none font-bold">{learned}</span>
-            <span className="text-sm text-stone-400">
-              de {total} · {percent}%
-            </span>
+    <div className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="flex flex-col justify-between gap-6 rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-950/60 to-amber-950/10 p-6">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
+              {title} aprendidos
+            </p>
+            <div className="mt-2 flex items-baseline gap-3">
+              <span className="font-display text-6xl leading-none font-bold">{learned}</span>
+              <span className="text-sm text-stone-400">
+                de {total} · {percent}%
+              </span>
+            </div>
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-stone-800">
+              <div
+                className="h-full rounded-full bg-amber-500 transition-all duration-500"
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+            <p className="mt-3 text-sm text-stone-400">
+              {toLearn} por aprender. Progresas más rápido practicando a diario.
+            </p>
           </div>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-stone-800">
-            <div
-              className="h-full rounded-full bg-amber-500 transition-all duration-500"
-              style={{ width: `${percent}%` }}
+          <Link
+            href={practiceHref}
+            className="group flex items-center justify-center gap-2 rounded-xl bg-amber-500 py-2.5 text-sm font-bold tracking-wide text-stone-950 uppercase transition hover:bg-amber-400"
+          >
+            Practicar ahora
+            <IconArrowRight className="transition group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+
+        <div className="flex flex-col items-center gap-6 rounded-2xl border border-stone-800 bg-stone-900/50 p-6 sm:flex-row">
+          <DonutChart
+            segments={donutSegments}
+            size={190}
+            strokeWidth={16}
+            centerLabel={String(learned)}
+            centerSubLabel="aprendidos"
+            activeKey={hover ?? (focus === "sin_empezar" ? null : focus)}
+            onHover={(k) => setHover(k as MasteryLevel | null)}
+            onSelect={(k) => onFocus(k as MasteryLevel)}
+          />
+          <div className="min-w-0 flex-1 self-stretch">
+            <p className="mb-2 px-3 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
+              Dominio de {title.toLowerCase()} · toca para ver
+            </p>
+            <MasteryLegend
+              counts={masteryCounts}
+              selected={focus}
+              onHover={setHover}
+              onSelect={onFocus}
             />
           </div>
-          <p className="mt-3 text-sm text-stone-400">
-            {toLearn} por aprender. Progresas más rápido practicando a diario.
-          </p>
         </div>
-        <Link
-          href={practiceHref}
-          className="group flex items-center justify-center gap-2 rounded-xl bg-amber-500 py-2.5 text-sm font-bold tracking-wide text-stone-950 uppercase transition hover:bg-amber-400"
-        >
-          Practicar ahora
-          <IconArrowRight className="transition group-hover:translate-x-0.5" />
-        </Link>
       </div>
 
-      <div className="flex items-center gap-6 rounded-2xl border border-stone-800 bg-stone-900/50 p-6">
-        <DonutChart
-          segments={donutSegments}
-          size={150}
-          strokeWidth={14}
-          centerLabel={String(learned)}
-          centerSubLabel="aprendidos"
-        />
-        <div className="min-w-0 flex-1">
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
-            Dominio de {title.toLowerCase()}
+      <div className="rounded-2xl border border-stone-800 bg-stone-900/40 p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className={`flex items-center gap-2 font-semibold ${meta.textClass}`}>
+            <span className={`h-2.5 w-2.5 rounded-full ${meta.dotClass}`} />
+            {meta.label} · {items.length}
           </p>
-          <MasteryLegend counts={masteryCounts} />
+          <p className="text-xs text-stone-500">{FOCUS_HINT[focus]}</p>
         </div>
+        {items.length === 0 ? (
+          <p className="mt-4 text-sm text-stone-500">Nada aquí por ahora.</p>
+        ) : (
+          <ul className="mt-4 grid max-h-64 gap-2 overflow-y-auto sm:grid-cols-2 xl:grid-cols-3">
+            {items.map((item) => {
+              const body = (
+                <>
+                  <span className="block truncate text-sm font-medium">{item.label}</span>
+                  <span className="block truncate text-xs text-stone-500">{item.sub}</span>
+                </>
+              );
+              const cls =
+                "block rounded-xl border border-stone-800 bg-stone-950/40 px-3 py-2";
+              return (
+                <li key={item.id}>
+                  {item.href ? (
+                    <Link href={item.href} className={`${cls} transition hover:border-stone-600`}>
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className={cls}>{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -259,6 +373,8 @@ function ReviewContent() {
   const [tab, setTab] = useState<Tab>("grammar");
   const [grammar, setGrammar] = useState<GrammarReview | null>(null);
   const [vocab, setVocab] = useState<VocabReview | null>(null);
+  const [grammarFocus, setGrammarFocus] = useState<MasteryLevel | null>(null);
+  const [vocabFocus, setVocabFocus] = useState<MasteryLevel | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -275,6 +391,41 @@ function ReviewContent() {
     if (!vocab) return 0;
     return vocab.totalCards - vocab.masteryCounts.sin_empezar;
   }, [vocab]);
+
+  // Default focus: the weakest non-empty level, so "what to improve" shows first.
+  const defaultFocus = (counts: Record<MasteryLevel, number>): MasteryLevel =>
+    (["necesita_mejorar", "mejora", "fuerte", "dominado"] as const).find(
+      (l) => counts[l] > 0
+    ) ?? "sin_empezar";
+
+  const grammarLevel = grammar
+    ? (grammarFocus ?? defaultFocus(grammar.masteryCounts))
+    : "sin_empezar";
+  const vocabLevel = vocab ? (vocabFocus ?? defaultFocus(vocab.masteryCounts)) : "sin_empezar";
+
+  const grammarItems: FocusItem[] = grammar
+    ? grammar.categories.flatMap((c) =>
+        c.lessons
+          .filter((l) => l.mastery === grammarLevel)
+          .map(({ lesson }) => ({
+            id: lesson.id,
+            label: lesson.title,
+            sub: `${c.topic} · ${lesson.level}`,
+            href: `/lessons/${lesson.slug}`,
+          }))
+      )
+    : [];
+  const vocabItems: FocusItem[] = vocab
+    ? vocab.categories.flatMap((c) =>
+        c.cards
+          .filter((x) => x.mastery === vocabLevel)
+          .map(({ card }) => ({
+            id: card.id,
+            label: `${card.article ? card.article + " " : ""}${card.word}`,
+            sub: `${card.translation} · ${c.deck.title}`,
+          }))
+      )
+    : [];
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -319,6 +470,9 @@ function ReviewContent() {
                 toLearn={grammar.masteryCounts.sin_empezar}
                 masteryCounts={grammar.masteryCounts}
                 practiceHref="/lessons"
+                focus={grammarLevel}
+                onFocus={setGrammarFocus}
+                items={grammarItems}
               />
               <div>
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
@@ -352,6 +506,9 @@ function ReviewContent() {
                 toLearn={vocab.masteryCounts.sin_empezar}
                 masteryCounts={vocab.masteryCounts}
                 practiceHref="/flashcards"
+                focus={vocabLevel}
+                onFocus={setVocabFocus}
+                items={vocabItems}
               />
               <div>
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
