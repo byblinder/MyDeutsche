@@ -61,6 +61,7 @@ function PronunciationContent() {
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const [attemptPhrase, setAttemptPhrase] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
   const [audioSeconds, setAudioSeconds] = useState(0);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [history, setHistory] = useState<PronunciationAttempt[]>([]);
@@ -73,7 +74,7 @@ function PronunciationContent() {
   const transcriptRef = useRef("");
   const processRef = useRef<(blob: Blob) => void>(() => {});
 
-  const { supported, listening, transcript, error, start, stop } =
+  const { supported, transcript, error, start, stop } =
     useSpeechRecognition({
       // El reconocimiento detecta por sí solo el silencio al final de la
       // frase y termina; en ese momento cerramos también la grabación de
@@ -127,7 +128,14 @@ function PronunciationContent() {
     resetResult();
   }
 
+  useEffect(() => {
+    if (!recording) return;
+    const id = setInterval(() => setElapsed((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [recording]);
+
   async function startRecording() {
+    setElapsed(0);
     setAttemptPhrase(current?.text ?? null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -278,9 +286,18 @@ function PronunciationContent() {
               </button>
             </div>
 
-            <div className="space-y-4 px-6 py-8 text-center sm:px-10">
-              <p className="font-display text-3xl leading-tight font-bold sm:text-4xl">
-                {current.text}
+            <div className="space-y-4 bg-[radial-gradient(ellipse_at_top,rgb(240_90_45/0.08),transparent_70%)] px-6 py-10 text-center sm:px-10">
+              <p className="font-display text-3xl leading-tight font-bold sm:text-5xl">
+                {current.text.split(/\s+/).map((w, i) => (
+                  <button
+                    key={i}
+                    onClick={() => speakGerman(w.replace(/[.,!?¡¿"]/g, ""))}
+                    title="Escuchar esta palabra"
+                    className="mx-[0.12em] inline-block rounded-lg px-1 transition hover:bg-amber-500/10 hover:text-amber-300"
+                  >
+                    {w}
+                  </button>
+                ))}
               </p>
               {current.translation && (
                 <p className="text-stone-500 italic">{current.translation}</p>
@@ -293,31 +310,79 @@ function PronunciationContent() {
                   className="flex items-center gap-2 rounded-full bg-stone-800 px-4 py-2 text-sm font-semibold text-stone-200 transition hover:bg-stone-700 disabled:opacity-50"
                 />
               </div>
+              <p className="text-xs text-stone-600">Toca cualquier palabra para oírla sola.</p>
             </div>
 
-            <div className="flex flex-col items-center gap-3 border-t border-stone-800 bg-stone-950/40 px-6 py-8">
-              <button
-                onClick={recording ? stopRecording : startRecording}
-                aria-label={recording ? "Parar grabación" : "Grabar"}
-                className={`flex h-20 w-20 items-center justify-center rounded-full transition active:scale-95 ${
-                  recording
-                    ? "pulse-ring bg-rose-600 text-white"
-                    : "bg-amber-500 text-stone-950 hover:bg-amber-400"
-                }`}
-              >
+            <div
+              className={`relative flex flex-col items-center gap-6 overflow-hidden border-t border-stone-800 px-6 py-10 transition-colors duration-500 ${
+                recording
+                  ? "bg-[radial-gradient(ellipse_at_center,rgb(225_29_72/0.14),transparent_70%)]"
+                  : "bg-[radial-gradient(ellipse_at_center,rgb(240_90_45/0.10),transparent_70%)]"
+              }`}
+            >
+              <div className="flex h-12 items-center justify-center gap-1" aria-hidden>
+                {Array.from({ length: 31 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className={`w-1 rounded-full ${recording ? "wave-bar bg-rose-400" : "bg-stone-700"}`}
+                    style={
+                      recording
+                        ? { animationDelay: `${(i % 9) * 90}ms` }
+                        : { height: `${18 + Math.abs(Math.sin(i * 0.7)) * 60}%` }
+                    }
+                  />
+                ))}
+              </div>
+
+              <div className="relative">
                 {recording ? (
-                  <span className="h-6 w-6 rounded-sm bg-white" />
+                  <>
+                    <span className="absolute inset-0 animate-ping rounded-full bg-rose-500/30" />
+                    <span className="absolute -inset-3 animate-pulse rounded-full border border-rose-500/30" />
+                  </>
                 ) : (
-                  <IconMic size={32} />
+                  <>
+                    <span className="absolute -inset-3 rounded-full border border-amber-500/25" />
+                    <span className="absolute -inset-6 rounded-full border border-amber-500/10" />
+                  </>
                 )}
-              </button>
-              <p className="text-sm text-stone-400">
-                {recording
-                  ? listening
-                    ? "Escuchando... se detiene sola al terminar la frase."
-                    : "Grabando... toca para parar."
-                  : "Toca para grabarte"}
-              </p>
+                <button
+                  onClick={recording ? stopRecording : startRecording}
+                  aria-label={recording ? "Parar grabación" : "Grabar"}
+                  className={`relative flex h-24 w-24 items-center justify-center rounded-full shadow-lg transition active:scale-95 ${
+                    recording
+                      ? "bg-rose-600 text-white shadow-rose-900/50"
+                      : "bg-amber-500 text-stone-950 shadow-amber-900/40 hover:bg-amber-400"
+                  }`}
+                >
+                  {recording ? (
+                    <span className="h-7 w-7 rounded-md bg-white" />
+                  ) : (
+                    <IconMic size={36} />
+                  )}
+                </button>
+              </div>
+
+              <div className="min-h-[3.25rem] text-center">
+                {recording ? (
+                  <>
+                    <p className="font-mono text-lg text-rose-300">
+                      <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-rose-500" />
+                      {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
+                    </p>
+                    <p className="mx-auto mt-1 max-w-md truncate text-sm text-stone-300">
+                      {transcript || "Habla ahora..."}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-semibold text-stone-200">Toca para grabarte</p>
+                    <p className="mt-1 text-xs text-stone-500">
+                      Di la frase completa; se detiene sola al terminar.
+                    </p>
+                  </>
+                )}
+              </div>
               {!supported && (
                 <p className="max-w-sm text-center text-xs text-amber-400">
                   Tu navegador no soporta reconocimiento de voz (funciona mejor en Chrome).
