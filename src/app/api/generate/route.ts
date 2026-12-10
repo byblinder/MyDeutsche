@@ -28,6 +28,7 @@ interface GenerateBody {
   deckId?: string;
   phrase?: string;
   transcript?: string;
+  missed?: string[];
   situationTitle?: string;
   situationContext?: string;
   history?: HistoryTurn[];
@@ -392,6 +393,7 @@ export async function POST(req: Request) {
         );
       }
       const transcript = body.transcript?.trim();
+      const missed = (body.missed ?? []).join(", ");
 
       const completion = await ai.chat.completions.create({
         model,
@@ -400,22 +402,25 @@ export async function POST(req: Request) {
           {
             role: "system",
             content:
-              'Eres un profesor nativo de aleman, experto en fonetica, que ayuda a hispanohablantes a mejorar su pronunciacion. Te doy una frase objetivo en aleman y lo que el reconocimiento de voz del navegador transcribio de un intento real del alumno al decirla en voz alta (puede tener errores de reconocimiento, usalo solo como pista de que sonidos pudo fallar, no lo tomes literal al 100%). Da entre 2 y 4 consejos MUY concretos, breves y accionables en español sobre los sonidos alemanes de esa frase que suelen costarle a un hispanohablante (ej. la "ü", la "ö", la "ch", la "r" alemana, los diptongos, la entonacion, las vocales largas/cortas) y como corregirlos con la boca/lengua. Si el intento coincide bien con el objetivo, felicita brevemente y da igualmente 1 consejo de refinamiento. Responde solo JSON con este formato exacto: { "tips": string[] }',
+              'Eres un profesor nativo de aleman, experto en fonetica, que ayuda a hispanohablantes a mejorar su pronunciacion. Te doy una frase objetivo en aleman, lo que el reconocimiento de voz del navegador transcribio de un intento real del alumno (puede tener errores de reconocimiento: usalo como pista, no lo tomes literal al 100%) y las palabras que no coincidieron. Analiza el intento y responde con feedback MUY breve y concreto, en español: "good" = de 0 a 3 palabras o sonidos de la frase que el alumno dijo bien (solo la palabra o sonido, sin explicacion); "improve" = de 0 a 3 elementos { "word": la palabra o sonido clave de la frase que debe trabajar, "tip": UNA frase corta de como colocar boca/lengua (ej. la \"ü\", la \"ch\", la \"r\" alemana, vocales largas/cortas, diptongos) }. Si todo coincide, deja "improve" con un unico refinamiento. Responde solo JSON con este formato exacto: { "good": string[], "improve": { "word": string, "tip": string }[] }',
           },
           {
             role: "user",
             content: `Frase objetivo: "${phrase}"\nTranscripción del intento: "${
               transcript || "(no se detectó voz)"
-            }"`,
+            }"\nPalabras que no coincidieron: ${missed || "ninguna"}`,
           },
         ],
       });
 
       const raw = completion.choices[0]?.message?.content;
       if (!raw) throw new Error("Respuesta vacía del modelo.");
-      const parsed = JSON.parse(raw) as { tips: string[] };
+      const parsed = JSON.parse(raw) as {
+        good?: string[];
+        improve?: { word: string; tip: string }[];
+      };
 
-      return NextResponse.json({ tips: parsed.tips ?? [] });
+      return NextResponse.json({ good: parsed.good ?? [], improve: parsed.improve ?? [] });
     }
 
     return NextResponse.json({ error: "Tipo no soportado." }, { status: 400 });

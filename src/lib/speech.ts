@@ -171,3 +171,39 @@ export function similarityScore(target: string, spoken: string): number {
   const dist = levenshtein(a, b);
   return Math.max(0, 1 - dist / Math.max(a.length, b.length, 1));
 }
+
+export interface WordCheck {
+  word: string;
+  ok: boolean;
+}
+
+/** Marca cada palabra de la frase objetivo como dicha o no, alineando con lo
+ * reconocido mediante la subsecuencia común más larga (ignora mayúsculas,
+ * puntuación y diéresis, igual que similarityScore). */
+export function compareWords(target: string, spoken: string): WordCheck[] {
+  const words = target.split(/\s+/).filter(Boolean);
+  const t = words.map(normalizeForComparison);
+  const s = normalizeForComparison(spoken).split(" ").filter(Boolean);
+  const dp: number[][] = Array.from({ length: t.length + 1 }, () => Array(s.length + 1).fill(0));
+  for (let i = 1; i <= t.length; i++) {
+    for (let j = 1; j <= s.length; j++) {
+      dp[i][j] =
+        t[i - 1] === s[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+  const ok = new Array<boolean>(t.length).fill(false);
+  let i = t.length;
+  let j = s.length;
+  while (i > 0 && j > 0) {
+    if (t[i - 1] === s[j - 1]) {
+      ok[i - 1] = true;
+      i--;
+      j--;
+    } else if (dp[i - 1][j] >= dp[i][j - 1]) {
+      i--;
+    } else {
+      j--;
+    }
+  }
+  return words.map((word, k) => ({ word, ok: ok[k] }));
+}

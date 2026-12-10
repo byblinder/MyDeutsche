@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
 import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
-import { similarityScore } from "@/lib/speech";
+import { compareWords, similarityScore } from "@/lib/speech";
 import SpeakButton from "@/components/SpeakButton";
 import { getAllDecksWithCards } from "@/lib/data/flashcards";
 import {
@@ -15,7 +15,13 @@ import {
 } from "@/lib/data/pronunciation";
 import type { PronunciationAttempt } from "@/lib/types/database";
 import PageHeader from "@/components/PageHeader";
-import { IconMic, IconRepeat, IconSparkles, IconVolume } from "@/components/icons";
+import AudioPlayer from "@/components/AudioPlayer";
+import { IconCheck, IconMic, IconRepeat, IconVolume } from "@/components/icons";
+
+interface Analysis {
+  good: string[];
+  improve: { word: string; tip: string }[];
+}
 
 interface Practice {
   text: string;
@@ -59,6 +65,11 @@ function HistoryItem({
         title={state === "ok" ? "Bien" : state === "review" ? "Revisar" : "Sin nota"}
       />
       <span className="min-w-0 flex-1 truncate text-sm">{attempt.phrase}</span>
+      {attempt.transcript !== null && (
+        <span className="font-mono text-xs text-stone-400">
+          {Math.round(similarityScore(attempt.phrase, attempt.transcript) * 100)}%
+        </span>
+      )}
       <div className="flex shrink-0 items-center gap-1">
         {attempt.audio_path && (
           <button
@@ -89,12 +100,17 @@ function PronunciationContent() {
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [audioSeconds, setAudioSeconds] = useState(0);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [history, setHistory] = useState<PronunciationAttempt[]>([]);
-  const [tips, setTips] = useState<string[] | null>(null);
-  const [loadingTips, setLoadingTips] = useState(false);
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const startedAtRef = useRef(0);
+  const transcriptRef = useRef("");
+  const processRef = useRef<(blob: Blob) => void>(() => {});
 
   const { supported, listening, transcript, error, start, stop } =
     useSpeechRecognition({
@@ -125,12 +141,18 @@ function PronunciationContent() {
     loadHistory();
   }, [loadHistory]);
 
+  function resetResult() {
+    setAnalysis(null);
+    setAnalysisError(null);
+    setSaveState("idle");
+  }
+
   const pickRandom = useCallback(() => {
     if (pool.length === 0) return;
     setCurrent(pool[Math.floor(Math.random() * pool.length)]);
     setAudioBlob(null);
     setAudioUrl(null);
-    setTips(null);
+    resetResult();
   }, [pool]);
 
   function repeatPhrase(phrase: string) {
@@ -138,7 +160,7 @@ function PronunciationContent() {
     setCurrent(fromPool ?? { text: phrase, translation: "" });
     setAudioBlob(null);
     setAudioUrl(null);
-    setTips(null);
+    resetResult();
   }
 
   async function startRecording() {
@@ -151,12 +173,15 @@ function PronunciationContent() {
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
+        setAudioSeconds((Date.now() - startedAtRef.current) / 1000);
         stream.getTracks().forEach((t) => t.stop());
+        processRef.current(blob);
       };
       recorder.start();
+      startedAtRef.current = Date.now();
       mediaRecorderRef.current = recorder;
       setAudioUrl(null);
-      setTips(null);
+      resetResult();
       setRecording(true);
       start();
     } catch {
@@ -175,48 +200,78 @@ function PronunciationContent() {
 
   const score = current && transcript ? similarityScore(current.text, transcript) : null;
 
-  async function handleSaveAttempt() {
-    if (!user || !current) return;
-    setSaving(true);
-    try {
-      let audioPath: string | null = null;
-      if (audioBlob) audioPath = await uploadPronunciationAudio(user.id, audioBlob);
-      await savePronunciationAttempt(
-        user.id,
-        current.text,
-        transcript || null,
-        score !== null ? score > 0.75 : null,
-        audioPath
-      );
-      loadHistory();
-    } finally {
-      setSaving(false);
-    }
+  useEffect(() => {
+    transcriptRef.current = transcript;
+  }, [transcript]);
+
+  /** Al terminar de grabar: guarda el intento y pide el análisis, sin pasos manuales. */
+  async function processAttempt(blob: Blob) {
+    const phrase = current?.text;
+    const heard = transcriptRef.current.trim();
+    if (!phrase || !heard) return;
+    const missed = compareWords(phrase, heard)
+      .filter((w) => !w.ok)
+      .map((w) => w.word);
+
+    setAnalyzing(true);
+    setAnalysisError(null);
+    const feedback = fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "pronunciation-feedback",
+        phrase,
+        transcript: heard,
+        missed,
+      }),
+    })
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error ?? "No se pudo analizar tu voz.");
+        setAnalysis({ good: body.good ?? [], improve: body.improve ?? [] });
+      })
+      .catch((err) =>
+        setAnalysisError(err instanceof Error ? err.message : "Error desconocido."),
+      )
+      .finally(() => setAnalyzing(false));
+
+    const save = user
+      ? (async () => {
+          setSaveState("saving");
+          try {
+            const audioPath = await uploadPronunciationAudio(user.id, blob);
+            await savePronunciationAttempt(
+              user.id,
+              phrase,
+              heard,
+              similarityScore(phrase, heard) > 0.75,
+              audioPath,
+            );
+            loadHistory();
+            setSaveState("saved");
+          } catch {
+            setSaveState("error");
+          }
+        })()
+      : Promise.resolve();
+
+    await Promise.all([feedback, save]);
   }
 
-  async function handleGetTips() {
-    if (!current) return;
-    setLoadingTips(true);
-    setTips(null);
-    try {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "pronunciation-feedback",
-          phrase: current.text,
-          transcript,
-        }),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error ?? "No se pudo generar el consejo.");
-      setTips(body.tips ?? []);
-    } catch (err) {
-      setTips([err instanceof Error ? err.message : "Error desconocido."]);
-    } finally {
-      setLoadingTips(false);
-    }
-  }
+  useEffect(() => {
+    processRef.current = processAttempt;
+  });
+
+  const checks = current && transcript ? compareWords(current.text, transcript) : [];
+  const phraseAttempts = current
+    ? history
+        .filter((h) => h.phrase === current.text && h.transcript !== null)
+        .map((h) => ({
+          id: h.id,
+          score: similarityScore(h.phrase, h.transcript ?? ""),
+        }))
+        .reverse()
+    : [];
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -293,10 +348,19 @@ function PronunciationContent() {
               {error && <p className="text-xs text-rose-400">Error: {error}</p>}
             </div>
 
-            {(transcript || audioUrl || tips) && (
-              <div className="space-y-4 border-t border-stone-800 p-6">
+            {(transcript || audioUrl) && (
+              <div className="space-y-5 border-t border-stone-800 p-6">
+                {audioUrl && (
+                  <AudioPlayer
+                    key={audioUrl}
+                    src={audioUrl}
+                    blob={audioBlob}
+                    durationHint={audioSeconds}
+                  />
+                )}
+
                 {transcript && (
-                  <div className="flex items-center gap-5 rounded-xl bg-stone-950 p-4">
+                  <div className="flex items-start gap-5 rounded-xl bg-stone-950 p-4">
                     {score !== null && (
                       <div className="shrink-0 text-center">
                         <p
@@ -311,59 +375,124 @@ function PronunciationContent() {
                         </p>
                       </div>
                     )}
-                    <div className="min-w-0">
-                      <p className="font-mono text-[10px] tracking-[0.2em] text-stone-500 uppercase">
-                        Se reconoció
+                    <div className="min-w-0 space-y-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {checks.map((c, i) => (
+                          <span
+                            key={i}
+                            className={`rounded-lg px-2 py-0.5 text-sm font-medium ${
+                              c.ok
+                                ? "bg-emerald-500/10 text-emerald-300"
+                                : "bg-rose-500/10 text-rose-300 underline decoration-rose-400/60 decoration-wavy underline-offset-4"
+                            }`}
+                          >
+                            {c.word}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="text-xs text-stone-500">
+                        Se reconoció: <span className="text-stone-300">{transcript}</span>
                       </p>
-                      <p className="text-sm">{transcript}</p>
-                      {score !== null && (
-                        <p
-                          className={`mt-1 text-sm font-semibold ${
-                            score > 0.75 ? "text-emerald-400" : "text-amber-400"
-                          }`}
-                        >
-                          {score > 0.75 ? "¡Bien dicho!" : "Casi: escucha al nativo y repite"}
-                        </p>
-                      )}
                     </div>
                   </div>
                 )}
 
-                {audioUrl && <audio controls src={audioUrl} className="w-full" />}
-
-                {(transcript || audioUrl) && (
-                  <div className="flex flex-wrap gap-2">
-                    {user && (
-                      <button
-                        onClick={handleSaveAttempt}
-                        disabled={saving}
-                        className="flex-1 rounded-xl bg-amber-500 py-2.5 text-sm font-bold tracking-wide text-stone-950 uppercase hover:bg-amber-400 disabled:opacity-50"
-                      >
-                        {saving ? "Guardando..." : "Guardar intento"}
-                      </button>
-                    )}
-                    <button
-                      onClick={handleGetTips}
-                      disabled={loadingTips}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm font-bold tracking-wide uppercase hover:bg-violet-500 disabled:opacity-50"
-                    >
-                      <IconSparkles size={14} />
-                      {loadingTips ? "Pensando..." : "Consejo de la IA"}
-                    </button>
+                {analyzing && (
+                  <div className="space-y-2" aria-busy="true">
+                    <p className="font-mono text-[10px] tracking-[0.2em] text-violet-300 uppercase">
+                      Analizando tu voz...
+                    </p>
+                    <div className="h-14 animate-pulse rounded-xl bg-stone-800/60" />
+                  </div>
+                )}
+                {analysisError && <p className="text-xs text-rose-400">{analysisError}</p>}
+                {analysis && (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-emerald-800/40 bg-emerald-950/20 p-4">
+                      <p className="mb-2 font-mono text-[10px] tracking-[0.2em] text-emerald-300 uppercase">
+                        Lo hiciste bien
+                      </p>
+                      {analysis.good.length === 0 ? (
+                        <p className="text-sm text-stone-500">Aún nada que destacar. ¡Otro intento!</p>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {analysis.good.map((g, i) => (
+                            <span
+                              key={i}
+                              className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-sm text-emerald-200"
+                            >
+                              <IconCheck size={12} />
+                              {g}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="rounded-xl border border-amber-800/40 bg-amber-950/20 p-4">
+                      <p className="mb-2 font-mono text-[10px] tracking-[0.2em] text-amber-300 uppercase">
+                        A mejorar
+                      </p>
+                      <ul className="space-y-2">
+                        {analysis.improve.map((m, i) => (
+                          <li key={i} className="text-sm">
+                            <span className="font-semibold text-amber-200">{m.word}</span>
+                            <span className="text-stone-400"> — {m.tip}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 )}
 
-                {tips && tips.length > 0 && (
-                  <div className="rounded-xl border border-violet-800/40 bg-violet-950/20 p-4">
-                    <p className="mb-2 font-mono text-[10px] tracking-[0.2em] text-violet-300 uppercase">
-                      Cómo mejorar
+                {phraseAttempts.length > 0 && (
+                  <div>
+                    <p className="mb-2 font-mono text-[10px] tracking-[0.2em] text-stone-500 uppercase">
+                      Tus intentos con esta frase
                     </p>
-                    <ul className="list-disc space-y-1 pl-4 text-sm text-stone-300">
-                      {tips.map((tip, i) => (
-                        <li key={i}>{tip}</li>
-                      ))}
-                    </ul>
+                    <div className="space-y-1.5">
+                      {phraseAttempts.map((a, i) => {
+                        const prev = i > 0 ? phraseAttempts[i - 1].score : null;
+                        const diff = prev === null ? null : Math.round((a.score - prev) * 100);
+                        return (
+                          <div key={a.id} className="flex items-center gap-3 text-xs">
+                            <span className="w-16 shrink-0 text-stone-500">Intento {i + 1}</span>
+                            <div className="h-2 flex-1 overflow-hidden rounded-full bg-stone-800">
+                              <div
+                                className={`h-full rounded-full ${
+                                  a.score > 0.75 ? "bg-emerald-400" : "bg-amber-500"
+                                }`}
+                                style={{ width: `${Math.round(a.score * 100)}%` }}
+                              />
+                            </div>
+                            <span className="w-9 shrink-0 text-right font-mono text-stone-300">
+                              {Math.round(a.score * 100)}%
+                            </span>
+                            <span
+                              className={`w-10 shrink-0 font-mono ${
+                                diff === null
+                                  ? "text-transparent"
+                                  : diff >= 0
+                                    ? "text-emerald-400"
+                                    : "text-rose-400"
+                              }`}
+                            >
+                              {diff === null ? "·" : `${diff >= 0 ? "+" : ""}${diff}`}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
+                )}
+
+                {saveState !== "idle" && (
+                  <p
+                    className={`text-xs ${saveState === "error" ? "text-rose-400" : "text-stone-500"}`}
+                  >
+                    {saveState === "saving" && "Guardando intento..."}
+                    {saveState === "saved" && "Intento guardado automáticamente."}
+                    {saveState === "error" && "No se pudo guardar el intento."}
+                  </p>
                 )}
               </div>
             )}
