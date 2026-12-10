@@ -100,6 +100,7 @@ function PronunciationContent() {
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
+  const [attemptPhrase, setAttemptPhrase] = useState<string | null>(null);
   const [audioSeconds, setAudioSeconds] = useState(0);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [history, setHistory] = useState<PronunciationAttempt[]>([]);
@@ -138,6 +139,9 @@ function PronunciationContent() {
       setPool(fromCards);
       setCurrent(fromCards[Math.floor(Math.random() * fromCards.length)] ?? null);
     });
+  }, []);
+
+  useEffect(() => {
     loadHistory();
   }, [loadHistory]);
 
@@ -164,6 +168,7 @@ function PronunciationContent() {
   }
 
   async function startRecording() {
+    setAttemptPhrase(current?.text ?? null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
@@ -198,7 +203,9 @@ function PronunciationContent() {
     }
   }
 
-  const score = current && transcript ? similarityScore(current.text, transcript) : null;
+  // El resultado solo vale para la frase con la que se grabó.
+  const hasResult = !!current && attemptPhrase === current.text;
+  const score = hasResult && transcript ? similarityScore(current.text, transcript) : null;
 
   useEffect(() => {
     transcriptRef.current = transcript;
@@ -262,7 +269,7 @@ function PronunciationContent() {
     processRef.current = processAttempt;
   });
 
-  const checks = current && transcript ? compareWords(current.text, transcript) : [];
+  const checks = hasResult && transcript ? compareWords(current.text, transcript) : [];
   const phraseAttempts = current
     ? history
         .filter((h) => h.phrase === current.text && h.transcript !== null)
@@ -348,7 +355,7 @@ function PronunciationContent() {
               {error && <p className="text-xs text-rose-400">Error: {error}</p>}
             </div>
 
-            {(transcript || audioUrl) && (
+            {hasResult && (transcript || audioUrl) && (
               <div className="space-y-5 border-t border-stone-800 p-6">
                 {audioUrl && (
                   <AudioPlayer
