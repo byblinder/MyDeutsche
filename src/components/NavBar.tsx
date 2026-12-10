@@ -30,36 +30,34 @@ export default function NavBar() {
 
   return (
     <>
-      <header className="hidden border-b border-stone-800 bg-stone-950/80 backdrop-blur sm:block">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-          <Link href="/learn" className="text-lg font-bold tracking-tight">
-            Deutsch<span className="text-amber-400">lernen</span>
+      <header className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-stone-800 bg-stone-950 px-4 py-6 sm:flex">
+          <Link href="/learn" className="font-display mb-8 px-3 text-2xl font-bold tracking-tight">
+            My<span className="text-amber-400">Deutsche</span>
           </Link>
-          <nav className="flex items-center gap-1">
+          <nav className="flex flex-1 flex-col gap-1">
             {links.map(({ href, label, Icon }) => (
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm transition-colors ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold tracking-wide uppercase transition-colors ${
                   pathname.startsWith(href)
                     ? "bg-amber-500/15 text-amber-300"
                     : "text-stone-300 hover:bg-stone-800"
                 }`}
               >
-                <Icon size={16} />
+                <Icon size={20} />
                 {label}
               </Link>
             ))}
             {configured && user && (
               <button
                 onClick={() => signOut()}
-                className="ml-2 rounded-lg px-3 py-2 text-sm text-stone-400 hover:bg-stone-800 hover:text-stone-200"
+                className="mt-auto rounded-xl px-3 py-3 text-left text-sm font-semibold tracking-wide text-stone-400 uppercase hover:bg-stone-800 hover:text-stone-200"
               >
                 Salir
               </button>
             )}
           </nav>
-        </div>
       </header>
 
       <nav

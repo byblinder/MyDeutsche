@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import NavBar from "@/components/NavBar";
@@ -15,20 +15,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Deutschlernen — Aprende alemán de verdad",
+  title: "MyDeutsche — Aprende alemán de verdad",
   description:
     "Aprende alemán A1-B2: lecciones cortas, repaso espaciado diario, audio nativo, situaciones reales y pronunciación.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Deutschlernen",
+    title: "MyDeutsche",
   },
 };
 
@@ -47,13 +47,15 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="flex min-h-dvh flex-col bg-stone-950 text-stone-100">
         <AuthProvider>
           <NavBar />
-          <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 sm:pb-10 sm:pt-6">
-            {children}
+          <main className="w-full flex-1 sm:pl-60">
+            <div className="mx-auto w-full max-w-7xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pb-10 sm:pt-8">
+              {children}
+            </div>
           </main>
           <ServiceWorkerRegister />
         </AuthProvider>

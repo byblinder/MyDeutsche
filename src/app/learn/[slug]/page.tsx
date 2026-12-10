@@ -198,7 +198,7 @@ function StepContent() {
           <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-400">
             {step.level} · {PHASE_LABEL[phase]}
           </span>
-          <h1 className="font-display text-3xl leading-tight font-semibold">{step.title}</h1>
+          <h1 className="font-display text-3xl leading-tight font-bold">{step.title}</h1>
         </div>
       )}
 
@@ -221,7 +221,7 @@ function StepContent() {
           >
             {!vocabFlipped ? (
               <>
-                <p className="font-display text-5xl font-semibold">
+                <p className="font-display text-5xl font-bold">
                   {cards[vocabIndex].article && (
                     <span className={`${articleClass[cards[vocabIndex].article!]} mr-2`}>
                       {cards[vocabIndex].article}
@@ -235,7 +235,7 @@ function StepContent() {
               </>
             ) : (
               <>
-                <p className="font-display text-3xl font-semibold text-amber-300">
+                <p className="font-display text-3xl font-bold text-amber-300">
                   {cards[vocabIndex].translation}
                 </p>
                 {cards[vocabIndex].example_sentence && (
@@ -358,7 +358,7 @@ function StepContent() {
 
       {phase === "quiz" && result && (
         <div className="space-y-4 rounded-3xl border border-stone-800 bg-stone-900/50 p-6 text-center">
-          <p className="font-display text-6xl font-semibold">
+          <p className="font-display text-6xl font-bold">
             {Math.round(quizScore * 100)}
             <span className="text-3xl text-stone-500">%</span>
           </p>
@@ -445,7 +445,7 @@ function StepDone({
       <span className="animate-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-emerald-950">
         <IconCheck size={32} />
       </span>
-      <h2 className="font-display text-3xl font-semibold">{isExam ? "¡Examen aprobado!" : "¡Paso completado!"}</h2>
+      <h2 className="font-display text-3xl font-bold">{isExam ? "¡Examen aprobado!" : "¡Paso completado!"}</h2>
       <div className="flex justify-center gap-3 text-sm">
         <span className="rounded-full bg-amber-500/15 px-4 py-1.5 font-semibold text-amber-300">
           +{xp} XP

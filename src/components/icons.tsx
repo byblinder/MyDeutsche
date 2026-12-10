@@ -136,3 +136,27 @@ export function IconRepeat({ className, size = 16 }: IconProps) {
     </svg>
   );
 }
+
+export function IconSend({ className, size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" className={className ?? defaults.className} aria-hidden>
+      <path d="M2 2.2l12 5.3a.55.55 0 010 1L2 13.8c-.4.2-.8-.2-.7-.6L2.3 9 9 8 2.3 7 1.3 2.8c-.1-.4.3-.8.7-.6z" />
+    </svg>
+  );
+}
+
+export function IconPlay({ className, size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" className={className ?? defaults.className} aria-hidden>
+      <path d="M4.5 2.5v11a.5.5 0 00.76.43l9-5.5a.5.5 0 000-.86l-9-5.5a.5.5 0 00-.76.43z" />
+    </svg>
+  );
+}
+
+export function IconStop({ className, size = 16 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" className={className ?? defaults.className} aria-hidden>
+      <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" />
+    </svg>
+  );
+}

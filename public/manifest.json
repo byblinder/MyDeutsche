@@ -1,6 +1,6 @@
 {
-  "name": "Deutschlernen — Aprende alemán de verdad",
-  "short_name": "Deutschlernen",
+  "name": "MyDeutsche — Aprende alemán de verdad",
+  "short_name": "MyDeutsche",
   "description": "Flashcards con SRS, gramática, alemán coloquial, situaciones reales y práctica de pronunciación.",
   "start_url": "/learn",
   "scope": "/",

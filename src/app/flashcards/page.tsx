@@ -11,6 +11,8 @@ import {
   type DeckStats,
 } from "@/lib/data/flashcards";
 import SpeakButton from "@/components/SpeakButton";
+import PageHeader from "@/components/PageHeader";
+import TopicIcon from "@/components/TopicIcon";
 import type { Deck } from "@/lib/types/database";
 import {
   IconDotsVertical,
@@ -309,6 +311,28 @@ function DeckHeader({
   );
 }
 
+function FlashcardsShell({
+  sidebar,
+  children,
+}: {
+  sidebar: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Vocabulario"
+        title="Tarjetas"
+        subtitle="Mira, escucha y memoriza. Cada tarjeta que ves entra en tu repaso del día."
+      />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0">{children}</div>
+        {sidebar}
+      </div>
+    </div>
+  );
+}
+
 function CategorySidebar({
   decks,
   selectedDeckId,
@@ -335,34 +359,66 @@ function CategorySidebar({
   const groups = decks ? groupDecksByTopic(decks) : [];
 
   return (
-    <aside className="order-2 w-full shrink-0 space-y-4 sm:order-1 sm:w-64">
-      <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
+    <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
+      <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
+        <p className="mb-3 font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
           Categorías
         </p>
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           {groups.map(({ topic, decks: topicDecks }) => {
             const hasSelected = topicDecks.some(({ deck }) => deck.id === selectedDeckId);
+            const learnedSum = topicDecks.reduce((n, d) => n + d.learned, 0);
+            const totalSum = topicDecks.reduce((n, d) => n + d.total, 0);
             return (
               <details key={topic} className="group" open={hasSelected || undefined}>
-                <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-1 py-1.5 text-xs font-semibold text-stone-400 hover:text-stone-200">
-                  <span>{topic}</span>
+                <summary
+                  className={`flex cursor-pointer list-none items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-stone-800/60 ${
+                    hasSelected ? "bg-stone-800/40" : ""
+                  }`}
+                >
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                      hasSelected
+                        ? "bg-amber-500/15 text-amber-400"
+                        : "bg-stone-800 text-stone-400"
+                    }`}
+                  >
+                    <TopicIcon topic={topic} size={18} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-stone-200">
+                      {topic}
+                    </span>
+                    <span className="mt-1 block h-1 overflow-hidden rounded-full bg-stone-800">
+                      <span
+                        className="block h-full rounded-full bg-amber-500"
+                        style={{
+                          width: `${totalSum ? (learnedSum / totalSum) * 100 : 0}%`,
+                        }}
+                      />
+                    </span>
+                  </span>
+                  <span className="font-mono text-[11px] text-stone-500">
+                    {learnedSum}/{totalSum}
+                  </span>
                   <span className="text-stone-600 transition group-open:rotate-90">›</span>
                 </summary>
-                <div className="mt-1 space-y-1.5 pl-0.5">
+                <div className="mt-1 mb-2 ml-5 space-y-0.5 border-l border-stone-800 pl-3">
                   {topicDecks.map(({ deck, total, learned }) => (
                     <div
                       key={deck.id}
-                      className={`group/row relative rounded-xl border transition ${
+                      className={`group/row relative rounded-lg transition ${
                         selectedDeckId === deck.id
-                          ? "border-amber-500 bg-amber-500/10"
-                          : "border-stone-800 bg-stone-900/40 hover:border-stone-600"
+                          ? "bg-amber-500/10"
+                          : "hover:bg-stone-800/60"
                       }`}
                     >
                       <button
                         onClick={() => onSelect(deck.id)}
                         className={`flex w-full items-center justify-between gap-2 px-3 py-2 pr-9 text-left text-sm ${
-                          selectedDeckId === deck.id ? "text-amber-300" : "text-stone-300"
+                          selectedDeckId === deck.id
+                            ? "font-semibold text-amber-300"
+                            : "text-stone-300"
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-1.5 truncate">
@@ -373,7 +429,7 @@ function CategorySidebar({
                             </span>
                           )}
                         </span>
-                        <span className="shrink-0 text-xs text-stone-500">
+                        <span className="shrink-0 font-mono text-[11px] text-stone-500">
                           {learned}/{total}
                         </span>
                       </button>
@@ -393,26 +449,27 @@ function CategorySidebar({
         </div>
       </div>
 
-      <div className="rounded-xl border border-dashed border-stone-700 p-3">
-        <p className="mb-2 text-xs text-stone-400">
+      <div className="rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/50 to-violet-950/10 p-4">
+        <p className="mb-1 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-violet-300/80 uppercase">
+          <IconSparkles size={13} />
+          Con IA
+        </p>
+        <p className="mb-3 text-sm text-stone-300">
           ¿Necesitas vocabulario de algo concreto? Pide tarjetas nuevas.
         </p>
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           placeholder="Ej. ropa, el trabajo, el médico..."
-          className="mb-2 w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-1.5 text-sm outline-none focus:border-amber-500"
+          className="mb-2 w-full rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-sm outline-none focus:border-violet-400"
         />
-        <div className="flex">
-          <button
-            onClick={onGenerate}
-            disabled={generating || !topic.trim()}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold hover:bg-violet-500 disabled:opacity-50"
-          >
-            <IconSparkles size={14} />
-            {generating ? "Generando..." : "Generar"}
-          </button>
-        </div>
+        <button
+          onClick={onGenerate}
+          disabled={generating || !topic.trim()}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm font-bold tracking-wide uppercase hover:bg-violet-500 disabled:opacity-50"
+        >
+          {generating ? "Generando..." : "Generar tarjetas"}
+        </button>
         {genError && <p className="mt-2 text-xs text-rose-400">{genError}</p>}
       </div>
     </aside>
@@ -546,28 +603,26 @@ function FlashcardsContent() {
 
   if (!decks || !selectedDeckId) {
     return (
-      <div className="animate-fade-in flex flex-col gap-6 sm:flex-row">
-        <p className="order-1 text-stone-400 sm:order-2">
+      <FlashcardsShell sidebar={<CategorySidebar {...sidebarProps} />}>
+        <p className="text-stone-400">
           {!decks ? "Cargando mazos..." : "No hay mazos. Genera uno con IA."}
         </p>
-        <CategorySidebar {...sidebarProps} />
-      </div>
+      </FlashcardsShell>
     );
   }
 
   if (!queue) {
     return (
-      <div className="animate-fade-in flex flex-col gap-6 sm:flex-row">
-        <p className="order-1 text-stone-400 sm:order-2">Cargando tarjetas...</p>
-        <CategorySidebar {...sidebarProps} />
-      </div>
+      <FlashcardsShell sidebar={<CategorySidebar {...sidebarProps} />}>
+        <p className="text-stone-400">Cargando tarjetas...</p>
+      </FlashcardsShell>
     );
   }
 
   if (queue.length === 0) {
     return (
-      <div className="animate-fade-in flex flex-col gap-6 sm:flex-row">
-        <div className="order-1 mx-auto w-full max-w-md flex-1 sm:order-2">
+      <FlashcardsShell sidebar={<CategorySidebar {...sidebarProps} />}>
+        <div>
           <DeckHeader
             deck={selectedDeck}
             onUpdated={handleDeckUpdated}
@@ -580,15 +635,14 @@ function FlashcardsContent() {
           </p>
           </div>
         </div>
-        <CategorySidebar {...sidebarProps} />
-      </div>
+      </FlashcardsShell>
     );
   }
 
   if (index >= queue.length) {
     return (
-      <div className="animate-fade-in flex flex-col gap-6 sm:flex-row">
-        <div className="order-1 flex-1 rounded-2xl border border-stone-800 bg-stone-900/50 p-8 text-center sm:order-2">
+      <FlashcardsShell sidebar={<CategorySidebar {...sidebarProps} />}>
+        <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-8 text-center sm:order-2">
           <p className="mb-1 text-4xl">✅</p>
           <h2 className="text-lg font-semibold">
             Sesión terminada: {sessionDone} tarjetas repasadas
@@ -600,8 +654,7 @@ function FlashcardsContent() {
             Repasar más
           </button>
         </div>
-        <CategorySidebar {...sidebarProps} />
-      </div>
+      </FlashcardsShell>
     );
   }
 
@@ -630,8 +683,8 @@ function FlashcardsContent() {
   }
 
   return (
-    <div className="animate-fade-in flex flex-col gap-6 sm:flex-row">
-      <div className="order-1 mx-auto w-full max-w-md flex-1 sm:order-2">
+    <FlashcardsShell sidebar={<CategorySidebar {...sidebarProps} />}>
+      <div>
         <DeckHeader
           deck={selectedDeck}
           cardIndex={index + 1}
@@ -653,11 +706,11 @@ function FlashcardsContent() {
           <div className="min-w-0 flex-1">
             <button
               onClick={() => setFlipped((f) => !f)}
-              className="flex min-h-[260px] w-full flex-col items-center justify-center rounded-3xl border border-stone-800 bg-stone-900/60 p-8 text-center transition hover:border-amber-500/40"
+              className="flex min-h-[340px] w-full flex-col items-center justify-center rounded-3xl border border-stone-800 bg-stone-900/60 p-10 text-center transition hover:border-amber-500/40"
             >
               {!flipped ? (
                 <>
-                  <p className="text-3xl font-bold">
+                  <p className="font-display text-5xl font-bold">
                     {card.article && (
                       <span className={`${articleClass[card.article]} mr-2`}>
                         {card.article}
@@ -674,7 +727,7 @@ function FlashcardsContent() {
                 </>
               ) : (
                 <>
-                  <p className="text-2xl font-semibold text-amber-300">
+                  <p className="font-display text-4xl font-bold text-amber-300">
                     {card.translation}
                   </p>
                   {card.example_sentence && (
@@ -730,9 +783,7 @@ function FlashcardsContent() {
           </button>
         )}
       </div>
-
-      <CategorySidebar {...sidebarProps} />
-    </div>
+    </FlashcardsShell>
   );
 }
 

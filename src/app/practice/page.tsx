@@ -95,7 +95,7 @@ function PracticeContent() {
         >
           <IconClose size={20} />
         </Link>
-        <h1 className="font-display text-lg font-semibold">Repaso del día</h1>
+        <h1 className="font-display text-lg font-bold">Repaso del día</h1>
       </div>
       <QuizRunner exercises={prepared.exercises} onFinish={setResult} onAnswer={handleAnswer} />
     </div>

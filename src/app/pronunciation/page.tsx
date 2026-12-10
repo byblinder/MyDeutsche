@@ -14,6 +14,8 @@ import {
   getPronunciationAudioUrl,
 } from "@/lib/data/pronunciation";
 import type { PronunciationAttempt } from "@/lib/types/database";
+import PageHeader from "@/components/PageHeader";
+import { IconMic, IconRepeat, IconSparkles, IconVolume } from "@/components/icons";
 
 interface Practice {
   text: string;
@@ -42,34 +44,39 @@ function HistoryItem({
     }
   }
 
+  const state =
+    attempt.is_match === null ? "none" : attempt.is_match ? "ok" : "review";
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border border-stone-800 bg-stone-900/30 px-3 py-2 text-sm">
-      <span className="min-w-0 flex-1 truncate">{attempt.phrase}</span>
-      <div className="flex shrink-0 items-center gap-2">
+    <div className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-stone-800/60">
+      <span
+        className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+          state === "ok"
+            ? "bg-emerald-400"
+            : state === "review"
+              ? "bg-amber-500"
+              : "bg-stone-600"
+        }`}
+        title={state === "ok" ? "Bien" : state === "review" ? "Revisar" : "Sin nota"}
+      />
+      <span className="min-w-0 flex-1 truncate text-sm">{attempt.phrase}</span>
+      <div className="flex shrink-0 items-center gap-1">
         {attempt.audio_path && (
           <button
             onClick={handlePlay}
             disabled={playing}
             aria-label="Escuchar grabación"
-            className="text-stone-400 hover:text-amber-300 disabled:opacity-50"
+            className="rounded-full p-1.5 text-stone-400 transition hover:bg-stone-700 hover:text-amber-300 disabled:opacity-50"
           >
-            ▶
+            <IconVolume size={15} />
           </button>
         )}
         <button
           onClick={() => onRepeat(attempt.phrase)}
           aria-label="Repetir esta frase"
-          className="text-stone-400 hover:text-amber-300"
+          className="rounded-full p-1.5 text-stone-400 transition hover:bg-stone-700 hover:text-amber-300"
         >
-          🔁
+          <IconRepeat size={15} />
         </button>
-        <span
-          className={`w-14 text-right ${
-            attempt.is_match ? "text-emerald-400" : "text-stone-500"
-          }`}
-        >
-          {attempt.is_match === null ? "—" : attempt.is_match ? "✓ bien" : "revisar"}
-        </span>
       </div>
     </div>
   );
@@ -212,142 +219,176 @@ function PronunciationContent() {
   }
 
   return (
-    <div className="animate-fade-in mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Pronunciación</h1>
-        <p className="text-stone-400">
-          Escucha, grábate y compara. Practica en voz alta como si hablaras con alguien de verdad.
-        </p>
-      </div>
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Voz"
+        title="Pronunciación"
+        subtitle="Escucha, grábate y compara. Practica en voz alta como si hablaras con alguien de verdad."
+      />
 
-      {!current ? (
-        <p className="text-stone-500">Cargando frases de práctica...</p>
-      ) : (
-        <div className="space-y-4 rounded-2xl border border-stone-800 bg-stone-900/50 p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xl font-semibold">{current.text}</p>
-              {current.translation && (
-                <p className="text-sm text-stone-500 italic">{current.translation}</p>
-              )}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        {!current ? (
+          <p className="text-stone-500">Cargando frases de práctica...</p>
+        ) : (
+          <section className="overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/50">
+            <div className="flex items-center justify-between border-b border-stone-800 px-6 py-3">
+              <p className="font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
+                Frase de práctica
+              </p>
+              <button
+                onClick={pickRandom}
+                className="flex items-center gap-1.5 rounded-full border border-stone-700 px-3 py-1 text-xs text-stone-300 transition hover:border-amber-500 hover:text-amber-300"
+              >
+                <IconRepeat size={13} />
+                Otra frase
+              </button>
             </div>
-            <SpeakButton
-              getText={() => current.text}
-              label="Nativo"
-              icon={false}
-              stopPropagation={false}
-              className="shrink-0 rounded-full border border-stone-700 px-3 py-1.5 text-sm transition hover:border-amber-500 disabled:opacity-50"
-            />
-          </div>
 
-          {!supported && (
-            <p className="text-xs text-amber-400">
-              Tu navegador no soporta reconocimiento de voz (funciona mejor en Chrome).
-              Puedes seguir grabando y comparando de oído.
-            </p>
-          )}
+            <div className="space-y-4 px-6 py-8 text-center sm:px-10">
+              <p className="font-display text-3xl leading-tight font-bold sm:text-4xl">
+                {current.text}
+              </p>
+              {current.translation && (
+                <p className="text-stone-500 italic">{current.translation}</p>
+              )}
+              <div className="flex justify-center">
+                <SpeakButton
+                  getText={() => current.text}
+                  label="Escuchar nativo"
+                  stopPropagation={false}
+                  className="flex items-center gap-2 rounded-full bg-stone-800 px-4 py-2 text-sm font-semibold text-stone-200 transition hover:bg-stone-700 disabled:opacity-50"
+                />
+              </div>
+            </div>
 
-          <div className="flex items-center gap-3">
-            {!recording ? (
+            <div className="flex flex-col items-center gap-3 border-t border-stone-800 bg-stone-950/40 px-6 py-8">
               <button
-                onClick={startRecording}
-                className="rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold hover:bg-rose-500"
+                onClick={recording ? stopRecording : startRecording}
+                aria-label={recording ? "Parar grabación" : "Grabar"}
+                className={`flex h-20 w-20 items-center justify-center rounded-full transition active:scale-95 ${
+                  recording
+                    ? "pulse-ring bg-rose-600 text-white"
+                    : "bg-amber-500 text-stone-950 hover:bg-amber-400"
+                }`}
               >
-                🎙️ Grabar
+                {recording ? (
+                  <span className="h-6 w-6 rounded-sm bg-white" />
+                ) : (
+                  <IconMic size={32} />
+                )}
               </button>
-            ) : (
-              <button
-                onClick={stopRecording}
-                className="rounded-full bg-stone-700 px-5 py-2.5 text-sm font-semibold animate-pulse"
-              >
-                ⏹ Parar
-              </button>
-            )}
-            <button
-              onClick={pickRandom}
-              className="rounded-full border border-stone-700 px-4 py-2 text-sm hover:border-amber-500"
-            >
-              Otra frase
-            </button>
-          </div>
-
-          {listening && (
-            <p className="text-xs text-stone-500">
-              Escuchando... se detiene sola al terminar la frase.
-            </p>
-          )}
-          {error && <p className="text-xs text-rose-400">Error: {error}</p>}
-
-          {transcript && (
-            <div className="rounded-xl bg-stone-950 p-3">
-              <p className="text-xs text-stone-500">Se reconoció:</p>
-              <p className="text-sm">{transcript}</p>
-              {score !== null && (
-                <p
-                  className={`mt-1 text-sm font-semibold ${
-                    score > 0.75 ? "text-emerald-400" : "text-amber-400"
-                  }`}
-                >
-                  {score > 0.75 ? "✅ ¡Bien dicho!" : "🔁 Casi: escucha al nativo y repite"}
+              <p className="text-sm text-stone-400">
+                {recording
+                  ? listening
+                    ? "Escuchando... se detiene sola al terminar la frase."
+                    : "Grabando... toca para parar."
+                  : "Toca para grabarte"}
+              </p>
+              {!supported && (
+                <p className="max-w-sm text-center text-xs text-amber-400">
+                  Tu navegador no soporta reconocimiento de voz (funciona mejor en Chrome).
+                  Puedes seguir grabando y comparando de oído.
                 </p>
               )}
+              {error && <p className="text-xs text-rose-400">Error: {error}</p>}
             </div>
-          )}
 
-          {audioUrl && (
-            <div className="flex items-center gap-2">
-              <audio controls src={audioUrl} className="w-full" />
-            </div>
-          )}
+            {(transcript || audioUrl || tips) && (
+              <div className="space-y-4 border-t border-stone-800 p-6">
+                {transcript && (
+                  <div className="flex items-center gap-5 rounded-xl bg-stone-950 p-4">
+                    {score !== null && (
+                      <div className="shrink-0 text-center">
+                        <p
+                          className={`font-display text-4xl leading-none font-bold ${
+                            score > 0.75 ? "text-emerald-400" : "text-amber-400"
+                          }`}
+                        >
+                          {Math.round(score * 100)}%
+                        </p>
+                        <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-stone-500 uppercase">
+                          coincidencia
+                        </p>
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] tracking-[0.2em] text-stone-500 uppercase">
+                        Se reconoció
+                      </p>
+                      <p className="text-sm">{transcript}</p>
+                      {score !== null && (
+                        <p
+                          className={`mt-1 text-sm font-semibold ${
+                            score > 0.75 ? "text-emerald-400" : "text-amber-400"
+                          }`}
+                        >
+                          {score > 0.75 ? "¡Bien dicho!" : "Casi: escucha al nativo y repite"}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
-          {(transcript || audioUrl) && (
-            <div className="flex flex-wrap gap-2">
-              {user && (
-                <button
-                  onClick={handleSaveAttempt}
-                  disabled={saving}
-                  className="flex-1 rounded-lg bg-amber-500 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-400 disabled:opacity-50"
-                >
-                  {saving ? "Guardando..." : "Guardar intento"}
-                </button>
-              )}
-              <button
-                onClick={handleGetTips}
-                disabled={loadingTips}
-                className="flex-1 rounded-lg bg-violet-600 py-2 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50"
-              >
-                {loadingTips ? "Pensando..." : "💡 Consejo de la IA"}
-              </button>
-            </div>
-          )}
+                {audioUrl && <audio controls src={audioUrl} className="w-full" />}
 
-          {tips && tips.length > 0 && (
-            <div className="rounded-xl border border-violet-800/40 bg-violet-950/20 p-3">
-              <p className="mb-1.5 text-xs font-semibold text-violet-300">
-                Cómo mejorar tu pronunciación:
+                {(transcript || audioUrl) && (
+                  <div className="flex flex-wrap gap-2">
+                    {user && (
+                      <button
+                        onClick={handleSaveAttempt}
+                        disabled={saving}
+                        className="flex-1 rounded-xl bg-amber-500 py-2.5 text-sm font-bold tracking-wide text-stone-950 uppercase hover:bg-amber-400 disabled:opacity-50"
+                      >
+                        {saving ? "Guardando..." : "Guardar intento"}
+                      </button>
+                    )}
+                    <button
+                      onClick={handleGetTips}
+                      disabled={loadingTips}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm font-bold tracking-wide uppercase hover:bg-violet-500 disabled:opacity-50"
+                    >
+                      <IconSparkles size={14} />
+                      {loadingTips ? "Pensando..." : "Consejo de la IA"}
+                    </button>
+                  </div>
+                )}
+
+                {tips && tips.length > 0 && (
+                  <div className="rounded-xl border border-violet-800/40 bg-violet-950/20 p-4">
+                    <p className="mb-2 font-mono text-[10px] tracking-[0.2em] text-violet-300 uppercase">
+                      Cómo mejorar
+                    </p>
+                    <ul className="list-disc space-y-1 pl-4 text-sm text-stone-300">
+                      {tips.map((tip, i) => (
+                        <li key={i}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        <aside className="lg:sticky lg:top-8 lg:self-start">
+          <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
+            <h2 className="mb-3 font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
+              Intentos recientes
+            </h2>
+            {history.length === 0 ? (
+              <p className="text-sm text-stone-500">
+                Aún no hay intentos. Guarda el primero y aparecerá aquí.
               </p>
-              <ul className="list-disc space-y-1 pl-4 text-sm text-stone-300">
-                {tips.map((tip, i) => (
-                  <li key={i}>{tip}</li>
+            ) : (
+              <div className="space-y-1">
+                {history.map((h) => (
+                  <HistoryItem key={h.id} attempt={h} onRepeat={repeatPhrase} />
                 ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
-
-      {history.length > 0 && (
-        <div>
-          <h2 className="mb-2 text-sm font-semibold text-stone-400">
-            Intentos recientes
-          </h2>
-          <div className="space-y-1.5">
-            {history.map((h) => (
-              <HistoryItem key={h.id} attempt={h} onRepeat={repeatPhrase} />
-            ))}
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        </aside>
+      </div>
     </div>
   );
 }

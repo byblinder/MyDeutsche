@@ -53,7 +53,7 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col items-center pt-10">
-      <h1 className="mb-1 text-2xl font-bold">🇩🇪 Deutschlernen</h1>
+      <h1 className="mb-1 text-2xl font-bold">🇩🇪 MyDeutsche</h1>
       <p className="mb-8 text-sm text-stone-400">
         Tu alemán real, todos los días.
       </p>

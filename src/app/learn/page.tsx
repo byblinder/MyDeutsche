@@ -16,6 +16,7 @@ import { DAILY_GOAL_XP, getXp } from "@/lib/dailyGoal";
 import {
   ContinueCard,
   LearnHeader,
+  StatsCard,
   LevelTabs,
   ReviewBanner,
   StepTimeline,
@@ -82,18 +83,23 @@ function LearnContent() {
     : 0;
 
   return (
-    <div className="animate-fade-in space-y-6">
-      <LearnHeader streak={streak ?? 0} xp={xp} goal={DAILY_GOAL_XP} />
+    <div className="animate-fade-in grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+      <div className="min-w-0 space-y-6">
+        <LearnHeader />
 
-      {due !== null && due > 0 && <ReviewBanner due={due} />}
+        {nextStep && (
+          <ContinueCard step={nextStep} number={nextNumber} fresh={completed.size === 0} />
+        )}
 
-      {nextStep && (
-        <ContinueCard step={nextStep} number={nextNumber} fresh={completed.size === 0} />
-      )}
+        <LevelTabs levels={levels} active={effectiveLevel} onSelect={setSelectedLevel} />
 
-      <LevelTabs levels={levels} active={effectiveLevel} onSelect={setSelectedLevel} />
+        {current && current.available && <StepTimeline level={current} completed={completed} />}
+      </div>
 
-      {current && current.available && <StepTimeline level={current} completed={completed} />}
+      <aside className="order-first space-y-4 lg:sticky lg:top-8 lg:order-none lg:self-start">
+        <StatsCard streak={streak ?? 0} xp={xp} goal={DAILY_GOAL_XP} />
+        {due !== null && due > 0 && <ReviewBanner due={due} />}
+      </aside>
     </div>
   );
 }

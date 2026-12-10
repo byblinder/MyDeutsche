@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import RequireAuth from "@/components/RequireAuth";
 import DonutChart from "@/components/DonutChart";
+import PageHeader from "@/components/PageHeader";
+import TopicIcon from "@/components/TopicIcon";
+import { IconArrowRight } from "@/components/icons";
 import {
   getGrammarReview,
   getVocabReview,
@@ -50,6 +53,58 @@ function MasteryLegend({ counts }: { counts: Record<MasteryLevel, number> }) {
   );
 }
 
+function MasteryBar({ levels }: { levels: MasteryLevel[] }) {
+  const total = levels.length;
+  return (
+    <div className="flex h-1.5 gap-px overflow-hidden rounded-full bg-stone-800">
+      {STARTED_LEVELS.map((level) => {
+        const n = levels.filter((l) => l === level).length;
+        return n > 0 ? (
+          <div
+            key={level}
+            className={MASTERY_META[level].dotClass}
+            style={{ width: `${(n / total) * 100}%` }}
+          />
+        ) : null;
+      })}
+    </div>
+  );
+}
+
+function CategoryHeader({
+  topic,
+  title,
+  subtitle,
+  levels,
+  open,
+}: {
+  topic: string;
+  title: string;
+  subtitle: string;
+  levels: MasteryLevel[];
+  open: boolean;
+}) {
+  const started = levels.filter((l) => l !== "sin_empezar").length;
+  return (
+    <div className="flex w-full items-center gap-4 p-4 text-left">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400">
+        <TopicIcon topic={topic} size={22} />
+      </span>
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="truncate font-semibold">{title}</p>
+          <span className="shrink-0 font-mono text-xs text-stone-500">
+            {started}/{levels.length}
+          </span>
+        </div>
+        <MasteryBar levels={levels} />
+        <p className="text-xs text-stone-500">{subtitle}</p>
+      </div>
+      <span className={`text-stone-500 transition ${open ? "rotate-180" : ""}`}>▾</span>
+    </div>
+  );
+}
+
 function StatsHeader({
   title,
   learned,
@@ -67,34 +122,51 @@ function StatsHeader({
     value: masteryCounts[level],
     colorClass: MASTERY_META[level].strokeClass,
   }));
+  const total = learned + toLearn;
+  const percent = total > 0 ? Math.round((learned / total) * 100) : 0;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-5">
-        <p className="text-3xl font-bold">{learned}</p>
-        <p className="text-sm text-stone-400">
-          {title} aprendidos ·{" "}
-          <span className="text-stone-500">{toLearn} por aprender</span>
-        </p>
-        <p className="mt-1 text-xs text-stone-500">
-          Progresa más rápido practicando a diario.
-        </p>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className="flex flex-col justify-between gap-6 rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-950/60 to-amber-950/10 p-6">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
+            {title} aprendidos
+          </p>
+          <div className="mt-2 flex items-baseline gap-3">
+            <span className="font-display text-6xl leading-none font-bold">{learned}</span>
+            <span className="text-sm text-stone-400">
+              de {total} · {percent}%
+            </span>
+          </div>
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-stone-800">
+            <div
+              className="h-full rounded-full bg-amber-500 transition-all duration-500"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+          <p className="mt-3 text-sm text-stone-400">
+            {toLearn} por aprender. Progresas más rápido practicando a diario.
+          </p>
+        </div>
         <Link
           href={practiceHref}
-          className="mt-4 inline-block rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-400"
+          className="group flex items-center justify-center gap-2 rounded-xl bg-amber-500 py-2.5 text-sm font-bold tracking-wide text-stone-950 uppercase transition hover:bg-amber-400"
         >
           Practicar ahora
+          <IconArrowRight className="transition group-hover:translate-x-0.5" />
         </Link>
       </div>
 
-      <div className="flex items-center gap-5 rounded-2xl border border-stone-800 bg-stone-900/50 p-5">
+      <div className="flex items-center gap-6 rounded-2xl border border-stone-800 bg-stone-900/50 p-6">
         <DonutChart
           segments={donutSegments}
+          size={150}
+          strokeWidth={14}
           centerLabel={String(learned)}
           centerSubLabel="aprendidos"
         />
-        <div className="flex-1">
-          <p className="mb-2 text-sm font-semibold text-stone-300">
+        <div className="min-w-0 flex-1">
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
             Dominio de {title.toLowerCase()}
           </p>
           <MasteryLegend counts={masteryCounts} />
@@ -110,18 +182,15 @@ function GrammarCategoryRow({ category }: { category: GrammarCategoryStats }) {
     <div className="rounded-2xl border border-stone-800 bg-stone-900/40">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between p-4 text-left"
+        className="block w-full"
       >
-        <div>
-          <p className="font-semibold">{category.topic}</p>
-          <p className="text-xs text-stone-500">
-            {category.lessons.length}{" "}
-            {category.lessons.length === 1 ? "lección" : "lecciones"}
-          </p>
-        </div>
-        <span className={`text-stone-500 transition ${open ? "rotate-180" : ""}`}>
-          ▾
-        </span>
+        <CategoryHeader
+          topic={category.topic}
+          title={category.topic}
+          subtitle={`${category.lessons.length} ${category.lessons.length === 1 ? "lección" : "lecciones"}`}
+          levels={category.lessons.map((l) => l.mastery)}
+          open={open}
+        />
       </button>
       {open && (
         <div className="space-y-1 border-t border-stone-800 p-2">
@@ -150,18 +219,15 @@ function VocabCategoryRow({ category }: { category: VocabCategoryStats }) {
     <div className="rounded-2xl border border-stone-800 bg-stone-900/40">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between p-4 text-left"
+        className="block w-full"
       >
-        <div>
-          <p className="font-semibold">{category.deck.title}</p>
-          <p className="text-xs text-stone-500">
-            {category.cards.length}{" "}
-            {category.cards.length === 1 ? "palabra" : "palabras"} · {category.deck.level}
-          </p>
-        </div>
-        <span className={`text-stone-500 transition ${open ? "rotate-180" : ""}`}>
-          ▾
-        </span>
+        <CategoryHeader
+          topic={category.deck.topic ?? ""}
+          title={category.deck.title}
+          subtitle={`${category.cards.length} ${category.cards.length === 1 ? "palabra" : "palabras"} · ${category.deck.level}`}
+          levels={category.cards.map((c) => c.mastery)}
+          open={open}
+        />
       </button>
       {open && (
         <div className="space-y-1 border-t border-stone-800 p-2">
@@ -212,30 +278,28 @@ function ReviewContent() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Revisión</h1>
-        <p className="text-stone-400">
-          Tu dominio real del alemán: lo que ya controlas y lo que necesita repaso.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Tu progreso"
+        title="Revisión"
+        subtitle="Tu dominio real del alemán: lo que ya controlas y lo que necesita repaso."
+      />
 
-      <div className="flex gap-1 rounded-xl border border-stone-800 bg-stone-900/50 p-1 text-sm">
-        <button
-          onClick={() => setTab("grammar")}
-          className={`flex-1 rounded-lg py-2 font-semibold transition ${
-            tab === "grammar" ? "bg-amber-500 text-stone-950" : "text-stone-400"
-          }`}
-        >
-          Gramática
-        </button>
-        <button
-          onClick={() => setTab("vocab")}
-          className={`flex-1 rounded-lg py-2 font-semibold transition ${
-            tab === "vocab" ? "bg-amber-500 text-stone-950" : "text-stone-400"
-          }`}
-        >
-          Vocabulario
-        </button>
+      <div role="tablist" className="flex gap-6 border-b border-stone-800">
+        {(["grammar", "vocab"] as const).map((t) => (
+          <button
+            key={t}
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => setTab(t)}
+            className={`-mb-px border-b-2 pb-3 font-semibold transition ${
+              tab === t
+                ? "border-amber-500 text-stone-100"
+                : "border-transparent text-stone-500 hover:text-stone-300"
+            }`}
+          >
+            {t === "grammar" ? "Gramática" : "Vocabulario"}
+          </button>
+        ))}
       </div>
 
       {tab === "grammar" && (
@@ -257,10 +321,10 @@ function ReviewContent() {
                 practiceHref="/lessons"
               />
               <div>
-                <p className="mb-3 text-sm text-stone-500">
+                <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
                   Todas las categorías · {grammar.categories.length}
                 </p>
-                <div className="space-y-2">
+                <div className="grid items-start gap-3 lg:grid-cols-2">
                   {grammar.categories.map((c) => (
                     <GrammarCategoryRow key={c.topic} category={c} />
                   ))}
@@ -290,10 +354,10 @@ function ReviewContent() {
                 practiceHref="/flashcards"
               />
               <div>
-                <p className="mb-3 text-sm text-stone-500">
+                <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
                   Todas las categorías · {vocab.categories.length}
                 </p>
-                <div className="space-y-2">
+                <div className="grid items-start gap-3 lg:grid-cols-2">
                   {vocab.categories.map((c) => (
                     <VocabCategoryRow key={c.deck.id} category={c} />
                   ))}

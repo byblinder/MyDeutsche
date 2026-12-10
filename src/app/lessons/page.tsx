@@ -6,6 +6,7 @@ import { useAuth } from "@/components/AuthProvider";
 import RequireAuth from "@/components/RequireAuth";
 import { getGrammarLessons, getCompletedLessonIds } from "@/lib/data/lessons";
 import type { GrammarLesson } from "@/lib/types/database";
+import PageHeader from "@/components/PageHeader";
 
 function LessonsContent() {
   const { user } = useAuth();
@@ -23,20 +24,19 @@ function LessonsContent() {
   }, {});
 
   return (
-    <div className="animate-fade-in space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold">Gramática, de cero a nativo</h1>
-        <p className="text-stone-400">
-          Pronombres, casos, verbos y las excepciones que nadie te explica.
-        </p>
-      </div>
+    <div className="animate-fade-in space-y-10">
+      <PageHeader
+        eyebrow="Gramática"
+        title="Gramática, de cero a nativo"
+        subtitle="Pronombres, casos, verbos y las excepciones que nadie te explica."
+      />
 
       {Object.entries(byLevel).map(([level, items]) => (
         <div key={level}>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-400">
+          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-400">
             Nivel {level}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {items.map((lesson) => (
               <Link
                 key={lesson.id}

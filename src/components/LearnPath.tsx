@@ -3,7 +3,20 @@ import { isStepUnlocked, type LevelSummary } from "@/lib/data/path";
 import type { PathStep } from "@/lib/types/database";
 import { IconArrowRight, IconCheck, IconFlame, IconLock } from "@/components/icons";
 
-export function LearnHeader({
+export function LearnHeader() {
+  return (
+    <header>
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
+        Tu ruta
+      </p>
+      <h1 className="font-display text-4xl font-bold leading-none tracking-tight">
+        Aprender
+      </h1>
+    </header>
+  );
+}
+
+export function StatsCard({
   streak,
   xp,
   goal,
@@ -13,40 +26,55 @@ export function LearnHeader({
   goal: number;
 }) {
   const reached = xp >= goal;
+  const active = streak > 0;
   return (
-    <header className="space-y-5">
-      <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
-          Tu ruta
-        </p>
-        <h1 className="font-display text-4xl font-semibold leading-none tracking-tight">
-          Aprender
-        </h1>
-      </div>
-      <div className="flex items-center gap-5 border-y border-stone-800 py-3">
-        <div className="flex items-center gap-2">
-          <IconFlame size={20} className={streak > 0 ? "text-amber-400" : "text-stone-600"} />
-          <p className="text-sm">
-            <span className="font-semibold">{streak}</span>{" "}
-            <span className="text-stone-500">{streak === 1 ? "día" : "días"} seguidos</span>
+    <div
+      className={`space-y-5 rounded-2xl border p-5 ${
+        active
+          ? "border-amber-500/30 bg-gradient-to-br from-amber-950/60 to-amber-950/10"
+          : "border-stone-800 bg-stone-900/50"
+      }`}
+    >
+      <div className="flex items-center gap-4">
+        <span
+          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${
+            active ? "bg-amber-500/15 text-amber-400" : "bg-stone-800 text-stone-600"
+          }`}
+        >
+          <IconFlame size={30} />
+        </span>
+        <div>
+          <p className="font-display text-4xl leading-none font-bold">{streak}</p>
+          <p className="mt-1 font-mono text-[11px] tracking-[0.2em] text-stone-400 uppercase">
+            {streak === 1 ? "día" : "días"} seguidos
           </p>
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex justify-between font-mono text-[11px] text-stone-500">
-            <span>{reached ? "Meta de hoy cumplida" : "Meta de hoy"}</span>
-            <span>
-              {Math.min(xp, goal)}/{goal} XP
-            </span>
-          </div>
-          <div className="h-1 overflow-hidden bg-stone-800">
-            <div
-              className={`h-full transition-all duration-500 ${reached ? "bg-emerald-400" : "bg-amber-500"}`}
-              style={{ width: `${Math.min(xp / goal, 1) * 100}%` }}
-            />
-          </div>
-        </div>
       </div>
-    </header>
+
+      <div>
+        <div className="mb-2 flex items-baseline justify-between">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-stone-400 uppercase">
+            {reached ? "Meta cumplida" : "Meta de hoy"}
+          </span>
+          <span className="font-mono text-xs text-stone-300">
+            {Math.min(xp, goal)}/{goal} XP
+          </span>
+        </div>
+        <div className="h-2.5 overflow-hidden rounded-full bg-stone-800">
+          <div
+            className={`h-full rounded-full transition-all duration-500 ${reached ? "bg-emerald-400" : "bg-amber-500"}`}
+            style={{ width: `${Math.min(xp / goal, 1) * 100}%` }}
+          />
+        </div>
+        <p className="mt-2 text-xs text-stone-500">
+          {reached
+            ? "Racha asegurada por hoy."
+            : active
+              ? "Completa la meta para mantener tu racha."
+              : "Completa la meta de hoy para empezar tu racha."}
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -54,15 +82,21 @@ export function ReviewBanner({ due }: { due: number }) {
   return (
     <Link
       href="/practice"
-      className="group flex items-center gap-4 border-l-2 border-sky-400 bg-sky-950/20 py-3 pr-4 pl-4 transition hover:bg-sky-950/40"
+      className="group block space-y-4 rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-950/60 to-sky-950/10 p-5 transition hover:border-sky-400/60"
     >
-      <div className="flex-1">
-        <p className="text-sm font-semibold text-sky-100">Repaso del día</p>
-        <p className="font-mono text-xs text-sky-300/70">
-          {due} tarjeta{due === 1 ? "" : "s"} · 3 min
-        </p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sky-300/80">
+        Repaso del día
+      </p>
+      <div className="flex items-baseline gap-2">
+        <span className="font-display text-5xl leading-none font-bold text-sky-100">{due}</span>
+        <span className="text-sm text-sky-200/70">
+          tarjeta{due === 1 ? "" : "s"} · ~3 min
+        </span>
       </div>
-      <IconArrowRight className="text-sky-300 transition group-hover:translate-x-0.5" />
+      <span className="flex items-center justify-center gap-2 rounded-xl bg-sky-400 py-2.5 text-sm font-bold tracking-wide text-sky-950 uppercase transition group-hover:bg-sky-300">
+        Repasar
+        <IconArrowRight className="transition group-hover:translate-x-0.5" />
+      </span>
     </Link>
   );
 }
@@ -84,14 +118,14 @@ export function ContinueCard({
     >
       <span
         aria-hidden
-        className="font-display pointer-events-none absolute -right-2 -bottom-6 text-[8rem] leading-none font-semibold text-stone-950/10 select-none"
+        className="font-display pointer-events-none absolute -right-2 -bottom-6 text-[8rem] leading-none font-bold text-stone-950/10 select-none"
       >
         {String(number).padStart(2, "0")}
       </span>
       <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-stone-950/70">
         {fresh ? "Empieza aquí" : "Continuar"} · {step.level}
       </p>
-      <p className="font-display mt-2 max-w-[85%] text-2xl leading-tight font-semibold">
+      <p className="font-display mt-2 max-w-[85%] text-2xl leading-tight font-bold">
         {step.title}
       </p>
       <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-stone-950 px-4 py-2 text-sm font-semibold text-amber-200">
@@ -130,7 +164,7 @@ export function LevelTabs({
                   : "border-transparent text-stone-500 hover:text-stone-300"
             }`}
           >
-            <span className="font-display block text-2xl leading-none font-semibold">
+            <span className="font-display block text-2xl leading-none font-bold">
               {l.level}
             </span>
             <span className="font-mono text-[10px] tracking-wide">
@@ -211,7 +245,7 @@ export function StepTimeline({
                 {isExam ? "10 preguntas" : step.topic}
               </p>
               <p
-                className={`font-display text-lg leading-snug font-semibold ${
+                className={`font-display text-lg leading-snug font-bold ${
                   unlocked ? "text-stone-100" : "text-stone-600"
                 }`}
               >
