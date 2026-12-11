@@ -21,12 +21,14 @@ interface GenerateBody {
     | "situation-reply"
     | "flashcards"
     | "flashcards-expand"
-    | "pronunciation-feedback";
+    | "pronunciation-feedback"
+    | "phrase-translate";
   topic?: string;
   level?: string;
   count?: number;
   deckId?: string;
   phrase?: string;
+  text?: string;
   transcript?: string;
   missed?: string[];
   situationTitle?: string;
@@ -421,6 +423,33 @@ export async function POST(req: Request) {
       };
 
       return NextResponse.json({ good: parsed.good ?? [], improve: parsed.improve ?? [] });
+    }
+
+    if (body.type === "phrase-translate") {
+      const text = body.text?.trim();
+      if (!text) {
+        return NextResponse.json({ error: "Falta la frase." }, { status: 400 });
+      }
+      const completion = await ai.chat.completions.create({
+        model,
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content:
+              'Eres traductor al aleman para un estudiante hispanohablante. Te doy una frase en cualquier idioma (si ya esta en aleman, corrigela si hace falta). Devuelve una frase natural y corta en aleman, adecuada para practicar pronunciacion, y su traduccion al español. Responde solo JSON: { "german": string, "translation": string }',
+          },
+          { role: "user", content: text },
+        ],
+      });
+      const raw = completion.choices[0]?.message?.content;
+      if (!raw) throw new Error("Respuesta vacía del modelo.");
+      const parsed = JSON.parse(raw) as { german?: string; translation?: string };
+      if (!parsed.german) throw new Error("No se pudo traducir la frase.");
+      return NextResponse.json({
+        german: parsed.german.trim(),
+        translation: parsed.translation?.trim() ?? "",
+      });
     }
 
     return NextResponse.json({ error: "Tipo no soportado." }, { status: 400 });

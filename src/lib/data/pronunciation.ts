@@ -53,3 +53,36 @@ export async function getRecentPronunciationAttempts(userId: string) {
   if (error) throw error;
   return data ?? [];
 }
+
+export async function getPronunciationPhrases(userId: string) {
+  const supabase = getSupabaseBrowserClient();
+  const { data, error } = await supabase
+    .from("pronunciation_phrases")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function addPronunciationPhrase(
+  userId: string,
+  text: string,
+  translation: string | null,
+  source: "custom" | "situation" | "ai" = "custom"
+) {
+  const supabase = getSupabaseBrowserClient();
+  const { error } = await supabase
+    .from("pronunciation_phrases")
+    .upsert(
+      { user_id: userId, text, translation, source },
+      { onConflict: "user_id,text", ignoreDuplicates: true }
+    );
+  if (error) throw error;
+}
+
+export async function deletePronunciationPhrase(id: string) {
+  const supabase = getSupabaseBrowserClient();
+  const { error } = await supabase.from("pronunciation_phrases").delete().eq("id", id);
+  if (error) throw error;
+}

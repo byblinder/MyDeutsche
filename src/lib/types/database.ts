@@ -134,6 +134,15 @@ export type PronunciationAttempt = {
   created_at: string;
 };
 
+export type PronunciationPhrase = {
+  id: string;
+  user_id: string;
+  text: string;
+  translation: string | null;
+  source: "custom" | "situation" | "ai";
+  created_at: string;
+};
+
 export type Profile = {
   id: string;
   streak_count: number;
@@ -160,6 +169,7 @@ export type Database = {
       path_progress: TableDef<PathProgress>;
       situations: TableDef<Situation>;
       pronunciation_attempts: TableDef<PronunciationAttempt>;
+      pronunciation_phrases: TableDef<PronunciationPhrase>;
       profiles: TableDef<Profile>;
     };
     Views: Record<string, never>;
