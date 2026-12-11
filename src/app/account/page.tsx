@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { UserIdentity } from "@supabase/supabase-js";
 import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
@@ -196,7 +196,10 @@ function GoogleSection({ identities }: { identities: UserIdentity[] }) {
 
 function LanguageSection() {
   const { t, locale, setLocale } = useT();
+  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [cursor, setCursor] = useState(0);
+  const boxRef = useRef<HTMLDivElement>(null);
   const q = query.trim().toLowerCase();
   const shown = LOCALES.filter(
     (l) =>
@@ -205,50 +208,97 @@ function LanguageSection() {
       l.english.toLowerCase().includes(q) ||
       l.code.startsWith(q)
   );
+  const current = LOCALES.find((l) => l.code === locale)!;
+
+  useEffect(() => {
+    if (!open) return;
+    function onDown(e: MouseEvent) {
+      if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
 
   function choose(code: Locale) {
     setLocale(code);
+    setOpen(false);
+    setQuery("");
     // Keep the choice on the account so it follows the user to other devices.
     getSupabaseBrowserClient().auth.updateUser({ data: { locale: code } });
   }
 
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setCursor((c) => Math.min(c + 1, shown.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setCursor((c) => Math.max(c - 1, 0));
+    } else if (e.key === "Enter" && shown[cursor]) {
+      e.preventDefault();
+      choose(shown[cursor].code);
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  }
+
   return (
     <Section title={t("account.lang.title")} hint={t("account.lang.hint")}>
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && shown.length > 0) {
-            choose(shown[0].code);
+      <div ref={boxRef} className="relative">
+        <button
+          onClick={() => {
+            setOpen((o) => !o);
             setQuery("");
-          }
-        }}
-        placeholder={t("account.lang.search")}
-        className={INPUT}
-      />
-      {shown.length === 0 ? (
-        <p className="text-sm text-stone-500">{t("account.lang.none")}</p>
-      ) : (
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {shown.map((l) => (
-            <li key={l.code}>
-              <button
-                onClick={() => choose(l.code)}
-                aria-pressed={locale === l.code}
-                className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition ${
-                  locale === l.code
-                    ? "border-amber-500/50 bg-amber-500/10 text-amber-200"
-                    : "border-stone-800 text-stone-300 hover:bg-stone-800/60"
-                }`}
-              >
-                <Flag code={l.code} size={26} />
-                <span className="font-semibold">{l.native}</span>
-                {locale === l.code && <IconCheck className="ml-auto text-amber-400" size={16} />}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+            setCursor(0);
+          }}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          className="flex w-full items-center gap-3 rounded-xl border border-stone-800 bg-stone-950 px-3 py-2.5 text-left text-sm transition hover:border-stone-700"
+        >
+          <Flag code={current.code} size={24} />
+          <span className="font-semibold">{current.native}</span>
+          <span className={`ml-auto text-stone-500 transition ${open ? "rotate-180" : ""}`}>▾</span>
+        </button>
+
+        {open && (
+          <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-stone-700 bg-stone-900 shadow-2xl shadow-black/50">
+            <input
+              autoFocus
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setCursor(0);
+              }}
+              onKeyDown={onKeyDown}
+              placeholder={t("account.lang.search")}
+              className="w-full border-b border-stone-800 bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-stone-500"
+            />
+            {shown.length === 0 ? (
+              <p className="px-3 py-3 text-sm text-stone-500">{t("account.lang.none")}</p>
+            ) : (
+              <ul role="listbox" className="max-h-64 overflow-y-auto py-1">
+                {shown.map((l, i) => (
+                  <li key={l.code}>
+                    <button
+                      role="option"
+                      aria-selected={locale === l.code}
+                      onClick={() => choose(l.code)}
+                      onMouseEnter={() => setCursor(i)}
+                      className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm ${
+                        i === cursor ? "bg-stone-800" : ""
+                      } ${locale === l.code ? "text-amber-300" : "text-stone-200"}`}
+                    >
+                      <Flag code={l.code} size={22} />
+                      <span className="font-medium">{l.native}</span>
+                      {locale === l.code && <IconCheck className="ml-auto text-amber-400" size={16} />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
     </Section>
   );
 }
