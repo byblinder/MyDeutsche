@@ -107,8 +107,8 @@ export function IconLock({ className, size = 16 }: IconProps) {
 
 export function IconFlame({ className, size = 16 }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" className={className ?? defaults.className} aria-hidden>
-      <path d="M8.6 1.2c.3 2-.9 3.1-1.9 4.2-.9 1-1.7 2-1.7 3.5a3.2 3.2 0 006.4 0c0-1-.4-1.8-1-2.5-.1.8-.5 1.3-1 1.5.4-2.3-.1-4.6-.8-6.7zM4 9.3C2.8 10 2.2 11 2.2 12.1A5.8 5.8 0 008 14.8a5.8 5.8 0 005.8-2.7c-.9.9-2 1.3-3.3 1.2-2.7-.2-4.5-1.9-4.5-4z" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className ?? defaults.className} aria-hidden>
+      <path fillRule="evenodd" clipRule="evenodd" d="M12.963 2.286a.75.75 0 00-1.071-.136 9.742 9.742 0 00-3.539 6.177A7.547 7.547 0 016.648 6.61a.75.75 0 00-1.152-.082A9 9 0 1015.68 4.534a7.46 7.46 0 01-2.717-2.248zM15.75 14.25a3.75 3.75 0 11-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 011.925-3.545 3.75 3.75 0 013.255 3.717z" />
     </svg>
   );
 }
