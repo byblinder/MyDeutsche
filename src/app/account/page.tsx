@@ -5,7 +5,6 @@ import type { UserIdentity } from "@supabase/supabase-js";
 import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
 import PageHeader from "@/components/PageHeader";
-import { IconLogout } from "@/components/icons";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const INPUT =
@@ -207,7 +206,7 @@ function LanguageSection() {
 }
 
 function AccountContent() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   if (!user) return null;
   return (
     <div className="animate-fade-in space-y-6">
@@ -222,13 +221,6 @@ function AccountContent() {
         <PasswordSection />
         <GoogleSection identities={user.identities ?? []} />
       </div>
-      <button
-        onClick={() => signOut()}
-        className="flex items-center gap-2 rounded-xl border border-stone-800 px-4 py-2.5 text-sm font-semibold text-stone-400 transition hover:bg-stone-800 hover:text-stone-200"
-      >
-        <IconLogout size={16} />
-        Salir de la cuenta
-      </button>
     </div>
   );
 }
