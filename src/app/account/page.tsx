@@ -5,6 +5,7 @@ import type { UserIdentity } from "@supabase/supabase-js";
 import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
 import PageHeader from "@/components/PageHeader";
+import Flag from "@/components/Flag";
 import { IconCheck } from "@/components/icons";
 import { useT } from "@/components/LanguageProvider";
 import { LOCALES, type Locale } from "@/lib/i18n/messages";
@@ -240,7 +241,7 @@ function LanguageSection() {
                     : "border-stone-800 text-stone-300 hover:bg-stone-800/60"
                 }`}
               >
-                <span className="text-xl leading-none">{l.flag}</span>
+                <Flag code={l.code} size={26} />
                 <span className="font-semibold">{l.native}</span>
                 {locale === l.code && <IconCheck className="ml-auto text-amber-400" size={16} />}
               </button>

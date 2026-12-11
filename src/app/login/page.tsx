@@ -74,41 +74,71 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid overflow-y-auto bg-stone-950 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="fixed inset-0 z-50 grid overflow-y-auto bg-stone-950 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       {/* Brand panel */}
-      <aside className="relative hidden flex-col justify-between border-r border-stone-800 bg-stone-900/40 p-14 lg:flex">
+      <aside className="hidden flex-col justify-between border-r border-stone-800 bg-stone-900/40 p-12 xl:p-16 lg:flex">
         <p className="font-display text-2xl font-bold tracking-tight">
           My<span className="text-amber-400">Deutsche</span>
         </p>
 
         <div className="space-y-12">
-          <h1 className="font-display max-w-lg text-6xl leading-[1.02] font-bold tracking-tight">
+          <h1 className="font-display max-w-xl text-6xl leading-[1.02] font-bold tracking-tight xl:text-7xl">
             {t("login.tagline1")}
             <br />
             <span className="text-amber-400">{t("login.tagline2")}</span>
           </h1>
 
-          <div className="max-w-sm space-y-3">
-            <p className="font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
-              {t("login.sample.label")}
-            </p>
-            <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-stone-800 bg-stone-900 px-4 py-3">
-              <p className="font-medium">{t("login.sample.ai")}</p>
-              <p className="mt-0.5 text-sm text-stone-500">{t("login.sample.aiTr")}</p>
+          <div className="grid max-w-2xl gap-8 xl:grid-cols-2">
+            <div className="space-y-3">
+              <p className="font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
+                {t("login.sample.label")}
+              </p>
+              <div className="max-w-[90%] rounded-2xl rounded-bl-md border border-stone-800 bg-stone-900 px-4 py-3">
+                <p className="font-medium">{t("login.sample.ai")}</p>
+                <p className="mt-0.5 text-sm text-stone-500">{t("login.sample.aiTr")}</p>
+              </div>
+              <div className="ml-auto max-w-[90%] rounded-2xl rounded-br-md bg-amber-500 px-4 py-3 text-stone-950">
+                <p className="font-medium">{t("login.sample.me")}</p>
+                <p className="mt-0.5 text-sm text-stone-950/60">{t("login.sample.meTr")}</p>
+              </div>
+              <p className="ml-auto max-w-[90%] text-right text-xs text-stone-500">
+                {t("login.sample.fix")}
+              </p>
             </div>
-            <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-amber-500 px-4 py-3 text-stone-950">
-              <p className="font-medium">{t("login.sample.me")}</p>
-              <p className="mt-0.5 text-sm text-stone-950/60">{t("login.sample.meTr")}</p>
+
+            <div className="space-y-3">
+              <p className="font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
+                {t("login.sample.pronLabel")}
+              </p>
+              <div className="rounded-2xl border border-stone-800 bg-stone-900 p-4">
+                <p className="text-lg leading-snug font-medium">
+                  <span className="text-emerald-400">Die</span>{" "}
+                  <span className="text-rose-400 underline decoration-wavy decoration-1 underline-offset-4">
+                    Brötchen
+                  </span>{" "}
+                  <span className="text-emerald-400">sind frisch.</span>
+                </p>
+                <div className="mt-4 flex h-8 items-end gap-0.5" aria-hidden>
+                  {[30, 55, 40, 80, 65, 90, 50, 70, 35, 60, 85, 45, 25, 55, 40].map((h, i) => (
+                    <span
+                      key={i}
+                      className={`w-1.5 rounded-full ${i >= 4 && i <= 7 ? "bg-rose-400/70" : "bg-emerald-400/60"}`}
+                      style={{ height: `${h}%` }}
+                    />
+                  ))}
+                  <span className="font-display ml-auto self-center text-2xl leading-none font-bold">
+                    82%
+                  </span>
+                </div>
+                <p className="mt-3 border-t border-stone-800 pt-3 text-xs text-stone-400">
+                  {t("login.sample.pronTip")}
+                </p>
+              </div>
             </div>
-            <p className="ml-auto max-w-[85%] text-right text-xs text-stone-500">
-              {t("login.sample.fix")}
-            </p>
           </div>
         </div>
 
-        <p className="font-mono text-[11px] tracking-[0.2em] text-stone-600 uppercase">
-          A1 · A2 · B1 · B2
-        </p>
+        <span />
       </aside>
 
       {/* Form panel */}

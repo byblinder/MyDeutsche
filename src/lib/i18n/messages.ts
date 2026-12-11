@@ -2,7 +2,6 @@ export type Locale = "es" | "en" | "de" | "fr" | "it" | "pt" | "pl" | "tr" | "ru
 
 export interface LocaleInfo {
   code: Locale;
-  flag: string;
   /** Name in its own language. */
   native: string;
   /** English name, used by the search box. */
@@ -10,15 +9,15 @@ export interface LocaleInfo {
 }
 
 export const LOCALES: LocaleInfo[] = [
-  { code: "es", flag: "🇪🇸", native: "Español", english: "Spanish" },
-  { code: "en", flag: "🇬🇧", native: "English", english: "English" },
-  { code: "de", flag: "🇩🇪", native: "Deutsch", english: "German" },
-  { code: "fr", flag: "🇫🇷", native: "Français", english: "French" },
-  { code: "it", flag: "🇮🇹", native: "Italiano", english: "Italian" },
-  { code: "pt", flag: "🇵🇹", native: "Português", english: "Portuguese" },
-  { code: "pl", flag: "🇵🇱", native: "Polski", english: "Polish" },
-  { code: "tr", flag: "🇹🇷", native: "Türkçe", english: "Turkish" },
-  { code: "ru", flag: "🇷🇺", native: "Русский", english: "Russian" },
+  { code: "es", native: "Español", english: "Spanish" },
+  { code: "en", native: "English", english: "English" },
+  { code: "de", native: "Deutsch", english: "German" },
+  { code: "fr", native: "Français", english: "French" },
+  { code: "it", native: "Italiano", english: "Italian" },
+  { code: "pt", native: "Português", english: "Portuguese" },
+  { code: "pl", native: "Polski", english: "Polish" },
+  { code: "tr", native: "Türkçe", english: "Turkish" },
+  { code: "ru", native: "Русский", english: "Russian" },
 ];
 
 const es = {
@@ -55,6 +54,8 @@ const es = {
   "login.sample.me": "Ein Brötchen, bitte.",
   "login.sample.meTr": "Un panecillo, por favor.",
   "login.sample.fix": "Casi: «ein Brötchen» es neutro.",
+  "login.sample.pronLabel": "Y tu pronunciación",
+  "login.sample.pronTip": "«ö»: redondea los labios y di «e».",
   "login.signin.title": "Bienvenido de nuevo",
   "login.signin.sub": "Entra para seguir con tu racha.",
   "login.signup.title": "Crea tu cuenta",
@@ -139,6 +140,8 @@ const en: Dict = {
   "login.sample.me": "Ein Brötchen, bitte.",
   "login.sample.meTr": "A bread roll, please.",
   "login.sample.fix": "Nearly: “Brötchen” is neuter.",
+  "login.sample.pronLabel": "And your pronunciation",
+  "login.sample.pronTip": "“ö”: round your lips and say “e”.",
   "login.signin.title": "Welcome back",
   "login.signin.sub": "Sign in to keep your streak going.",
   "login.signup.title": "Create your account",
@@ -220,6 +223,8 @@ const de: Dict = {
   "login.sample.me": "Ein Brötchen, bitte.",
   "login.sample.meTr": "Ein Brötchen, bitte.",
   "login.sample.fix": "Fast: „Brötchen“ ist sächlich.",
+  "login.sample.pronLabel": "Und deine Aussprache",
+  "login.sample.pronTip": "„ö“: Lippen runden und „e“ sagen.",
   "login.signin.title": "Willkommen zurück",
   "login.signin.sub": "Melde dich an und halte deine Serie am Laufen.",
   "login.signup.title": "Konto erstellen",
@@ -269,6 +274,7 @@ const de: Dict = {
 
 
 const fr: Partial<Dict> = {
+  "login.sample.pronLabel": "Et ta prononciation", "login.sample.pronTip": "« ö » : arrondis les lèvres et dis « é ».",
   "nav.learn": "Apprendre", "nav.cards": "Cartes", "nav.review": "Révision", "nav.situations": "Situations",
   "nav.pronunciation": "Prononciation", "nav.pronunciationShort": "Parler", "nav.account": "Compte", "nav.signOut": "Déconnexion",
   "header.situations.eyebrow": "Conversation", "header.situations.title": "Situations",
@@ -305,6 +311,7 @@ const fr: Partial<Dict> = {
 };
 
 const it: Partial<Dict> = {
+  "login.sample.pronLabel": "E la tua pronuncia", "login.sample.pronTip": "«ö»: arrotonda le labbra e di' «e».",
   "nav.learn": "Impara", "nav.cards": "Carte", "nav.review": "Ripasso", "nav.situations": "Situazioni",
   "nav.pronunciation": "Pronuncia", "nav.pronunciationShort": "Parla", "nav.account": "Account", "nav.signOut": "Esci",
   "header.situations.eyebrow": "Conversazione", "header.situations.title": "Situazioni",
@@ -341,6 +348,7 @@ const it: Partial<Dict> = {
 };
 
 const pt: Partial<Dict> = {
+  "login.sample.pronLabel": "E a sua pronúncia", "login.sample.pronTip": "«ö»: arredonde os lábios e diga «e».",
   "nav.learn": "Aprender", "nav.cards": "Cartões", "nav.review": "Revisão", "nav.situations": "Situações",
   "nav.pronunciation": "Pronúncia", "nav.pronunciationShort": "Falar", "nav.account": "Conta", "nav.signOut": "Sair",
   "header.situations.eyebrow": "Conversa", "header.situations.title": "Situações",
@@ -377,6 +385,7 @@ const pt: Partial<Dict> = {
 };
 
 const pl: Partial<Dict> = {
+  "login.sample.pronLabel": "I Twoja wymowa", "login.sample.pronTip": "„ö”: zaokrąglij usta i powiedz „e”.",
   "nav.learn": "Nauka", "nav.cards": "Fiszki", "nav.review": "Powtórki", "nav.situations": "Sytuacje",
   "nav.pronunciation": "Wymowa", "nav.pronunciationShort": "Mów", "nav.account": "Konto", "nav.signOut": "Wyloguj",
   "header.situations.eyebrow": "Rozmowa", "header.situations.title": "Sytuacje",
@@ -413,6 +422,7 @@ const pl: Partial<Dict> = {
 };
 
 const tr: Partial<Dict> = {
+  "login.sample.pronLabel": "Ve telaffuzun", "login.sample.pronTip": "«ö»: dudaklarını yuvarla ve «e» de.",
   "nav.learn": "Öğren", "nav.cards": "Kartlar", "nav.review": "Tekrar", "nav.situations": "Durumlar",
   "nav.pronunciation": "Telaffuz", "nav.pronunciationShort": "Konuş", "nav.account": "Hesap", "nav.signOut": "Çıkış",
   "header.situations.eyebrow": "Sohbet", "header.situations.title": "Durumlar",
@@ -449,6 +459,7 @@ const tr: Partial<Dict> = {
 };
 
 const ru: Partial<Dict> = {
+  "login.sample.pronLabel": "И твоё произношение", "login.sample.pronTip": "«ö»: округли губы и скажи «э».",
   "nav.learn": "Учёба", "nav.cards": "Карточки", "nav.review": "Повторение", "nav.situations": "Ситуации",
   "nav.pronunciation": "Произношение", "nav.pronunciationShort": "Речь", "nav.account": "Аккаунт", "nav.signOut": "Выйти",
   "header.situations.eyebrow": "Разговор", "header.situations.title": "Ситуации",

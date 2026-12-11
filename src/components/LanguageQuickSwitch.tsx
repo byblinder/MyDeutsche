@@ -1,5 +1,6 @@
 "use client";
 
+import Flag from "@/components/Flag";
 import { useT } from "@/components/LanguageProvider";
 import { LOCALES, type Locale } from "@/lib/i18n/messages";
 
@@ -27,7 +28,7 @@ export default function LanguageQuickSwitch() {
                 : "text-stone-400 hover:text-stone-200"
             }`}
           >
-            <span className="text-sm leading-none">{info.flag}</span>
+            <Flag code={code} size={16} />
             {code}
           </button>
         );
