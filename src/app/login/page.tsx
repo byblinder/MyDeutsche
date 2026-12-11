@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import SetupNotice from "@/components/SetupNotice";
 import { useT } from "@/components/LanguageProvider";
+import LanguageQuickSwitch from "@/components/LanguageQuickSwitch";
 
 function GoogleLogo() {
   return (
@@ -20,7 +21,7 @@ function GoogleLogo() {
 export default function LoginPage() {
   const { configured, signInWithPassword, signUpWithPassword, signInWithGoogle } = useAuth();
   const router = useRouter();
-  const { t } = useT();
+  const { t, locale } = useT();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -60,7 +61,7 @@ export default function LoginPage() {
           router.replace("/learn");
         }
       } else {
-        const { error } = await signUpWithPassword(email, password);
+        const { error } = await signUpWithPassword(email, password, locale);
         if (error) {
           setError(error);
         } else {
@@ -111,7 +112,10 @@ export default function LoginPage() {
       </aside>
 
       {/* Form panel */}
-      <main className="flex items-center justify-center px-6 py-12">
+      <main className="relative flex items-center justify-center px-6 py-12">
+        <div className="absolute top-5 right-5 sm:top-6 sm:right-8">
+          <LanguageQuickSwitch />
+        </div>
         <div className="w-full max-w-sm space-y-6">
           <div className="space-y-2 lg:hidden">
             <p className="font-display text-3xl font-bold tracking-tight">

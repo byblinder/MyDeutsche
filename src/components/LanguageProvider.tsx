@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { MESSAGES, type Locale, type MessageKey } from "@/lib/i18n/messages";
+import { translate, type Locale, type MessageKey } from "@/lib/i18n/messages";
 
 interface LanguageContextValue {
   locale: Locale;
@@ -27,7 +27,7 @@ export function LanguageProvider({
   }, []);
 
   const value = useMemo<LanguageContextValue>(
-    () => ({ locale, setLocale, t: (key) => MESSAGES[locale][key] }),
+    () => ({ locale, setLocale, t: (key) => translate(locale, key) }),
     [locale, setLocale]
   );
 

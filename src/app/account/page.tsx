@@ -5,8 +5,9 @@ import type { UserIdentity } from "@supabase/supabase-js";
 import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
 import PageHeader from "@/components/PageHeader";
+import { IconCheck } from "@/components/icons";
 import { useT } from "@/components/LanguageProvider";
-import { LOCALES } from "@/lib/i18n/messages";
+import { LOCALES, type Locale } from "@/lib/i18n/messages";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const INPUT =
@@ -194,24 +195,59 @@ function GoogleSection({ identities }: { identities: UserIdentity[] }) {
 
 function LanguageSection() {
   const { t, locale, setLocale } = useT();
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const shown = LOCALES.filter(
+    (l) =>
+      !q ||
+      l.native.toLowerCase().includes(q) ||
+      l.english.toLowerCase().includes(q) ||
+      l.code.startsWith(q)
+  );
+
+  function choose(code: Locale) {
+    setLocale(code);
+    // Keep the choice on the account so it follows the user to other devices.
+    getSupabaseBrowserClient().auth.updateUser({ data: { locale: code } });
+  }
+
   return (
     <Section title={t("account.lang.title")} hint={t("account.lang.hint")}>
-      <div className="flex flex-wrap gap-2">
-        {LOCALES.map(({ code, label }) => (
-          <button
-            key={code}
-            onClick={() => setLocale(code)}
-            aria-pressed={locale === code}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-              locale === code
-                ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/40"
-                : "border border-stone-800 text-stone-400 hover:bg-stone-800"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && shown.length > 0) {
+            choose(shown[0].code);
+            setQuery("");
+          }
+        }}
+        placeholder={t("account.lang.search")}
+        className={INPUT}
+      />
+      {shown.length === 0 ? (
+        <p className="text-sm text-stone-500">{t("account.lang.none")}</p>
+      ) : (
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {shown.map((l) => (
+            <li key={l.code}>
+              <button
+                onClick={() => choose(l.code)}
+                aria-pressed={locale === l.code}
+                className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+                  locale === l.code
+                    ? "border-amber-500/50 bg-amber-500/10 text-amber-200"
+                    : "border-stone-800 text-stone-300 hover:bg-stone-800/60"
+                }`}
+              >
+                <span className="text-xl leading-none">{l.flag}</span>
+                <span className="font-semibold">{l.native}</span>
+                {locale === l.code && <IconCheck className="ml-auto text-amber-400" size={16} />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </Section>
   );
 }

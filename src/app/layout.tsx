@@ -6,6 +6,7 @@ import { LanguageProvider } from "@/components/LanguageProvider";
 import { isLocale, pickLocale } from "@/lib/i18n/messages";
 import { AuthProvider } from "@/components/AuthProvider";
 import NavBar from "@/components/NavBar";
+import LocaleSync from "@/components/LocaleSync";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 const geistSans = Geist({
@@ -48,9 +49,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const saved = (await cookies()).get("locale")?.value;
-  const locale = isLocale(saved)
-    ? saved
-    : pickLocale((await headers()).get("accept-language"));
+  const h = await headers();
+  const country =
+    h.get("cloudfront-viewer-country") ?? h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry");
+  const locale = isLocale(saved) ? saved : pickLocale(h.get("accept-language"), country);
 
   return (
     <html
@@ -60,6 +62,7 @@ export default async function RootLayout({
       <body className="flex min-h-dvh flex-col bg-stone-950 text-stone-100">
         <LanguageProvider initialLocale={locale}>
         <AuthProvider>
+          <LocaleSync />
           <NavBar />
           <main className="w-full flex-1 sm:pl-60">
             <div className="mx-auto w-full max-w-7xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pb-10 sm:pt-8">

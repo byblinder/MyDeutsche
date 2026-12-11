@@ -24,7 +24,8 @@ interface AuthContextValue {
   ) => Promise<{ error: string | null }>;
   signUpWithPassword: (
     email: string,
-    password: string
+    password: string,
+    locale?: string
   ) => Promise<{ error: string | null }>;
   signInWithGoogle: () => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
@@ -72,9 +73,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
         return { error: error?.message ?? null };
       },
-      async signUpWithPassword(email, password) {
+      async signUpWithPassword(email, password, locale) {
         const supabase = getSupabaseBrowserClient();
-        const { error } = await supabase.auth.signUp({ email, password });
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: locale ? { data: { locale } } : undefined,
+        });
         return { error: error?.message ?? null };
       },
       async signInWithGoogle() {

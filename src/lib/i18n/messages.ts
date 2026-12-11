@@ -1,9 +1,24 @@
-export type Locale = "es" | "en" | "de";
+export type Locale = "es" | "en" | "de" | "fr" | "it" | "pt" | "pl" | "tr" | "ru";
 
-export const LOCALES: { code: Locale; label: string }[] = [
-  { code: "es", label: "Español" },
-  { code: "en", label: "English" },
-  { code: "de", label: "Deutsch" },
+export interface LocaleInfo {
+  code: Locale;
+  flag: string;
+  /** Name in its own language. */
+  native: string;
+  /** English name, used by the search box. */
+  english: string;
+}
+
+export const LOCALES: LocaleInfo[] = [
+  { code: "es", flag: "🇪🇸", native: "Español", english: "Spanish" },
+  { code: "en", flag: "🇬🇧", native: "English", english: "English" },
+  { code: "de", flag: "🇩🇪", native: "Deutsch", english: "German" },
+  { code: "fr", flag: "🇫🇷", native: "Français", english: "French" },
+  { code: "it", flag: "🇮🇹", native: "Italiano", english: "Italian" },
+  { code: "pt", flag: "🇵🇹", native: "Português", english: "Portuguese" },
+  { code: "pl", flag: "🇵🇱", native: "Polski", english: "Polish" },
+  { code: "tr", flag: "🇹🇷", native: "Türkçe", english: "Turkish" },
+  { code: "ru", flag: "🇷🇺", native: "Русский", english: "Russian" },
 ];
 
 const es = {
@@ -62,6 +77,8 @@ const es = {
   "account.subtitle": "Idioma, acceso y seguridad de tu cuenta.",
   "account.lang.title": "Idioma de la app",
   "account.lang.hint": "Cambia el idioma de la interfaz al instante.",
+  "account.lang.search": "Buscar idioma...",
+  "account.lang.none": "Ningún idioma encontrado.",
   "account.email.title": "Correo",
   "account.email.current": "Correo actual",
   "account.email.new": "Nuevo correo",
@@ -144,6 +161,8 @@ const en: Dict = {
   "account.subtitle": "Language, access and security for your account.",
   "account.lang.title": "App language",
   "account.lang.hint": "Changes the interface language instantly.",
+  "account.lang.search": "Search language...",
+  "account.lang.none": "No language found.",
   "account.email.title": "Email",
   "account.email.current": "Current email",
   "account.email.new": "New email",
@@ -223,6 +242,8 @@ const de: Dict = {
   "account.subtitle": "Sprache, Zugang und Sicherheit deines Kontos.",
   "account.lang.title": "App-Sprache",
   "account.lang.hint": "Ändert die Sprache der Oberfläche sofort.",
+  "account.lang.search": "Sprache suchen...",
+  "account.lang.none": "Keine Sprache gefunden.",
   "account.email.title": "E-Mail",
   "account.email.current": "Aktuelle E-Mail",
   "account.email.new": "Neue E-Mail",
@@ -246,11 +267,243 @@ const de: Dict = {
   "account.google.unlinked": "Google getrennt.",
 };
 
-export const MESSAGES: Record<Locale, Dict> = { es: es as Dict, en, de };
 
-/** Picks a supported locale from an Accept-Language header (es-ES → es, de-CH → de, en-* → en). */
-export function pickLocale(acceptLanguage: string | null | undefined): Locale {
-  if (!acceptLanguage) return "es";
+const fr: Partial<Dict> = {
+  "nav.learn": "Apprendre", "nav.cards": "Cartes", "nav.review": "Révision", "nav.situations": "Situations",
+  "nav.pronunciation": "Prononciation", "nav.pronunciationShort": "Parler", "nav.account": "Compte", "nav.signOut": "Déconnexion",
+  "header.situations.eyebrow": "Conversation", "header.situations.title": "Situations",
+  "header.situations.subtitle": "Discute avec l'IA comme dans la vraie vie : écris ou envoie des messages vocaux et reçois des corrections.",
+  "header.cards.eyebrow": "Vocabulaire", "header.cards.title": "Cartes",
+  "header.cards.subtitle": "Regarde, écoute et mémorise. Chaque carte vue rejoint ta révision du jour.",
+  "header.pronunciation.eyebrow": "Parler", "header.pronunciation.title": "Prononciation",
+  "header.pronunciation.subtitle": "Écoute, enregistre-toi et compare. Pratique à voix haute comme avec une vraie personne.",
+  "header.review.eyebrow": "Ta progression", "header.review.title": "Révision",
+  "header.review.subtitle": "Ton vrai niveau d'allemand : ce que tu maîtrises et ce qui demande du travail.",
+  "header.lessons.eyebrow": "Grammaire", "header.lessons.title": "Grammaire, de zéro à natif",
+  "header.lessons.subtitle": "Pronoms, cas, verbes et les exceptions que personne n'explique.",
+  "login.tagline1": "Un allemand réel,", "login.tagline2": "chaque jour.", "login.sample.label": "Comment tu pratiques",
+  "login.sample.aiTr": "Bonjour ! Que désirez-vous ?", "login.sample.meTr": "Un petit pain, s'il vous plaît.",
+  "login.sample.fix": "Presque : « Brötchen » est neutre.",
+  "login.signin.title": "Content de te revoir", "login.signin.sub": "Connecte-toi pour garder ta série.",
+  "login.signup.title": "Crée ton compte", "login.signup.sub": "Commence l'allemand en une minute.",
+  "login.google": "Continuer avec Google", "login.orEmail": "ou avec ton e-mail", "login.email": "E-mail", "login.password": "Mot de passe",
+  "login.enter": "Se connecter", "login.create": "Créer un compte", "login.wait": "Un instant...",
+  "login.noAccount": "Pas encore de compte ?", "login.haveAccount": "Déjà un compte ?", "login.toSignup": "Crée-le", "login.toSignin": "Connecte-toi",
+  "login.created": "Compte créé. Si une confirmation par e-mail est requise, vérifie ta boîte de réception.",
+  "account.eyebrow": "Ton profil", "account.title": "Compte", "account.subtitle": "Langue, accès et sécurité de ton compte.",
+  "account.lang.title": "Langue de l'app", "account.lang.hint": "Change la langue de l'interface immédiatement.",
+  "account.lang.search": "Rechercher une langue...", "account.lang.none": "Aucune langue trouvée.",
+  "account.email.title": "E-mail", "account.email.current": "E-mail actuel", "account.email.new": "Nouvel e-mail", "account.email.change": "Changer l'e-mail",
+  "account.email.sent": "Nous t'avons envoyé un lien de confirmation. Le changement s'applique après confirmation.",
+  "account.pw.title": "Mot de passe", "account.pw.new": "Nouveau mot de passe", "account.pw.repeat": "Répète le mot de passe", "account.pw.save": "Enregistrer",
+  "account.pw.min": "6 caractères minimum.", "account.pw.mismatch": "Les mots de passe ne correspondent pas.", "account.pw.ok": "Mot de passe mis à jour.",
+  "account.google.linkedWith": "Lié à", "account.google.linked": "Lié.", "account.google.notLinked": "Lie ton compte Google pour te connecter en un clic.",
+  "account.google.unlink": "Dissocier", "account.google.other": "Utiliser un autre compte Google", "account.google.link": "Lier Google",
+  "account.google.only": "C'est ta seule méthode d'accès : lie-en une autre avant de dissocier.",
+  "account.google.switch": "Pour changer de compte : dissocie l'actuel et lie le nouveau (ou lie d'abord le nouveau).",
+  "account.google.unlinked": "Google dissocié.",
+};
+
+const it: Partial<Dict> = {
+  "nav.learn": "Impara", "nav.cards": "Carte", "nav.review": "Ripasso", "nav.situations": "Situazioni",
+  "nav.pronunciation": "Pronuncia", "nav.pronunciationShort": "Parla", "nav.account": "Account", "nav.signOut": "Esci",
+  "header.situations.eyebrow": "Conversazione", "header.situations.title": "Situazioni",
+  "header.situations.subtitle": "Chatta con l'IA come nella vita reale: scrivi o invia messaggi vocali e ricevi correzioni subito.",
+  "header.cards.eyebrow": "Vocabolario", "header.cards.title": "Carte",
+  "header.cards.subtitle": "Guarda, ascolta e memorizza. Ogni carta che vedi entra nel ripasso del giorno.",
+  "header.pronunciation.eyebrow": "Parla", "header.pronunciation.title": "Pronuncia",
+  "header.pronunciation.subtitle": "Ascolta, registrati e confronta. Esercitati ad alta voce come con una persona vera.",
+  "header.review.eyebrow": "I tuoi progressi", "header.review.title": "Ripasso",
+  "header.review.subtitle": "Il tuo vero livello di tedesco: cosa padroneggi e cosa va rivisto.",
+  "header.lessons.eyebrow": "Grammatica", "header.lessons.title": "Grammatica, da zero a madrelingua",
+  "header.lessons.subtitle": "Pronomi, casi, verbi e le eccezioni che nessuno ti spiega.",
+  "login.tagline1": "Tedesco vero,", "login.tagline2": "ogni giorno.", "login.sample.label": "Come ti eserciti",
+  "login.sample.aiTr": "Buongiorno! Cosa desidera?", "login.sample.meTr": "Un panino, per favore.",
+  "login.sample.fix": "Quasi: «Brötchen» è neutro.",
+  "login.signin.title": "Bentornato", "login.signin.sub": "Accedi per mantenere la tua serie.",
+  "login.signup.title": "Crea il tuo account", "login.signup.sub": "Inizia a imparare il tedesco in un minuto.",
+  "login.google": "Continua con Google", "login.orEmail": "o con la tua email", "login.email": "Email", "login.password": "Password",
+  "login.enter": "Accedi", "login.create": "Crea account", "login.wait": "Un momento...",
+  "login.noAccount": "Non hai un account?", "login.haveAccount": "Hai già un account?", "login.toSignup": "Creane uno", "login.toSignin": "Accedi",
+  "login.created": "Account creato. Se serve la conferma via email, controlla la posta.",
+  "account.eyebrow": "Il tuo profilo", "account.title": "Account", "account.subtitle": "Lingua, accesso e sicurezza del tuo account.",
+  "account.lang.title": "Lingua dell'app", "account.lang.hint": "Cambia subito la lingua dell'interfaccia.",
+  "account.lang.search": "Cerca una lingua...", "account.lang.none": "Nessuna lingua trovata.",
+  "account.email.title": "Email", "account.email.current": "Email attuale", "account.email.new": "Nuova email", "account.email.change": "Cambia email",
+  "account.email.sent": "Ti abbiamo inviato un link di conferma. La modifica si applica dopo la conferma.",
+  "account.pw.title": "Password", "account.pw.new": "Nuova password", "account.pw.repeat": "Ripeti la password", "account.pw.save": "Salva password",
+  "account.pw.min": "Almeno 6 caratteri.", "account.pw.mismatch": "Le password non coincidono.", "account.pw.ok": "Password aggiornata.",
+  "account.google.linkedWith": "Collegato a", "account.google.linked": "Collegato.", "account.google.notLinked": "Collega il tuo account Google per accedere con un clic.",
+  "account.google.unlink": "Scollega", "account.google.other": "Usa un altro account Google", "account.google.link": "Collega Google",
+  "account.google.only": "È il tuo unico metodo di accesso: collegane un altro prima di scollegarlo.",
+  "account.google.switch": "Per cambiare account: scollega quello attuale e collega il nuovo (o collega prima il nuovo).",
+  "account.google.unlinked": "Google scollegato.",
+};
+
+const pt: Partial<Dict> = {
+  "nav.learn": "Aprender", "nav.cards": "Cartões", "nav.review": "Revisão", "nav.situations": "Situações",
+  "nav.pronunciation": "Pronúncia", "nav.pronunciationShort": "Falar", "nav.account": "Conta", "nav.signOut": "Sair",
+  "header.situations.eyebrow": "Conversa", "header.situations.title": "Situações",
+  "header.situations.subtitle": "Converse com a IA como na vida real: escreva ou envie áudios e receba correções na hora.",
+  "header.cards.eyebrow": "Vocabulário", "header.cards.title": "Cartões",
+  "header.cards.subtitle": "Veja, ouça e memorize. Cada cartão que você vê entra na revisão do dia.",
+  "header.pronunciation.eyebrow": "Fale", "header.pronunciation.title": "Pronúncia",
+  "header.pronunciation.subtitle": "Ouça, grave-se e compare. Pratique em voz alta como se falasse com alguém de verdade.",
+  "header.review.eyebrow": "Seu progresso", "header.review.title": "Revisão",
+  "header.review.subtitle": "Seu domínio real do alemão: o que você já sabe e o que precisa de revisão.",
+  "header.lessons.eyebrow": "Gramática", "header.lessons.title": "Gramática, do zero ao nativo",
+  "header.lessons.subtitle": "Pronomes, casos, verbos e as exceções que ninguém explica.",
+  "login.tagline1": "Alemão de verdade,", "login.tagline2": "todos os dias.", "login.sample.label": "Como você pratica",
+  "login.sample.aiTr": "Bom dia! O que deseja?", "login.sample.meTr": "Um pãozinho, por favor.",
+  "login.sample.fix": "Quase: «Brötchen» é neutro.",
+  "login.signin.title": "Bem-vindo de volta", "login.signin.sub": "Entre para manter a sua sequência.",
+  "login.signup.title": "Crie a sua conta", "login.signup.sub": "Comece a aprender alemão em um minuto.",
+  "login.google": "Continuar com o Google", "login.orEmail": "ou com o seu e-mail", "login.email": "E-mail", "login.password": "Senha",
+  "login.enter": "Entrar", "login.create": "Criar conta", "login.wait": "Um momento...",
+  "login.noAccount": "Ainda não tem conta?", "login.haveAccount": "Já tem conta?", "login.toSignup": "Crie uma", "login.toSignin": "Entre",
+  "login.created": "Conta criada. Se for preciso confirmar por e-mail, verifique a sua caixa de entrada.",
+  "account.eyebrow": "O seu perfil", "account.title": "Conta", "account.subtitle": "Idioma, acesso e segurança da sua conta.",
+  "account.lang.title": "Idioma do app", "account.lang.hint": "Muda o idioma da interface na hora.",
+  "account.lang.search": "Procurar idioma...", "account.lang.none": "Nenhum idioma encontrado.",
+  "account.email.title": "E-mail", "account.email.current": "E-mail atual", "account.email.new": "Novo e-mail", "account.email.change": "Alterar e-mail",
+  "account.email.sent": "Enviámos um link de confirmação. A alteração aplica-se depois de confirmar.",
+  "account.pw.title": "Senha", "account.pw.new": "Nova senha", "account.pw.repeat": "Repita a senha", "account.pw.save": "Guardar senha",
+  "account.pw.min": "Mínimo de 6 caracteres.", "account.pw.mismatch": "As senhas não coincidem.", "account.pw.ok": "Senha atualizada.",
+  "account.google.linkedWith": "Associado a", "account.google.linked": "Associado.", "account.google.notLinked": "Associe a sua conta Google para entrar com um clique.",
+  "account.google.unlink": "Desassociar", "account.google.other": "Usar outra conta Google", "account.google.link": "Associar Google",
+  "account.google.only": "É o seu único método de acesso: associe outro antes de desassociar.",
+  "account.google.switch": "Para mudar de conta: desassocie a atual e associe a nova (ou associe primeiro a nova).",
+  "account.google.unlinked": "Google desassociado.",
+};
+
+const pl: Partial<Dict> = {
+  "nav.learn": "Nauka", "nav.cards": "Fiszki", "nav.review": "Powtórki", "nav.situations": "Sytuacje",
+  "nav.pronunciation": "Wymowa", "nav.pronunciationShort": "Mów", "nav.account": "Konto", "nav.signOut": "Wyloguj",
+  "header.situations.eyebrow": "Rozmowa", "header.situations.title": "Sytuacje",
+  "header.situations.subtitle": "Rozmawiaj z AI jak w prawdziwym życiu: pisz lub wysyłaj wiadomości głosowe i od razu dostawaj poprawki.",
+  "header.cards.eyebrow": "Słownictwo", "header.cards.title": "Fiszki",
+  "header.cards.subtitle": "Patrz, słuchaj i zapamiętuj. Każda obejrzana fiszka trafia do dzisiejszej powtórki.",
+  "header.pronunciation.eyebrow": "Mów", "header.pronunciation.title": "Wymowa",
+  "header.pronunciation.subtitle": "Słuchaj, nagrywaj się i porównuj. Ćwicz na głos, jakbyś rozmawiał z prawdziwą osobą.",
+  "header.review.eyebrow": "Twoje postępy", "header.review.title": "Powtórki",
+  "header.review.subtitle": "Twoja prawdziwa znajomość niemieckiego: co już umiesz, a co wymaga powtórki.",
+  "header.lessons.eyebrow": "Gramatyka", "header.lessons.title": "Gramatyka, od zera do native",
+  "header.lessons.subtitle": "Zaimki, przypadki, czasowniki i wyjątki, których nikt nie tłumaczy.",
+  "login.tagline1": "Prawdziwy niemiecki,", "login.tagline2": "codziennie.", "login.sample.label": "Jak ćwiczysz",
+  "login.sample.aiTr": "Dzień dobry! Co podać?", "login.sample.meTr": "Jedną bułkę, proszę.",
+  "login.sample.fix": "Prawie: „Brötchen” jest rodzaju nijakiego.",
+  "login.signin.title": "Witaj ponownie", "login.signin.sub": "Zaloguj się, by utrzymać swoją serię.",
+  "login.signup.title": "Załóż konto", "login.signup.sub": "Zacznij uczyć się niemieckiego w minutę.",
+  "login.google": "Kontynuuj z Google", "login.orEmail": "lub przez e-mail", "login.email": "E-mail", "login.password": "Hasło",
+  "login.enter": "Zaloguj się", "login.create": "Załóż konto", "login.wait": "Chwileczkę...",
+  "login.noAccount": "Nie masz konta?", "login.haveAccount": "Masz już konto?", "login.toSignup": "Załóż je", "login.toSignin": "Zaloguj się",
+  "login.created": "Konto utworzone. Jeśli wymagane jest potwierdzenie e-mailem, sprawdź skrzynkę.",
+  "account.eyebrow": "Twój profil", "account.title": "Konto", "account.subtitle": "Język, dostęp i bezpieczeństwo konta.",
+  "account.lang.title": "Język aplikacji", "account.lang.hint": "Zmienia język interfejsu od razu.",
+  "account.lang.search": "Szukaj języka...", "account.lang.none": "Nie znaleziono języka.",
+  "account.email.title": "E-mail", "account.email.current": "Obecny e-mail", "account.email.new": "Nowy e-mail", "account.email.change": "Zmień e-mail",
+  "account.email.sent": "Wysłaliśmy link potwierdzający. Zmiana zadziała po potwierdzeniu.",
+  "account.pw.title": "Hasło", "account.pw.new": "Nowe hasło", "account.pw.repeat": "Powtórz hasło", "account.pw.save": "Zapisz hasło",
+  "account.pw.min": "Minimum 6 znaków.", "account.pw.mismatch": "Hasła nie są takie same.", "account.pw.ok": "Hasło zaktualizowane.",
+  "account.google.linkedWith": "Połączono z", "account.google.linked": "Połączono.", "account.google.notLinked": "Połącz konto Google, by logować się jednym kliknięciem.",
+  "account.google.unlink": "Odłącz", "account.google.other": "Użyj innego konta Google", "account.google.link": "Połącz z Google",
+  "account.google.only": "To Twoja jedyna metoda logowania: połącz inną, zanim odłączysz.",
+  "account.google.switch": "Aby zmienić konto: odłącz obecne i połącz nowe (lub najpierw połącz nowe).",
+  "account.google.unlinked": "Google odłączone.",
+};
+
+const tr: Partial<Dict> = {
+  "nav.learn": "Öğren", "nav.cards": "Kartlar", "nav.review": "Tekrar", "nav.situations": "Durumlar",
+  "nav.pronunciation": "Telaffuz", "nav.pronunciationShort": "Konuş", "nav.account": "Hesap", "nav.signOut": "Çıkış",
+  "header.situations.eyebrow": "Sohbet", "header.situations.title": "Durumlar",
+  "header.situations.subtitle": "Yapay zekâyla gerçek hayattaki gibi sohbet et: yaz ya da sesli mesaj gönder, anında düzeltme al.",
+  "header.cards.eyebrow": "Kelime", "header.cards.title": "Kartlar",
+  "header.cards.subtitle": "Bak, dinle ve ezberle. Gördüğün her kart günün tekrarına girer.",
+  "header.pronunciation.eyebrow": "Konuş", "header.pronunciation.title": "Telaffuz",
+  "header.pronunciation.subtitle": "Dinle, kendini kaydet ve karşılaştır. Gerçek biriyle konuşuyormuş gibi yüksek sesle çalış.",
+  "header.review.eyebrow": "İlerlemen", "header.review.title": "Tekrar",
+  "header.review.subtitle": "Gerçek Almanca seviyen: neyi biliyorsun, neyi tekrar etmelisin.",
+  "header.lessons.eyebrow": "Dil bilgisi", "header.lessons.title": "Dil bilgisi, sıfırdan ana dil seviyesine",
+  "header.lessons.subtitle": "Zamirler, haller, fiiller ve kimsenin anlatmadığı istisnalar.",
+  "login.tagline1": "Gerçek Almanca,", "login.tagline2": "her gün.", "login.sample.label": "Nasıl çalışırsın",
+  "login.sample.aiTr": "İyi günler! Ne arzu edersiniz?", "login.sample.meTr": "Bir küçük ekmek, lütfen.",
+  "login.sample.fix": "Neredeyse: «Brötchen» nötr cinstir.",
+  "login.signin.title": "Tekrar hoş geldin", "login.signin.sub": "Serini sürdürmek için giriş yap.",
+  "login.signup.title": "Hesabını oluştur", "login.signup.sub": "Bir dakikada Almanca öğrenmeye başla.",
+  "login.google": "Google ile devam et", "login.orEmail": "veya e-postanla", "login.email": "E-posta", "login.password": "Şifre",
+  "login.enter": "Giriş yap", "login.create": "Hesap oluştur", "login.wait": "Bir saniye...",
+  "login.noAccount": "Hesabın yok mu?", "login.haveAccount": "Zaten hesabın var mı?", "login.toSignup": "Oluştur", "login.toSignin": "Giriş yap",
+  "login.created": "Hesap oluşturuldu. E-posta onayı gerekiyorsa gelen kutunu kontrol et.",
+  "account.eyebrow": "Profilin", "account.title": "Hesap", "account.subtitle": "Hesabının dili, erişimi ve güvenliği.",
+  "account.lang.title": "Uygulama dili", "account.lang.hint": "Arayüz dilini anında değiştirir.",
+  "account.lang.search": "Dil ara...", "account.lang.none": "Dil bulunamadı.",
+  "account.email.title": "E-posta", "account.email.current": "Güncel e-posta", "account.email.new": "Yeni e-posta", "account.email.change": "E-postayı değiştir",
+  "account.email.sent": "Sana bir onay bağlantısı gönderdik. Değişiklik onayladığında geçerli olur.",
+  "account.pw.title": "Şifre", "account.pw.new": "Yeni şifre", "account.pw.repeat": "Şifreyi tekrarla", "account.pw.save": "Şifreyi kaydet",
+  "account.pw.min": "En az 6 karakter.", "account.pw.mismatch": "Şifreler eşleşmiyor.", "account.pw.ok": "Şifre güncellendi.",
+  "account.google.linkedWith": "Bağlı hesap:", "account.google.linked": "Bağlı.", "account.google.notLinked": "Tek tıkla giriş için Google hesabını bağla.",
+  "account.google.unlink": "Bağlantıyı kaldır", "account.google.other": "Başka bir Google hesabı kullan", "account.google.link": "Google'ı bağla",
+  "account.google.only": "Tek giriş yöntemin bu: kaldırmadan önce başka bir yöntem bağla.",
+  "account.google.switch": "Hesap değiştirmek için: mevcut hesabın bağlantısını kaldır ve yenisini bağla (ya da önce yenisini bağla).",
+  "account.google.unlinked": "Google bağlantısı kaldırıldı.",
+};
+
+const ru: Partial<Dict> = {
+  "nav.learn": "Учёба", "nav.cards": "Карточки", "nav.review": "Повторение", "nav.situations": "Ситуации",
+  "nav.pronunciation": "Произношение", "nav.pronunciationShort": "Речь", "nav.account": "Аккаунт", "nav.signOut": "Выйти",
+  "header.situations.eyebrow": "Разговор", "header.situations.title": "Ситуации",
+  "header.situations.subtitle": "Общайся с ИИ как в жизни: пиши или отправляй голосовые и сразу получай исправления.",
+  "header.cards.eyebrow": "Словарь", "header.cards.title": "Карточки",
+  "header.cards.subtitle": "Смотри, слушай и запоминай. Каждая увиденная карточка попадает в повторение дня.",
+  "header.pronunciation.eyebrow": "Речь", "header.pronunciation.title": "Произношение",
+  "header.pronunciation.subtitle": "Слушай, записывай себя и сравнивай. Тренируйся вслух, как с живым собеседником.",
+  "header.review.eyebrow": "Твой прогресс", "header.review.title": "Повторение",
+  "header.review.subtitle": "Твой реальный уровень немецкого: что ты уже знаешь и что нужно повторить.",
+  "header.lessons.eyebrow": "Грамматика", "header.lessons.title": "Грамматика: с нуля до носителя",
+  "header.lessons.subtitle": "Местоимения, падежи, глаголы и исключения, которые никто не объясняет.",
+  "login.tagline1": "Настоящий немецкий,", "login.tagline2": "каждый день.", "login.sample.label": "Как ты тренируешься",
+  "login.sample.aiTr": "Добрый день! Что желаете?", "login.sample.meTr": "Одну булочку, пожалуйста.",
+  "login.sample.fix": "Почти: «Brötchen» среднего рода.",
+  "login.signin.title": "С возвращением", "login.signin.sub": "Войди, чтобы сохранить серию.",
+  "login.signup.title": "Создай аккаунт", "login.signup.sub": "Начни учить немецкий за минуту.",
+  "login.google": "Продолжить с Google", "login.orEmail": "или по e-mail", "login.email": "E-mail", "login.password": "Пароль",
+  "login.enter": "Войти", "login.create": "Создать аккаунт", "login.wait": "Минуточку...",
+  "login.noAccount": "Нет аккаунта?", "login.haveAccount": "Уже есть аккаунт?", "login.toSignup": "Создать", "login.toSignin": "Войти",
+  "login.created": "Аккаунт создан. Если нужно подтверждение по e-mail, проверь почту.",
+  "account.eyebrow": "Твой профиль", "account.title": "Аккаунт", "account.subtitle": "Язык, доступ и безопасность аккаунта.",
+  "account.lang.title": "Язык приложения", "account.lang.hint": "Сразу меняет язык интерфейса.",
+  "account.lang.search": "Найти язык...", "account.lang.none": "Язык не найден.",
+  "account.email.title": "E-mail", "account.email.current": "Текущий e-mail", "account.email.new": "Новый e-mail", "account.email.change": "Изменить e-mail",
+  "account.email.sent": "Мы отправили ссылку для подтверждения. Изменение вступит в силу после подтверждения.",
+  "account.pw.title": "Пароль", "account.pw.new": "Новый пароль", "account.pw.repeat": "Повтори пароль", "account.pw.save": "Сохранить пароль",
+  "account.pw.min": "Минимум 6 символов.", "account.pw.mismatch": "Пароли не совпадают.", "account.pw.ok": "Пароль обновлён.",
+  "account.google.linkedWith": "Привязан:", "account.google.linked": "Привязан.", "account.google.notLinked": "Привяжи аккаунт Google, чтобы входить в один клик.",
+  "account.google.unlink": "Отвязать", "account.google.other": "Другой аккаунт Google", "account.google.link": "Привязать Google",
+  "account.google.only": "Это твой единственный способ входа: сначала привяжи другой.",
+  "account.google.switch": "Чтобы сменить аккаунт: отвяжи текущий и привяжи новый (или сначала привяжи новый).",
+  "account.google.unlinked": "Google отвязан.",
+};
+
+/** Partial dictionaries fall back to English for any key not translated yet. */
+export const MESSAGES: Record<Locale, Partial<Dict>> = { es: es as Dict, en, de, fr, it, pt, pl, tr, ru };
+
+export function translate(locale: Locale, key: MessageKey): string {
+  return MESSAGES[locale][key] ?? en[key];
+}
+
+const DACH = new Set(["DE", "AT", "CH", "LI"]);
+
+/**
+ * Default UI language. The app teaches German, so visitors in German-speaking
+ * countries (or with a German browser) get English; everyone else gets their
+ * browser language when supported, otherwise English.
+ */
+export function pickLocale(
+  acceptLanguage: string | null | undefined,
+  country?: string | null
+): Locale {
+  if (country && DACH.has(country.toUpperCase())) return "en";
+  if (!acceptLanguage) return "en";
   const tags = acceptLanguage
     .split(",")
     .map((part) => {
@@ -260,12 +513,12 @@ export function pickLocale(acceptLanguage: string | null | undefined): Locale {
     .sort((a, b) => b.q - a.q);
   for (const { tag } of tags) {
     const base = tag.split("-")[0];
-    if (base === "es" || base === "de" || base === "en") return base;
-    if (base === "gsw") return "de";
+    if (base === "de" || base === "gsw") return "en";
+    if (isLocale(base)) return base;
   }
   return "en";
 }
 
 export function isLocale(value: string | undefined | null): value is Locale {
-  return value === "es" || value === "en" || value === "de";
+  return LOCALES.some((l) => l.code === value);
 }
