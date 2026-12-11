@@ -11,11 +11,12 @@ import {
   savePronunciationAttempt,
   getRecentPronunciationAttempts,
   uploadPronunciationAudio,
+  getPronunciationAudioUrl,
 } from "@/lib/data/pronunciation";
 import type { PronunciationAttempt } from "@/lib/types/database";
 import PageHeader from "@/components/PageHeader";
 import AudioPlayer from "@/components/AudioPlayer";
-import { IconCheck, IconMic, IconRepeat, IconVolume } from "@/components/icons";
+import { IconCheck, IconMic, IconPlay, IconRepeat, IconStop, IconVolume } from "@/components/icons";
 
 interface Analysis {
   good: string[];
@@ -30,26 +31,68 @@ interface Practice {
 function AttemptRow({
   phrase,
   score,
+  audioPath,
   onSelect,
 }: {
   phrase: string;
   score: number;
+  audioPath: string | null;
   onSelect: (phrase: string) => void;
 }) {
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => () => audioRef.current?.pause(), []);
+
+  async function toggle() {
+    if (!audioPath) return;
+    if (playing) {
+      audioRef.current?.pause();
+      setPlaying(false);
+      return;
+    }
+    try {
+      if (!audioRef.current) {
+        const audio = new Audio(await getPronunciationAudioUrl(audioPath));
+        audio.onended = () => setPlaying(false);
+        audio.onpause = () => setPlaying(false);
+        audioRef.current = audio;
+      }
+      audioRef.current.currentTime = 0;
+      await audioRef.current.play();
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
+  }
+
   return (
-    <button
-      onClick={() => onSelect(phrase)}
-      title="Practicar esta frase otra vez"
-      className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-stone-800/60"
-    >
-      <span
-        className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-          score > 0.75 ? "bg-emerald-400" : "bg-amber-500"
-        }`}
-      />
-      <span className="min-w-0 flex-1 truncate text-sm">{phrase}</span>
-      <span className="font-mono text-xs text-stone-400">{Math.round(score * 100)}%</span>
-    </button>
+    <div className="flex items-center gap-1 rounded-xl px-1 transition hover:bg-stone-800/60">
+      {audioPath ? (
+        <button
+          onClick={toggle}
+          aria-label={playing ? "Parar mi grabación" : "Escuchar mi grabación"}
+          title={playing ? "Parar" : "Escuchar mi grabación"}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-300 transition hover:bg-amber-500/25"
+        >
+          {playing ? <IconStop size={12} /> : <IconPlay size={12} />}
+        </button>
+      ) : (
+        <span className="h-8 w-8 shrink-0" />
+      )}
+      <button
+        onClick={() => onSelect(phrase)}
+        title="Practicar esta frase otra vez"
+        className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left"
+      >
+        <span className="min-w-0 flex-1 truncate text-sm">{phrase}</span>
+        <span
+          className={`font-mono text-xs ${score > 0.75 ? "text-emerald-400" : "text-amber-400"}`}
+        >
+          {Math.round(score * 100)}%
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -239,7 +282,12 @@ function PronunciationContent() {
 
   const scored = history
     .filter((h) => h.transcript !== null)
-    .map((h) => ({ id: h.id, phrase: h.phrase, score: similarityScore(h.phrase, h.transcript ?? "") }));
+    .map((h) => ({
+      id: h.id,
+      phrase: h.phrase,
+      audioPath: h.audio_path,
+      score: similarityScore(h.phrase, h.transcript ?? ""),
+    }));
   const average = scored.length ? scored.reduce((n, h) => n + h.score, 0) / scored.length : null;
   // Frases cuyo último intento sigue por debajo del 75 %, las peores primero.
   const latestByPhrase = new Map<string, (typeof scored)[number]>();
@@ -263,7 +311,7 @@ function PronunciationContent() {
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
-        eyebrow="Voz"
+        eyebrow="Habla"
         title="Pronunciación"
         subtitle="Escucha, grábate y compara. Practica en voz alta como si hablaras con alguien de verdad."
       />
@@ -320,20 +368,6 @@ function PronunciationContent() {
                   : "bg-[radial-gradient(ellipse_at_center,rgb(240_90_45/0.10),transparent_70%)]"
               }`}
             >
-              <div className="flex h-12 items-center justify-center gap-1" aria-hidden>
-                {Array.from({ length: 31 }).map((_, i) => (
-                  <span
-                    key={i}
-                    className={`w-1 rounded-full ${recording ? "wave-bar bg-rose-400" : "bg-stone-700"}`}
-                    style={
-                      recording
-                        ? { animationDelay: `${(i % 9) * 90}ms` }
-                        : { height: `${18 + Math.abs(Math.sin(i * 0.7)) * 60}%` }
-                    }
-                  />
-                ))}
-              </div>
-
               <div className="relative">
                 {recording ? (
                   <>
@@ -580,7 +614,13 @@ function PronunciationContent() {
               </h2>
               <div className="space-y-0.5">
                 {toReview.map((h) => (
-                  <AttemptRow key={h.id} phrase={h.phrase} score={h.score} onSelect={repeatPhrase} />
+                  <AttemptRow
+                    key={h.id}
+                    phrase={h.phrase}
+                    score={h.score}
+                    audioPath={h.audioPath}
+                    onSelect={repeatPhrase}
+                  />
                 ))}
               </div>
             </div>
@@ -597,7 +637,13 @@ function PronunciationContent() {
             ) : (
               <div className="space-y-0.5">
                 {scored.slice(0, 5).map((h) => (
-                  <AttemptRow key={h.id} phrase={h.phrase} score={h.score} onSelect={repeatPhrase} />
+                  <AttemptRow
+                    key={h.id}
+                    phrase={h.phrase}
+                    score={h.score}
+                    audioPath={h.audioPath}
+                    onSelect={repeatPhrase}
+                  />
                 ))}
               </div>
             )}

@@ -8,15 +8,16 @@ import {
   IconChart,
   IconChat,
   IconCompass,
+  IconLogout,
   IconMic,
 } from "@/components/icons";
 
-const links = [
+const links: { href: string; label: string; short?: string; Icon: typeof IconMic }[] = [
   { href: "/learn", label: "Aprender", Icon: IconCompass },
   { href: "/flashcards", label: "Tarjetas", Icon: IconCards },
   { href: "/review", label: "Revisión", Icon: IconChart },
   { href: "/situations", label: "Situaciones", Icon: IconChat },
-  { href: "/pronunciation", label: "Voz", Icon: IconMic },
+  { href: "/pronunciation", label: "Pronunciación", short: "Pronunc.", Icon: IconMic },
 ];
 
 export default function NavBar() {
@@ -49,21 +50,37 @@ export default function NavBar() {
                 {label}
               </Link>
             ))}
-            {configured && user && (
+          </nav>
+          {configured && user && (
+            <div className="mt-4 rounded-2xl border border-stone-800 bg-stone-900/50 p-3">
+              <div className="flex items-center gap-3">
+                <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-sm font-bold text-amber-300 uppercase">
+                  {(user.email ?? "?")[0]}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] tracking-[0.2em] text-stone-500 uppercase">
+                    Cuenta
+                  </p>
+                  <p className="truncate text-sm text-stone-300" title={user.email ?? undefined}>
+                    {user.email}
+                  </p>
+                </div>
+              </div>
               <button
                 onClick={() => signOut()}
-                className="mt-auto rounded-xl px-3 py-3 text-left text-sm font-semibold tracking-wide text-stone-400 uppercase hover:bg-stone-800 hover:text-stone-200"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-sm font-semibold text-stone-400 transition hover:bg-stone-800 hover:text-stone-200"
               >
+                <IconLogout size={16} />
                 Salir
               </button>
-            )}
-          </nav>
+            </div>
+          )}
       </header>
 
       <nav
         className={`fixed inset-x-0 bottom-0 z-40 justify-between border-t border-stone-800 bg-stone-950/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden ${focus ? "hidden" : "flex"}`}
       >
-        {links.map(({ href, label, Icon }) => (
+        {links.map(({ href, label, short, Icon }) => (
           <Link
             key={href}
             href={href}
@@ -77,7 +94,7 @@ export default function NavBar() {
               <span className="absolute top-0 h-0.5 w-8 rounded-full bg-amber-400" />
             )}
             <Icon size={22} />
-            {label}
+            {short ?? label}
           </Link>
         ))}
       </nav>

@@ -39,7 +39,7 @@ type Phase = "intro" | "vocab" | "pronunciation" | "quiz" | "done";
 const PHASE_LABEL: Record<Phase, string> = {
   intro: "Teoría",
   vocab: "Vocabulario",
-  pronunciation: "Voz",
+  pronunciation: "Pronunciación",
   quiz: "Práctica",
   done: "",
 };
