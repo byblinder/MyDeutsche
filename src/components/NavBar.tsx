@@ -52,25 +52,28 @@ export default function NavBar() {
             ))}
           </nav>
           {configured && user && (
-            <div className="mt-4 rounded-2xl border border-stone-800 bg-stone-900/50 p-3">
-              <div className="flex items-center gap-3">
-                <span className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-sm font-bold text-amber-300 uppercase">
+            <div className="mt-4 space-y-1 border-t border-stone-800 pt-4">
+              <Link
+                href="/account"
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors ${
+                  pathname.startsWith("/account")
+                    ? "bg-amber-500/15 text-amber-300"
+                    : "text-stone-300 hover:bg-stone-800"
+                }`}
+              >
+                <span className="font-display flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-sm font-bold text-amber-300 uppercase">
                   {(user.email ?? "?")[0]}
                 </span>
-                <div className="min-w-0">
-                  <p className="font-mono text-[10px] tracking-[0.2em] text-stone-500 uppercase">
-                    Cuenta
-                  </p>
-                  <p className="truncate text-sm text-stone-300" title={user.email ?? undefined}>
-                    {user.email}
-                  </p>
-                </div>
-              </div>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold tracking-wide uppercase">Cuenta</span>
+                  <span className="block truncate text-xs text-stone-500">{user.email}</span>
+                </span>
+              </Link>
               <button
                 onClick={() => signOut()}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-sm font-semibold text-stone-400 transition hover:bg-stone-800 hover:text-stone-200"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold tracking-wide text-stone-400 uppercase transition-colors hover:bg-stone-800 hover:text-stone-200"
               >
-                <IconLogout size={16} />
+                <IconLogout size={18} />
                 Salir
               </button>
             </div>
