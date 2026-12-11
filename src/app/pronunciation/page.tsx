@@ -488,7 +488,7 @@ function PronunciationContent() {
                             className={`rounded-lg px-2 py-0.5 text-sm font-medium transition hover:brightness-125 ${
                               c.ok
                                 ? "bg-emerald-500/10 text-emerald-300"
-                                : "bg-rose-500/10 text-rose-300 underline decoration-rose-400/60 decoration-wavy underline-offset-4"
+                                : "bg-rose-500/10 text-rose-300 underline decoration-rose-400 decoration-2 underline-offset-4"
                             }`}
                           >
                             {c.word}

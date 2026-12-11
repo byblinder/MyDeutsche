@@ -113,7 +113,7 @@ export default function LoginPage() {
               <div className="rounded-2xl border border-stone-800 bg-stone-900 p-4">
                 <p className="text-lg leading-snug font-medium">
                   <span className="text-emerald-400">Die</span>{" "}
-                  <span className="text-rose-400 underline decoration-wavy decoration-1 underline-offset-4">
+                  <span className="text-rose-400 underline decoration-2 underline-offset-4">
                     Brötchen
                   </span>{" "}
                   <span className="text-emerald-400">sind frisch.</span>
