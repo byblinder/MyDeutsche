@@ -5,6 +5,8 @@ import type { UserIdentity } from "@supabase/supabase-js";
 import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
 import PageHeader from "@/components/PageHeader";
+import { useT } from "@/components/LanguageProvider";
+import { LOCALES } from "@/lib/i18n/messages";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const INPUT =
@@ -44,6 +46,7 @@ function Notice({ msg }: { msg: Msg }) {
 }
 
 function EmailSection({ email }: { email: string }) {
+  const { t } = useT();
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
@@ -56,24 +59,24 @@ function EmailSection({ email }: { email: string }) {
     setMsg(
       error
         ? { kind: "error", text: error.message }
-        : { kind: "ok", text: "Te hemos enviado un enlace de confirmación. El cambio se aplica al confirmarlo." }
+        : { kind: "ok", text: t("account.email.sent") }
     );
     if (!error) setValue("");
   }
 
   return (
-    <Section title="Correo" hint={`Correo actual: ${email}`}>
+    <Section title={t("account.email.title")} hint={`${t("account.email.current")}: ${email}`}>
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
         <input
           type="email"
           required
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="Nuevo correo"
+          placeholder={t("account.email.new")}
           className={INPUT}
         />
         <button disabled={busy || !value} className={`${BTN} shrink-0`}>
-          Cambiar correo
+          {t("account.email.change")}
         </button>
       </form>
       <Notice msg={msg} />
@@ -82,6 +85,7 @@ function EmailSection({ email }: { email: string }) {
 }
 
 function PasswordSection() {
+  const { t } = useT();
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [busy, setBusy] = useState(false);
@@ -89,12 +93,12 @@ function PasswordSection() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (pw.length < 6) return setMsg({ kind: "error", text: "Mínimo 6 caracteres." });
-    if (pw !== pw2) return setMsg({ kind: "error", text: "Las contraseñas no coinciden." });
+    if (pw.length < 6) return setMsg({ kind: "error", text: t("account.pw.min") });
+    if (pw !== pw2) return setMsg({ kind: "error", text: t("account.pw.mismatch") });
     setBusy(true);
     const { error } = await getSupabaseBrowserClient().auth.updateUser({ password: pw });
     setBusy(false);
-    setMsg(error ? { kind: "error", text: error.message } : { kind: "ok", text: "Contraseña actualizada." });
+    setMsg(error ? { kind: "error", text: error.message } : { kind: "ok", text: t("account.pw.ok") });
     if (!error) {
       setPw("");
       setPw2("");
@@ -102,14 +106,14 @@ function PasswordSection() {
   }
 
   return (
-    <Section title="Contraseña">
+    <Section title={t("account.pw.title")}>
       <form onSubmit={submit} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Nueva contraseña" autoComplete="new-password" className={INPUT} />
-          <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder="Repite la contraseña" autoComplete="new-password" className={INPUT} />
+          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder={t("account.pw.new")} autoComplete="new-password" className={INPUT} />
+          <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder={t("account.pw.repeat")} autoComplete="new-password" className={INPUT} />
         </div>
         <button disabled={busy || !pw} className={BTN}>
-          Guardar contraseña
+          {t("account.pw.save")}
         </button>
       </form>
       <Notice msg={msg} />
@@ -118,6 +122,7 @@ function PasswordSection() {
 }
 
 function GoogleSection({ identities }: { identities: UserIdentity[] }) {
+  const { t } = useT();
   const google = identities.find((i) => i.provider === "google");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
@@ -143,7 +148,7 @@ function GoogleSection({ identities }: { identities: UserIdentity[] }) {
     setMsg(
       error
         ? { kind: "error", text: error.message }
-        : { kind: "ok", text: "Google desvinculado." }
+        : { kind: "ok", text: t("account.google.unlinked") }
     );
   }
 
@@ -152,33 +157,35 @@ function GoogleSection({ identities }: { identities: UserIdentity[] }) {
       title="Google"
       hint={
         google
-          ? `Vinculado${googleEmail ? ` con ${googleEmail}` : ""}.`
-          : "Vincula tu cuenta de Google para entrar con un clic."
+          ? googleEmail
+            ? `${t("account.google.linkedWith")} ${googleEmail}.`
+            : t("account.google.linked")
+          : t("account.google.notLinked")
       }
     >
       <div className="flex flex-wrap gap-3">
         {google ? (
           <>
             <button onClick={unlink} disabled={busy} className={BTN_GHOST}>
-              Desvincular
+              {t("account.google.unlink")}
             </button>
             <button onClick={link} disabled={busy} className={BTN_GHOST}>
-              Usar otra cuenta de Google
+              {t("account.google.other")}
             </button>
           </>
         ) : (
           <button onClick={link} disabled={busy} className={BTN}>
-            Vincular Google
+            {t("account.google.link")}
           </button>
         )}
       </div>
       {google && identities.length < 2 && (
         <p className="text-xs text-stone-500">
-          Es tu único método de acceso: para desvincularlo, vincula antes otro método.
+          {t("account.google.only")}
         </p>
       )}
       <p className="text-xs text-stone-600">
-        Para cambiar de cuenta: desvincula la actual y vincula la nueva (o vincula la nueva primero).
+        {t("account.google.switch")}
       </p>
       <Notice msg={msg} />
     </Section>
@@ -186,19 +193,23 @@ function GoogleSection({ identities }: { identities: UserIdentity[] }) {
 }
 
 function LanguageSection() {
+  const { t, locale, setLocale } = useT();
   return (
-    <Section title="Idioma de la app" hint="Idioma de la interfaz.">
+    <Section title={t("account.lang.title")} hint={t("account.lang.hint")}>
       <div className="flex flex-wrap gap-2">
-        <span className="rounded-full bg-amber-500/15 px-4 py-2 text-sm font-semibold text-amber-300 ring-1 ring-amber-500/40">
-          Español
-        </span>
-        {["English", "Deutsch"].map((l) => (
-          <span
-            key={l}
-            className="cursor-not-allowed rounded-full border border-stone-800 px-4 py-2 text-sm text-stone-600"
+        {LOCALES.map(({ code, label }) => (
+          <button
+            key={code}
+            onClick={() => setLocale(code)}
+            aria-pressed={locale === code}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+              locale === code
+                ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/40"
+                : "border border-stone-800 text-stone-400 hover:bg-stone-800"
+            }`}
           >
-            {l} · pronto
-          </span>
+            {label}
+          </button>
         ))}
       </div>
     </Section>
@@ -207,13 +218,14 @@ function LanguageSection() {
 
 function AccountContent() {
   const { user } = useAuth();
+  const { t } = useT();
   if (!user) return null;
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
-        eyebrow="Tu perfil"
-        title="Cuenta"
-        subtitle="Idioma, acceso y seguridad de tu cuenta."
+        eyebrow={t("account.eyebrow")}
+        title={t("account.title")}
+        subtitle={t("account.subtitle")}
       />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <LanguageSection />

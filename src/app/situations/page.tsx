@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import RequireAuth from "@/components/RequireAuth";
-import PageHeader from "@/components/PageHeader";
+import SectionHeader from "@/components/SectionHeader";
 import SituationChat from "@/components/SituationChat";
 import { getSituations } from "@/lib/data/situations";
 import { IconChat, IconSparkles } from "@/components/icons";
@@ -65,11 +65,7 @@ function SituationsContent() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <PageHeader
-        eyebrow="Conversación"
-        title="Situaciones"
-        subtitle="Chatea con la IA como en la vida real: escribe o manda notas de voz y recibe correcciones al instante."
-      />
+      <SectionHeader section="situations" />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">

@@ -6,7 +6,7 @@ import { useAuth } from "@/components/AuthProvider";
 import RequireAuth from "@/components/RequireAuth";
 import { getGrammarLessons, getCompletedLessonIds } from "@/lib/data/lessons";
 import type { GrammarLesson } from "@/lib/types/database";
-import PageHeader from "@/components/PageHeader";
+import SectionHeader from "@/components/SectionHeader";
 
 function LessonsContent() {
   const { user } = useAuth();
@@ -25,11 +25,7 @@ function LessonsContent() {
 
   return (
     <div className="animate-fade-in space-y-10">
-      <PageHeader
-        eyebrow="Gramática"
-        title="Gramática, de cero a nativo"
-        subtitle="Pronombres, casos, verbos y las excepciones que nadie te explica."
-      />
+      <SectionHeader section="lessons" />
 
       {Object.entries(byLevel).map(([level, items]) => (
         <div key={level}>

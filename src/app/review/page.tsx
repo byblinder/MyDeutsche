@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import RequireAuth from "@/components/RequireAuth";
 import DonutChart from "@/components/DonutChart";
-import PageHeader from "@/components/PageHeader";
+import SectionHeader from "@/components/SectionHeader";
 import TopicIcon from "@/components/TopicIcon";
 import { IconArrowRight } from "@/components/icons";
 import {
@@ -429,11 +429,7 @@ function ReviewContent() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <PageHeader
-        eyebrow="Tu progreso"
-        title="Revisión"
-        subtitle="Tu dominio real del alemán: lo que ya controlas y lo que necesita repaso."
-      />
+      <SectionHeader section="review" />
 
       <div role="tablist" className="flex gap-6 border-b border-stone-800">
         {(["grammar", "vocab"] as const).map((t) => (

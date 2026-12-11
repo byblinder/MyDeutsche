@@ -11,7 +11,7 @@ import {
   type DeckStats,
 } from "@/lib/data/flashcards";
 import SpeakButton from "@/components/SpeakButton";
-import PageHeader from "@/components/PageHeader";
+import SectionHeader from "@/components/SectionHeader";
 import TopicIcon from "@/components/TopicIcon";
 import type { Deck } from "@/lib/types/database";
 import {
@@ -320,11 +320,7 @@ function FlashcardsShell({
 }) {
   return (
     <div className="animate-fade-in space-y-6">
-      <PageHeader
-        eyebrow="Vocabulario"
-        title="Tarjetas"
-        subtitle="Mira, escucha y memoriza. Cada tarjeta que ves entra en tu repaso del día."
-      />
+      <SectionHeader section="cards" />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">{children}</div>
         {sidebar}

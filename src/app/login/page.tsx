@@ -4,13 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import SetupNotice from "@/components/SetupNotice";
-import { IconCards, IconChat, IconMic } from "@/components/icons";
-
-const FEATURES = [
-  { Icon: IconChat, title: "Conversaciones reales", text: "Chatea con la IA en situaciones de la vida diaria." },
-  { Icon: IconMic, title: "Pronunciación con feedback", text: "Grábate y ve qué palabras mejorar." },
-  { Icon: IconCards, title: "Tarjetas que se adaptan", text: "Repaso espaciado con tu propio vocabulario." },
-];
+import { useT } from "@/components/LanguageProvider";
 
 function GoogleLogo() {
   return (
@@ -26,6 +20,7 @@ function GoogleLogo() {
 export default function LoginPage() {
   const { configured, signInWithPassword, signUpWithPassword, signInWithGoogle } = useAuth();
   const router = useRouter();
+  const { t } = useT();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -69,9 +64,7 @@ export default function LoginPage() {
         if (error) {
           setError(error);
         } else {
-          setInfo(
-            "Cuenta creada. Si tu proyecto de Supabase requiere confirmación por email, revisa tu bandeja de entrada."
-          );
+          setInfo(t("login.created"));
         }
       }
     } finally {
@@ -82,31 +75,37 @@ export default function LoginPage() {
   return (
     <div className="fixed inset-0 z-50 grid overflow-y-auto bg-stone-950 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       {/* Brand panel */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-stone-800 bg-gradient-to-br from-amber-950/50 via-stone-950 to-stone-950 p-12 lg:flex">
-        <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-amber-500/15 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-amber-600/10 blur-3xl" />
-        <p className="font-display relative text-2xl font-bold tracking-tight">
+      <aside className="relative hidden flex-col justify-between border-r border-stone-800 bg-stone-900/40 p-14 lg:flex">
+        <p className="font-display text-2xl font-bold tracking-tight">
           My<span className="text-amber-400">Deutsche</span>
         </p>
-        <div className="relative space-y-10">
-          <h1 className="font-display max-w-md text-5xl leading-[1.05] font-bold tracking-tight">
-            Tu alemán real, <span className="text-amber-400">todos los días.</span>
+
+        <div className="space-y-12">
+          <h1 className="font-display max-w-lg text-6xl leading-[1.02] font-bold tracking-tight">
+            {t("login.tagline1")}
+            <br />
+            <span className="text-amber-400">{t("login.tagline2")}</span>
           </h1>
-          <ul className="space-y-5">
-            {FEATURES.map(({ Icon, title, text }) => (
-              <li key={title} className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400">
-                  <Icon size={22} />
-                </span>
-                <span>
-                  <span className="block font-semibold">{title}</span>
-                  <span className="block text-sm text-stone-400">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+
+          <div className="max-w-sm space-y-3">
+            <p className="font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
+              {t("login.sample.label")}
+            </p>
+            <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-stone-800 bg-stone-900 px-4 py-3">
+              <p className="font-medium">{t("login.sample.ai")}</p>
+              <p className="mt-0.5 text-sm text-stone-500">{t("login.sample.aiTr")}</p>
+            </div>
+            <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-amber-500 px-4 py-3 text-stone-950">
+              <p className="font-medium">{t("login.sample.me")}</p>
+              <p className="mt-0.5 text-sm text-stone-950/60">{t("login.sample.meTr")}</p>
+            </div>
+            <p className="ml-auto max-w-[85%] text-right text-xs text-stone-500">
+              {t("login.sample.fix")}
+            </p>
+          </div>
         </div>
-        <p className="relative font-mono text-[11px] tracking-[0.2em] text-stone-600 uppercase">
+
+        <p className="font-mono text-[11px] tracking-[0.2em] text-stone-600 uppercase">
           A1 · A2 · B1 · B2
         </p>
       </aside>
@@ -118,17 +117,15 @@ export default function LoginPage() {
             <p className="font-display text-3xl font-bold tracking-tight">
               My<span className="text-amber-400">Deutsche</span>
             </p>
-            <p className="text-sm text-stone-400">Tu alemán real, todos los días.</p>
+            <p className="text-sm text-stone-400">{t("login.tagline1")} {t("login.tagline2")}</p>
           </div>
 
           <div className="space-y-1">
             <h2 className="font-display text-3xl font-bold tracking-tight">
-              {mode === "signin" ? "Bienvenido de nuevo" : "Crea tu cuenta"}
+              {mode === "signin" ? t("login.signin.title") : t("login.signup.title")}
             </h2>
             <p className="text-sm text-stone-400">
-              {mode === "signin"
-                ? "Entra para seguir con tu racha."
-                : "Empieza a aprender alemán en un minuto."}
+              {mode === "signin" ? t("login.signin.sub") : t("login.signup.sub")}
             </p>
           </div>
 
@@ -139,19 +136,19 @@ export default function LoginPage() {
             className="flex w-full items-center justify-center gap-3 rounded-xl border border-stone-700 bg-stone-900/60 py-3 text-sm font-semibold transition hover:bg-stone-800 disabled:opacity-50"
           >
             <GoogleLogo />
-            Continuar con Google
+            {t("login.google")}
           </button>
 
           <div className="flex items-center gap-3 text-xs text-stone-600">
             <span className="h-px flex-1 bg-stone-800" />
-            o con tu email
+            {t("login.orEmail")}
             <span className="h-px flex-1 bg-stone-800" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="mb-1.5 block font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
-                Email
+                {t("login.email")}
               </label>
               <input
                 type="email"
@@ -164,7 +161,7 @@ export default function LoginPage() {
             </div>
             <div>
               <label className="mb-1.5 block font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
-                Contraseña
+                {t("login.password")}
               </label>
               <input
                 type="password"
@@ -185,12 +182,12 @@ export default function LoginPage() {
               disabled={busy}
               className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold tracking-wide text-stone-950 uppercase transition hover:bg-amber-400 disabled:opacity-50"
             >
-              {busy ? "Un momento..." : mode === "signin" ? "Entrar" : "Crear cuenta"}
+              {busy ? t("login.wait") : mode === "signin" ? t("login.enter") : t("login.create")}
             </button>
           </form>
 
           <p className="text-center text-sm text-stone-500">
-            {mode === "signin" ? "¿No tienes cuenta?" : "¿Ya tienes cuenta?"}{" "}
+            {mode === "signin" ? t("login.noAccount") : t("login.haveAccount")}{" "}
             <button
               type="button"
               onClick={() => {
@@ -200,7 +197,7 @@ export default function LoginPage() {
               }}
               className="font-semibold text-amber-400 hover:text-amber-300"
             >
-              {mode === "signin" ? "Créala" : "Entra"}
+              {mode === "signin" ? t("login.toSignup") : t("login.toSignin")}
             </button>
           </p>
         </div>

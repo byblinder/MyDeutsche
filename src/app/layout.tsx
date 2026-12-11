@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { cookies, headers } from "next/headers";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import { isLocale, pickLocale } from "@/lib/i18n/messages";
 import { AuthProvider } from "@/components/AuthProvider";
 import NavBar from "@/components/NavBar";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
@@ -39,17 +42,23 @@ export const viewport: Viewport = {
   themeColor: "#0c0a09",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const saved = (await cookies()).get("locale")?.value;
+  const locale = isLocale(saved)
+    ? saved
+    : pickLocale((await headers()).get("accept-language"));
+
   return (
     <html
-      lang="es"
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="flex min-h-dvh flex-col bg-stone-950 text-stone-100">
+        <LanguageProvider initialLocale={locale}>
         <AuthProvider>
           <NavBar />
           <main className="w-full flex-1 sm:pl-60">
@@ -59,6 +68,7 @@ export default function RootLayout({
           </main>
           <ServiceWorkerRegister />
         </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

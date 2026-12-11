@@ -15,7 +15,7 @@ import {
   getPronunciationPhrases,
 } from "@/lib/data/pronunciation";
 import type { PronunciationAttempt, PronunciationPhrase } from "@/lib/types/database";
-import PageHeader from "@/components/PageHeader";
+import SectionHeader from "@/components/SectionHeader";
 import AudioPlayer from "@/components/AudioPlayer";
 import PhraseLibrary from "@/components/PhraseLibrary";
 import { IconCheck, IconMic, IconPlay, IconRepeat, IconStop, IconVolume } from "@/components/icons";
@@ -339,11 +339,7 @@ function PronunciationContent() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      <PageHeader
-        eyebrow="Habla"
-        title="Pronunciación"
-        subtitle="Escucha, grábate y compara. Practica en voz alta como si hablaras con alguien de verdad."
-      />
+      <SectionHeader section="pronunciation" />
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {!current ? (

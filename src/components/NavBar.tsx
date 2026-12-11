@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import { useT } from "@/components/LanguageProvider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import {
   IconCards,
   IconChart,
@@ -12,17 +14,18 @@ import {
   IconMic,
 } from "@/components/icons";
 
-const links: { href: string; label: string; short?: string; Icon: typeof IconMic }[] = [
-  { href: "/learn", label: "Aprender", Icon: IconCompass },
-  { href: "/flashcards", label: "Tarjetas", Icon: IconCards },
-  { href: "/review", label: "Revisión", Icon: IconChart },
-  { href: "/situations", label: "Situaciones", Icon: IconChat },
-  { href: "/pronunciation", label: "Pronunciación", short: "Pronunc.", Icon: IconMic },
+const links: { href: string; label: MessageKey; short?: MessageKey; Icon: typeof IconMic }[] = [
+  { href: "/learn", label: "nav.learn", Icon: IconCompass },
+  { href: "/flashcards", label: "nav.cards", Icon: IconCards },
+  { href: "/review", label: "nav.review", Icon: IconChart },
+  { href: "/situations", label: "nav.situations", Icon: IconChat },
+  { href: "/pronunciation", label: "nav.pronunciation", short: "nav.pronunciationShort", Icon: IconMic },
 ];
 
 export default function NavBar() {
   const pathname = usePathname();
   const { user, configured, signOut } = useAuth();
+  const { t } = useT();
 
   if (pathname === "/login") return null;
 
@@ -47,7 +50,7 @@ export default function NavBar() {
                 }`}
               >
                 <Icon size={20} />
-                {label}
+                {t(label)}
               </Link>
             ))}
           </nav>
@@ -65,7 +68,7 @@ export default function NavBar() {
                   {(user.email ?? "?")[0]}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold tracking-wide uppercase">Cuenta</span>
+                  <span className="block text-sm font-semibold tracking-wide uppercase">{t("nav.account")}</span>
                   <span className="block truncate text-xs text-stone-500">{user.email}</span>
                 </span>
               </Link>
@@ -74,7 +77,7 @@ export default function NavBar() {
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold tracking-wide text-stone-400 uppercase transition-colors hover:bg-stone-800 hover:text-stone-200"
               >
                 <IconLogout size={18} />
-                Salir
+                {t("nav.signOut")}
               </button>
             </div>
           )}
@@ -97,7 +100,7 @@ export default function NavBar() {
               <span className="absolute top-0 h-0.5 w-8 rounded-full bg-amber-400" />
             )}
             <Icon size={22} />
-            {short ?? label}
+            {t(short ?? label)}
           </Link>
         ))}
       </nav>
