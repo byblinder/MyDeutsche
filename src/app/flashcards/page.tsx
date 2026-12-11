@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { authFetch } from "@/lib/authFetch";
 import { useAuth } from "@/components/AuthProvider";
 import RequireAuth from "@/components/RequireAuth";
 import {
@@ -125,7 +126,7 @@ function DeckMenu({
     setBusy("expand");
     setError(null);
     try {
-      const res = await fetch("/api/generate", {
+      const res = await authFetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "flashcards-expand", deckId: deck.id }),
@@ -147,7 +148,7 @@ function DeckMenu({
     setBusy("edit");
     setError(null);
     try {
-      const res = await fetch(`/api/decks/${deck.id}`, {
+      const res = await authFetch(`/api/decks/${deck.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: trimmed }),
@@ -169,7 +170,7 @@ function DeckMenu({
     setBusy("delete");
     setError(null);
     try {
-      const res = await fetch(`/api/decks/${deck.id}`, { method: "DELETE" });
+      const res = await authFetch(`/api/decks/${deck.id}`, { method: "DELETE" });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error ?? "No se pudo eliminar el mazo.");
       setOpen(false);
@@ -567,7 +568,7 @@ function FlashcardsContent() {
     setGenerating(true);
     setGenError(null);
     try {
-      const res = await fetch("/api/generate", {
+      const res = await authFetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "flashcards", topic }),

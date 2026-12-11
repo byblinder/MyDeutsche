@@ -54,6 +54,10 @@ const es = {
   "login.sample.me": "Ein Brötchen, bitte.",
   "login.sample.meTr": "Un panecillo, por favor.",
   "login.sample.fix": "Casi: «ein Brötchen» es neutro.",
+  "login.err.disposable_email": "Los correos temporales o desechables no están permitidos. Usa tu correo habitual.",
+  "login.err.invalid_email": "Introduce un correo válido.",
+  "login.err.weak_password": "La contraseña debe tener al menos 8 caracteres.",
+  "login.err.captcha": "Completa la verificación anti-bots e inténtalo de nuevo.",
   "login.sample.pronLabel": "Y tu pronunciación",
   "login.sample.pronTip": "«ö»: redondea los labios y di «e».",
   "login.signin.title": "Bienvenido de nuevo",
@@ -89,7 +93,7 @@ const es = {
   "account.pw.new": "Nueva contraseña",
   "account.pw.repeat": "Repite la contraseña",
   "account.pw.save": "Guardar contraseña",
-  "account.pw.min": "Mínimo 6 caracteres.",
+  "account.pw.min": "Mínimo 8 caracteres.",
   "account.pw.mismatch": "Las contraseñas no coinciden.",
   "account.pw.ok": "Contraseña actualizada.",
   "account.google.linkedWith": "Vinculado con",
@@ -140,6 +144,10 @@ const en: Dict = {
   "login.sample.me": "Ein Brötchen, bitte.",
   "login.sample.meTr": "A bread roll, please.",
   "login.sample.fix": "Nearly: “Brötchen” is neuter.",
+  "login.err.disposable_email": "Temporary or disposable email addresses are not allowed. Please use your regular email.",
+  "login.err.invalid_email": "Enter a valid email address.",
+  "login.err.weak_password": "Password must be at least 8 characters.",
+  "login.err.captcha": "Complete the bot check and try again.",
   "login.sample.pronLabel": "And your pronunciation",
   "login.sample.pronTip": "“ö”: round your lips and say “e”.",
   "login.signin.title": "Welcome back",
@@ -175,7 +183,7 @@ const en: Dict = {
   "account.pw.new": "New password",
   "account.pw.repeat": "Repeat password",
   "account.pw.save": "Save password",
-  "account.pw.min": "At least 6 characters.",
+  "account.pw.min": "At least 8 characters.",
   "account.pw.mismatch": "Passwords do not match.",
   "account.pw.ok": "Password updated.",
   "account.google.linkedWith": "Linked with",
@@ -223,6 +231,10 @@ const de: Dict = {
   "login.sample.me": "Ein Brötchen, bitte.",
   "login.sample.meTr": "Ein Brötchen, bitte.",
   "login.sample.fix": "Fast: „Brötchen“ ist sächlich.",
+  "login.err.disposable_email": "Temporäre oder Wegwerf-E-Mail-Adressen sind nicht erlaubt. Bitte nutze deine normale E-Mail.",
+  "login.err.invalid_email": "Gib eine gültige E-Mail-Adresse ein.",
+  "login.err.weak_password": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+  "login.err.captcha": "Schließe die Bot-Prüfung ab und versuche es erneut.",
   "login.sample.pronLabel": "Und deine Aussprache",
   "login.sample.pronTip": "„ö“: Lippen runden und „e“ sagen.",
   "login.signin.title": "Willkommen zurück",
@@ -258,7 +270,7 @@ const de: Dict = {
   "account.pw.new": "Neues Passwort",
   "account.pw.repeat": "Passwort wiederholen",
   "account.pw.save": "Passwort speichern",
-  "account.pw.min": "Mindestens 6 Zeichen.",
+  "account.pw.min": "Mindestens 8 Zeichen.",
   "account.pw.mismatch": "Die Passwörter stimmen nicht überein.",
   "account.pw.ok": "Passwort aktualisiert.",
   "account.google.linkedWith": "Verknüpft mit",
@@ -274,6 +286,7 @@ const de: Dict = {
 
 
 const fr: Partial<Dict> = {
+  "login.err.disposable_email": "Les adresses e-mail temporaires ou jetables ne sont pas autorisées. Utilise ton e-mail habituel.", "login.err.invalid_email": "Saisis une adresse e-mail valide.", "login.err.weak_password": "Le mot de passe doit contenir au moins 8 caractères.", "login.err.captcha": "Termine la vérification anti-robots et réessaie.",
   "login.sample.pronLabel": "Et ta prononciation", "login.sample.pronTip": "« ö » : arrondis les lèvres et dis « é ».",
   "nav.learn": "Apprendre", "nav.cards": "Cartes", "nav.review": "Révision", "nav.situations": "Situations",
   "nav.pronunciation": "Prononciation", "nav.pronunciationShort": "Parler", "nav.account": "Compte", "nav.signOut": "Déconnexion",
@@ -302,7 +315,7 @@ const fr: Partial<Dict> = {
   "account.email.title": "E-mail", "account.email.current": "E-mail actuel", "account.email.new": "Nouvel e-mail", "account.email.change": "Changer l'e-mail",
   "account.email.sent": "Nous t'avons envoyé un lien de confirmation. Le changement s'applique après confirmation.",
   "account.pw.title": "Mot de passe", "account.pw.new": "Nouveau mot de passe", "account.pw.repeat": "Répète le mot de passe", "account.pw.save": "Enregistrer",
-  "account.pw.min": "6 caractères minimum.", "account.pw.mismatch": "Les mots de passe ne correspondent pas.", "account.pw.ok": "Mot de passe mis à jour.",
+  "account.pw.min": "8 caractères minimum.", "account.pw.mismatch": "Les mots de passe ne correspondent pas.", "account.pw.ok": "Mot de passe mis à jour.",
   "account.google.linkedWith": "Lié à", "account.google.linked": "Lié.", "account.google.notLinked": "Lie ton compte Google pour te connecter en un clic.",
   "account.google.unlink": "Dissocier", "account.google.other": "Utiliser un autre compte Google", "account.google.link": "Lier Google",
   "account.google.only": "C'est ta seule méthode d'accès : lie-en une autre avant de dissocier.",
@@ -311,6 +324,7 @@ const fr: Partial<Dict> = {
 };
 
 const it: Partial<Dict> = {
+  "login.err.disposable_email": "Le email temporanee o usa e getta non sono consentite. Usa la tua email abituale.", "login.err.invalid_email": "Inserisci un'email valida.", "login.err.weak_password": "La password deve avere almeno 8 caratteri.", "login.err.captcha": "Completa la verifica anti-bot e riprova.",
   "login.sample.pronLabel": "E la tua pronuncia", "login.sample.pronTip": "«ö»: arrotonda le labbra e di' «e».",
   "nav.learn": "Impara", "nav.cards": "Carte", "nav.review": "Ripasso", "nav.situations": "Situazioni",
   "nav.pronunciation": "Pronuncia", "nav.pronunciationShort": "Parla", "nav.account": "Account", "nav.signOut": "Esci",
@@ -339,7 +353,7 @@ const it: Partial<Dict> = {
   "account.email.title": "Email", "account.email.current": "Email attuale", "account.email.new": "Nuova email", "account.email.change": "Cambia email",
   "account.email.sent": "Ti abbiamo inviato un link di conferma. La modifica si applica dopo la conferma.",
   "account.pw.title": "Password", "account.pw.new": "Nuova password", "account.pw.repeat": "Ripeti la password", "account.pw.save": "Salva password",
-  "account.pw.min": "Almeno 6 caratteri.", "account.pw.mismatch": "Le password non coincidono.", "account.pw.ok": "Password aggiornata.",
+  "account.pw.min": "Almeno 8 caratteri.", "account.pw.mismatch": "Le password non coincidono.", "account.pw.ok": "Password aggiornata.",
   "account.google.linkedWith": "Collegato a", "account.google.linked": "Collegato.", "account.google.notLinked": "Collega il tuo account Google per accedere con un clic.",
   "account.google.unlink": "Scollega", "account.google.other": "Usa un altro account Google", "account.google.link": "Collega Google",
   "account.google.only": "È il tuo unico metodo di accesso: collegane un altro prima di scollegarlo.",
@@ -348,6 +362,7 @@ const it: Partial<Dict> = {
 };
 
 const pt: Partial<Dict> = {
+  "login.err.disposable_email": "Não são permitidos e-mails temporários ou descartáveis. Use o seu e-mail habitual.", "login.err.invalid_email": "Introduza um e-mail válido.", "login.err.weak_password": "A senha deve ter pelo menos 8 caracteres.", "login.err.captcha": "Conclua a verificação anti-bots e tente novamente.",
   "login.sample.pronLabel": "E a sua pronúncia", "login.sample.pronTip": "«ö»: arredonde os lábios e diga «e».",
   "nav.learn": "Aprender", "nav.cards": "Cartões", "nav.review": "Revisão", "nav.situations": "Situações",
   "nav.pronunciation": "Pronúncia", "nav.pronunciationShort": "Falar", "nav.account": "Conta", "nav.signOut": "Sair",
@@ -376,7 +391,7 @@ const pt: Partial<Dict> = {
   "account.email.title": "E-mail", "account.email.current": "E-mail atual", "account.email.new": "Novo e-mail", "account.email.change": "Alterar e-mail",
   "account.email.sent": "Enviámos um link de confirmação. A alteração aplica-se depois de confirmar.",
   "account.pw.title": "Senha", "account.pw.new": "Nova senha", "account.pw.repeat": "Repita a senha", "account.pw.save": "Guardar senha",
-  "account.pw.min": "Mínimo de 6 caracteres.", "account.pw.mismatch": "As senhas não coincidem.", "account.pw.ok": "Senha atualizada.",
+  "account.pw.min": "Mínimo de 8 caracteres.", "account.pw.mismatch": "As senhas não coincidem.", "account.pw.ok": "Senha atualizada.",
   "account.google.linkedWith": "Associado a", "account.google.linked": "Associado.", "account.google.notLinked": "Associe a sua conta Google para entrar com um clique.",
   "account.google.unlink": "Desassociar", "account.google.other": "Usar outra conta Google", "account.google.link": "Associar Google",
   "account.google.only": "É o seu único método de acesso: associe outro antes de desassociar.",
@@ -385,6 +400,7 @@ const pt: Partial<Dict> = {
 };
 
 const pl: Partial<Dict> = {
+  "login.err.disposable_email": "Tymczasowe adresy e-mail są niedozwolone. Użyj swojego zwykłego adresu.", "login.err.invalid_email": "Podaj prawidłowy adres e-mail.", "login.err.weak_password": "Hasło musi mieć co najmniej 8 znaków.", "login.err.captcha": "Ukończ weryfikację anty-botową i spróbuj ponownie.",
   "login.sample.pronLabel": "I Twoja wymowa", "login.sample.pronTip": "„ö”: zaokrąglij usta i powiedz „e”.",
   "nav.learn": "Nauka", "nav.cards": "Fiszki", "nav.review": "Powtórki", "nav.situations": "Sytuacje",
   "nav.pronunciation": "Wymowa", "nav.pronunciationShort": "Mów", "nav.account": "Konto", "nav.signOut": "Wyloguj",
@@ -413,7 +429,7 @@ const pl: Partial<Dict> = {
   "account.email.title": "E-mail", "account.email.current": "Obecny e-mail", "account.email.new": "Nowy e-mail", "account.email.change": "Zmień e-mail",
   "account.email.sent": "Wysłaliśmy link potwierdzający. Zmiana zadziała po potwierdzeniu.",
   "account.pw.title": "Hasło", "account.pw.new": "Nowe hasło", "account.pw.repeat": "Powtórz hasło", "account.pw.save": "Zapisz hasło",
-  "account.pw.min": "Minimum 6 znaków.", "account.pw.mismatch": "Hasła nie są takie same.", "account.pw.ok": "Hasło zaktualizowane.",
+  "account.pw.min": "Minimum 8 znaków.", "account.pw.mismatch": "Hasła nie są takie same.", "account.pw.ok": "Hasło zaktualizowane.",
   "account.google.linkedWith": "Połączono z", "account.google.linked": "Połączono.", "account.google.notLinked": "Połącz konto Google, by logować się jednym kliknięciem.",
   "account.google.unlink": "Odłącz", "account.google.other": "Użyj innego konta Google", "account.google.link": "Połącz z Google",
   "account.google.only": "To Twoja jedyna metoda logowania: połącz inną, zanim odłączysz.",
@@ -422,6 +438,7 @@ const pl: Partial<Dict> = {
 };
 
 const tr: Partial<Dict> = {
+  "login.err.disposable_email": "Geçici veya tek kullanımlık e-posta adresleri kabul edilmez. Lütfen normal e-postanı kullan.", "login.err.invalid_email": "Geçerli bir e-posta adresi gir.", "login.err.weak_password": "Şifre en az 8 karakter olmalı.", "login.err.captcha": "Bot doğrulamasını tamamla ve tekrar dene.",
   "login.sample.pronLabel": "Ve telaffuzun", "login.sample.pronTip": "«ö»: dudaklarını yuvarla ve «e» de.",
   "nav.learn": "Öğren", "nav.cards": "Kartlar", "nav.review": "Tekrar", "nav.situations": "Durumlar",
   "nav.pronunciation": "Telaffuz", "nav.pronunciationShort": "Konuş", "nav.account": "Hesap", "nav.signOut": "Çıkış",
@@ -450,7 +467,7 @@ const tr: Partial<Dict> = {
   "account.email.title": "E-posta", "account.email.current": "Güncel e-posta", "account.email.new": "Yeni e-posta", "account.email.change": "E-postayı değiştir",
   "account.email.sent": "Sana bir onay bağlantısı gönderdik. Değişiklik onayladığında geçerli olur.",
   "account.pw.title": "Şifre", "account.pw.new": "Yeni şifre", "account.pw.repeat": "Şifreyi tekrarla", "account.pw.save": "Şifreyi kaydet",
-  "account.pw.min": "En az 6 karakter.", "account.pw.mismatch": "Şifreler eşleşmiyor.", "account.pw.ok": "Şifre güncellendi.",
+  "account.pw.min": "En az 8 karakter.", "account.pw.mismatch": "Şifreler eşleşmiyor.", "account.pw.ok": "Şifre güncellendi.",
   "account.google.linkedWith": "Bağlı hesap:", "account.google.linked": "Bağlı.", "account.google.notLinked": "Tek tıkla giriş için Google hesabını bağla.",
   "account.google.unlink": "Bağlantıyı kaldır", "account.google.other": "Başka bir Google hesabı kullan", "account.google.link": "Google'ı bağla",
   "account.google.only": "Tek giriş yöntemin bu: kaldırmadan önce başka bir yöntem bağla.",
@@ -459,6 +476,7 @@ const tr: Partial<Dict> = {
 };
 
 const ru: Partial<Dict> = {
+  "login.err.disposable_email": "Временные и одноразовые e-mail не допускаются. Используй свой обычный адрес.", "login.err.invalid_email": "Введи корректный e-mail.", "login.err.weak_password": "Пароль должен содержать не менее 8 символов.", "login.err.captcha": "Пройди проверку на бота и попробуй снова.",
   "login.sample.pronLabel": "И твоё произношение", "login.sample.pronTip": "«ö»: округли губы и скажи «э».",
   "nav.learn": "Учёба", "nav.cards": "Карточки", "nav.review": "Повторение", "nav.situations": "Ситуации",
   "nav.pronunciation": "Произношение", "nav.pronunciationShort": "Речь", "nav.account": "Аккаунт", "nav.signOut": "Выйти",
@@ -487,7 +505,7 @@ const ru: Partial<Dict> = {
   "account.email.title": "E-mail", "account.email.current": "Текущий e-mail", "account.email.new": "Новый e-mail", "account.email.change": "Изменить e-mail",
   "account.email.sent": "Мы отправили ссылку для подтверждения. Изменение вступит в силу после подтверждения.",
   "account.pw.title": "Пароль", "account.pw.new": "Новый пароль", "account.pw.repeat": "Повтори пароль", "account.pw.save": "Сохранить пароль",
-  "account.pw.min": "Минимум 6 символов.", "account.pw.mismatch": "Пароли не совпадают.", "account.pw.ok": "Пароль обновлён.",
+  "account.pw.min": "Минимум 8 символов.", "account.pw.mismatch": "Пароли не совпадают.", "account.pw.ok": "Пароль обновлён.",
   "account.google.linkedWith": "Привязан:", "account.google.linked": "Привязан.", "account.google.notLinked": "Привяжи аккаунт Google, чтобы входить в один клик.",
   "account.google.unlink": "Отвязать", "account.google.other": "Другой аккаунт Google", "account.google.link": "Привязать Google",
   "account.google.only": "Это твой единственный способ входа: сначала привяжи другой.",

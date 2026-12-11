@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { authFetch } from "@/lib/authFetch";
 import {
   addPronunciationPhrase,
   deletePronunciationPhrase,
@@ -64,7 +65,7 @@ export default function PhraseLibrary({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/generate", {
+      const res = await authFetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "phrase-translate", text }),

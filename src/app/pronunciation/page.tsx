@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { authFetch } from "@/lib/authFetch";
 import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
 import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
@@ -258,7 +259,7 @@ function PronunciationContent() {
 
     setAnalyzing(true);
     setAnalysisError(null);
-    const feedback = fetch("/api/generate", {
+    const feedback = authFetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

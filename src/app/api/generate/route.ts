@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { rateLimit, requireUser } from "@/lib/api-auth";
 import {
   formatAIError,
   getAIClient,
@@ -91,7 +92,52 @@ function slugify(text: string) {
     .replace(/(^-|-$)/g, "");
 }
 
+const TYPES = new Set<GenerateBody["type"]>([
+  "situation",
+  "situation-reply",
+  "flashcards",
+  "flashcards-expand",
+  "pronunciation-feedback",
+  "phrase-translate",
+]);
+
+/** Expensive generations (they write content to the database) get a tight quota. */
+const HEAVY = new Set<GenerateBody["type"]>(["situation", "flashcards", "flashcards-expand"]);
+
+const MAX_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : undefined);
+
+/** Caps every field the model prompts are built from, whatever the client sends. */
+function sanitize(raw: GenerateBody): GenerateBody {
+  return {
+    type: raw.type,
+    topic: str(raw.topic, 200),
+    level: str(raw.level, 8),
+    count: typeof raw.count === "number" ? Math.min(Math.max(Math.trunc(raw.count), 1), 20) : undefined,
+    deckId: str(raw.deckId, 64),
+    phrase: str(raw.phrase, 300),
+    text: str(raw.text, 300),
+    transcript: str(raw.transcript, 300),
+    missed: Array.isArray(raw.missed)
+      ? raw.missed.slice(0, 30).map((m) => str(m, 60) ?? "").filter(Boolean)
+      : undefined,
+    situationTitle: str(raw.situationTitle, 200),
+    situationContext: str(raw.situationContext, 600),
+    history: Array.isArray(raw.history)
+      ? raw.history.slice(-30).map((h) => ({
+          speaker: str(h?.speaker, 40) ?? "",
+          text_de: str(h?.text_de, 600) ?? "",
+        }))
+      : undefined,
+    userMessage: str(raw.userMessage, 1000),
+  };
+}
+
 export async function POST(req: Request) {
+  const auth = await requireUser(req);
+  if (auth instanceof NextResponse) return auth;
+
   const provider = getAIProvider();
   if (!provider) {
     return NextResponse.json(
@@ -103,12 +149,25 @@ export async function POST(req: Request) {
     );
   }
 
+  if (Number(req.headers.get("content-length") ?? 0) > 50_000) {
+    return NextResponse.json({ error: "Petición demasiado grande." }, { status: 413 });
+  }
+
   let body: GenerateBody;
   try {
-    body = await req.json();
+    const raw = (await req.json()) as GenerateBody;
+    if (!raw || !TYPES.has(raw.type)) {
+      return NextResponse.json({ error: "Tipo no soportado." }, { status: 400 });
+    }
+    body = sanitize(raw);
   } catch {
     return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
   }
+
+  const limited = HEAVY.has(body.type)
+    ? await rateLimit(auth.user.id, `heavy`, 10, 60)
+    : await rateLimit(auth.user.id, `light`, 120, 60);
+  if (limited) return limited;
 
   const ai = getAIClient();
   const model = getAIModel(provider);
@@ -272,6 +331,7 @@ export async function POST(req: Request) {
           title: parsed.deckTitle || topic,
           description: `Generado con IA a partir de: "${topic}".`,
           source: "ai",
+          created_by: auth.user.id,
         })
         .select("*")
         .single();
@@ -302,12 +362,10 @@ export async function POST(req: Request) {
         );
       }
 
-      const { data: deck, error: deckReadError } = await supabase
-        .from("decks")
-        .select("*")
-        .eq("id", deckId)
-        .single();
-      if (deckReadError || !deck) {
+      const { data: deck, error: deckReadError } = MAX_UUID.test(deckId)
+        ? await supabase.from("decks").select("*").eq("id", deckId).eq("source", "ai").single()
+        : { data: null, error: new Error("invalid id") };
+      if (deckReadError || !deck || (deck.created_by && deck.created_by !== auth.user.id)) {
         return NextResponse.json({ error: "Mazo no encontrado." }, { status: 404 });
       }
 

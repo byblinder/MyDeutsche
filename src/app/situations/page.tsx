@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { authFetch } from "@/lib/authFetch";
 import RequireAuth from "@/components/RequireAuth";
 import SectionHeader from "@/components/SectionHeader";
 import SituationChat from "@/components/SituationChat";
@@ -43,7 +44,7 @@ function SituationsContent() {
     setGenerating(true);
     setError(null);
     try {
-      const res = await fetch("/api/generate", {
+      const res = await authFetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "situation", topic: topic || undefined }),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { authFetch } from "@/lib/authFetch";
 import { speakGerman, similarityScore } from "@/lib/speech";
 import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
 import {
@@ -367,7 +368,7 @@ export default function SituationChat({ situation }: { situation: Situation }) {
     setSuggested([]);
     setPending(true);
     try {
-      const res = await fetch("/api/generate", {
+      const res = await authFetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

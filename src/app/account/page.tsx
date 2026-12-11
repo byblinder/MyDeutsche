@@ -95,7 +95,7 @@ function PasswordSection() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (pw.length < 6) return setMsg({ kind: "error", text: t("account.pw.min") });
+    if (pw.length < 8) return setMsg({ kind: "error", text: t("account.pw.min") });
     if (pw !== pw2) return setMsg({ kind: "error", text: t("account.pw.mismatch") });
     setBusy(true);
     const { error } = await getSupabaseBrowserClient().auth.updateUser({ password: pw });

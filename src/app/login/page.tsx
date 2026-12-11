@@ -6,6 +6,8 @@ import { useAuth } from "@/components/AuthProvider";
 import SetupNotice from "@/components/SetupNotice";
 import { useT } from "@/components/LanguageProvider";
 import LanguageQuickSwitch from "@/components/LanguageQuickSwitch";
+import Turnstile, { TURNSTILE_SITE_KEY } from "@/components/Turnstile";
+import type { MessageKey } from "@/lib/i18n/messages";
 
 function GoogleLogo() {
   return (
@@ -28,6 +30,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [captchaRound, setCaptchaRound] = useState(0);
 
   if (!configured) {
     return (
@@ -47,29 +51,43 @@ export default function LoginPage() {
     }
   }
 
+  function describe(code: string) {
+    const key = `login.err.${code}` as MessageKey;
+    return ["disposable_email", "invalid_email", "weak_password", "captcha"].includes(code)
+      ? t(key)
+      : code;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    if (TURNSTILE_SITE_KEY && !captcha) {
+      setError(t("login.err.captcha"));
+      return;
+    }
     setBusy(true);
     try {
       if (mode === "signin") {
-        const { error } = await signInWithPassword(email, password);
+        const { error } = await signInWithPassword(email, password, captcha ?? undefined);
         if (error) {
-          setError(error);
+          setError(describe(error));
         } else {
           router.replace("/learn");
         }
       } else {
-        const { error } = await signUpWithPassword(email, password, locale);
+        const { error } = await signUpWithPassword(email, password, locale, captcha ?? undefined);
         if (error) {
-          setError(error);
+          setError(describe(error));
         } else {
           setInfo(t("login.created"));
         }
       }
     } finally {
       setBusy(false);
+      // Turnstile tokens are single-use: ask for a fresh one after every attempt.
+      setCaptcha(null);
+      setCaptchaRound((n) => n + 1);
     }
   }
 
@@ -200,13 +218,15 @@ export default function LoginPage() {
               <input
                 type="password"
                 required
-                minLength={6}
+                minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-xl border border-stone-800 bg-stone-900/60 px-4 py-3 text-sm outline-none transition focus:border-amber-500/70"
                 placeholder="••••••••"
               />
             </div>
+
+            <Turnstile key={captchaRound} onToken={setCaptcha} />
 
             {error && <p className="text-sm text-rose-400">{error}</p>}
             {info && <p className="text-sm text-emerald-400">{info}</p>}

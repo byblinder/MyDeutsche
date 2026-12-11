@@ -20,12 +20,15 @@ interface AuthContextValue {
   configured: boolean;
   signInWithPassword: (
     email: string,
-    password: string
+    password: string,
+    captchaToken?: string
   ) => Promise<{ error: string | null }>;
+  /** `error` is a message, or one of: disposable_email, invalid_email, weak_password, captcha. */
   signUpWithPassword: (
     email: string,
     password: string,
-    locale?: string
+    locale?: string,
+    captchaToken?: string
   ) => Promise<{ error: string | null }>;
   signInWithGoogle: () => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
@@ -65,22 +68,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       session,
       loading,
       configured,
-      async signInWithPassword(email, password) {
+      async signInWithPassword(email, password, captchaToken) {
         const supabase = getSupabaseBrowserClient();
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
+          options: captchaToken ? { captchaToken } : undefined,
         });
         return { error: error?.message ?? null };
       },
-      async signUpWithPassword(email, password, locale) {
-        const supabase = getSupabaseBrowserClient();
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: locale ? { data: { locale } } : undefined,
+      async signUpWithPassword(email, password, locale, captchaToken) {
+        const res = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, locale, captchaToken }),
         });
-        return { error: error?.message ?? null };
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) return { error: null };
+        return { error: data.code === "signup_failed" ? data.message : (data.code ?? "signup_failed") };
       },
       async signInWithGoogle() {
         const supabase = getSupabaseBrowserClient();

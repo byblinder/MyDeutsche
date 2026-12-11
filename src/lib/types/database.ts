@@ -12,6 +12,7 @@ export type Deck = {
   description: string | null;
   sort_order: number;
   source: ContentSource;
+  created_by: string | null;
   created_at: string;
 };
 
@@ -143,6 +144,17 @@ export type PronunciationPhrase = {
   created_at: string;
 };
 
+export type ApiUsage = {
+  id: number;
+  user_id: string;
+  kind: string;
+  created_at: string;
+};
+
+export type BlockedEmailDomain = {
+  domain: string;
+};
+
 export type Profile = {
   id: string;
   streak_count: number;
@@ -171,6 +183,8 @@ export type Database = {
       pronunciation_attempts: TableDef<PronunciationAttempt>;
       pronunciation_phrases: TableDef<PronunciationPhrase>;
       profiles: TableDef<Profile>;
+      api_usage: TableDef<ApiUsage>;
+      blocked_email_domains: TableDef<BlockedEmailDomain>;
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
