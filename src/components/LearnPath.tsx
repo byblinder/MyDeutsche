@@ -177,38 +177,26 @@ export function LevelTabs({
   );
 }
 
-function StepNode({
-  done,
-  next,
-  unlocked,
-  isExam,
-}: {
-  done: boolean;
-  next: boolean;
-  unlocked: boolean;
-  isExam: boolean;
-}) {
-  const shape = isExam ? "rounded-md" : "rounded-full";
-  const base = `relative z-10 flex h-9 w-9 shrink-0 items-center justify-center ${shape}`;
+function StepStatus({ done, next, unlocked }: { done: boolean; next: boolean; unlocked: boolean }) {
   if (done) {
     return (
-      <span className={`${base} bg-emerald-500 text-emerald-950`}>
-        <IconCheck size={18} />
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+        <IconCheck size={16} />
       </span>
     );
   }
   if (next) {
     return (
-      <span className={`${base} bg-amber-500 text-stone-950 pulse-ring`}>
-        <IconArrowRight size={18} />
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500 text-stone-950 transition group-hover:translate-x-0.5">
+        <IconArrowRight size={16} />
       </span>
     );
   }
   return (
     <span
-      className={`${base} border border-dashed ${
-        unlocked ? "border-stone-500 text-stone-400" : "border-stone-700 text-stone-600"
-      } bg-stone-950`}
+      className={`flex h-8 w-8 items-center justify-center rounded-full ${
+        unlocked ? "text-stone-400" : "text-stone-700"
+      }`}
     >
       <IconLock size={15} />
     </span>
@@ -222,59 +210,92 @@ export function StepTimeline({
   level: LevelSummary;
   completed: Set<string>;
 }) {
-  return (
-    <ol className="relative">
-      {/* Continuous rail behind the nodes */}
-      <span
-        aria-hidden
-        className="absolute top-4 bottom-4 left-[17px] w-px bg-stone-800"
-      />
-      {level.steps.map((step, i) => {
-        const done = completed.has(step.id);
-        const unlocked = isStepUnlocked(level.steps, i, completed);
-        const next = unlocked && !done;
-        const isExam = step.step_type === "exam";
+  const doneCount = level.steps.filter((st) => completed.has(st.id)).length;
+  const total = level.steps.length;
 
-        const body = (
-          <div className="flex items-start gap-4 py-3">
-            <StepNode done={done} next={next} unlocked={unlocked} isExam={isExam} />
-            <div className="min-w-0 flex-1 pt-0.5">
-              <p className="font-mono text-[10px] tracking-[0.18em] text-stone-600 uppercase">
-                {isExam ? "Examen" : `Paso ${String(i + 1).padStart(2, "0")}`}
-                {" · "}
-                {isExam ? "10 preguntas" : step.topic}
-              </p>
-              <p
-                className={`font-display text-lg leading-snug font-bold ${
-                  unlocked ? "text-stone-100" : "text-stone-600"
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-800">
+          <div
+            className="h-full rounded-full bg-emerald-400 transition-all duration-500"
+            style={{ width: `${total ? (doneCount / total) * 100 : 0}%` }}
+          />
+        </div>
+        <span className="font-mono text-xs text-stone-400">
+          {doneCount}/{total}
+        </span>
+      </div>
+
+      <ol className="space-y-2">
+        {level.steps.map((step, i) => {
+          const done = completed.has(step.id);
+          const unlocked = isStepUnlocked(level.steps, i, completed);
+          const next = unlocked && !done;
+          const isExam = step.step_type === "exam";
+          const lessonNo = level.steps.slice(0, i + 1).filter((x) => x.step_type !== "exam").length;
+
+          const card = (
+            <div
+              className={`flex items-center gap-4 rounded-2xl border px-4 py-3.5 transition ${
+                next
+                  ? "border-amber-500/50 bg-amber-500/[0.07]"
+                  : done
+                    ? "border-stone-800 bg-stone-900/40"
+                    : "border-stone-800/70 bg-stone-900/20"
+              } ${unlocked ? "group-hover:border-stone-600" : ""}`}
+            >
+              <span
+                className={`font-display flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg font-bold ${
+                  isExam
+                    ? "bg-violet-500/15 text-violet-300"
+                    : next
+                      ? "bg-amber-500/15 text-amber-300"
+                      : done
+                        ? "bg-stone-800 text-stone-300"
+                        : "bg-stone-900 text-stone-600"
                 }`}
               >
-                {step.title}
-              </p>
-              {next && (
-                <p className="mt-1 text-xs text-amber-400">
-                  {isExam ? "Listo para el examen" : "Siguiente · ~4 min"}
-                </p>
-              )}
-            </div>
-          </div>
-        );
+                {isExam ? "★" : lessonNo}
+              </span>
 
-        return (
-          <li key={step.id}>
-            {unlocked ? (
-              <Link
-                href={`/learn/${step.slug}`}
-                className="block rounded-xl transition hover:bg-stone-900/60 active:bg-stone-900"
-              >
-                {body}
-              </Link>
-            ) : (
-              <div aria-disabled>{body}</div>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+              <div className="min-w-0 flex-1">
+                <p
+                  className={`truncate text-[15px] leading-snug font-semibold ${
+                    unlocked ? "text-stone-100" : "text-stone-600"
+                  }`}
+                >
+                  {step.title}
+                </p>
+                <p className="mt-0.5 flex items-center gap-2 text-xs text-stone-500">
+                  <span className={isExam ? "text-violet-300/80" : ""}>
+                    {isExam ? "Examen · 10 preguntas" : step.topic}
+                  </span>
+                  {next && (
+                    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-medium text-amber-300">
+                      {isExam ? "Listo" : "Siguiente · ~4 min"}
+                    </span>
+                  )}
+                </p>
+              </div>
+
+              <StepStatus done={done} next={next} unlocked={unlocked} />
+            </div>
+          );
+
+          return (
+            <li key={step.id}>
+              {unlocked ? (
+                <Link href={`/learn/${step.slug}`} className="group block">
+                  {card}
+                </Link>
+              ) : (
+                <div aria-disabled>{card}</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
