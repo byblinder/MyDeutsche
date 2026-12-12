@@ -254,12 +254,12 @@ export default function NavBar() {
         </aside>
       </div>
 
-      {/* Mobile floating island: 5 destinations, the active one shows its label */}
+      {/* Mobile floating island: icons only, the page title already names the section */}
       <nav
         className={`fixed inset-x-0 bottom-0 z-40 justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:hidden ${focus ? "hidden" : "flex"}`}
       >
         <div className="flex items-center gap-1 rounded-full border border-stone-800 bg-stone-900/95 p-1.5 shadow-2xl shadow-black/60 backdrop-blur">
-          {links.map(({ href, label, short, Icon }) => {
+          {links.map(({ href, label, Icon }) => {
             const active = pathname.startsWith(href);
             return (
               <Link
@@ -267,12 +267,14 @@ export default function NavBar() {
                 href={href}
                 aria-label={t(label)}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-all duration-200 active:scale-95 ${
-                  active ? "bg-stone-700/80 px-4 text-amber-300" : "w-11 text-stone-400"
+                className={`flex h-11 w-12 items-center justify-center rounded-full transition-colors duration-200 active:scale-90 ${
+                  active ? "bg-stone-700/80 text-amber-300" : "text-stone-400"
                 }`}
               >
-                <Icon size={22} />
-                {active && <span>{t(short ?? label)}</span>}
+                {/* key restarts the pop animation each time this item becomes active */}
+                <span key={active ? "on" : "off"} className={active ? "island-pop" : ""}>
+                  <Icon size={22} />
+                </span>
               </Link>
             );
           })}
