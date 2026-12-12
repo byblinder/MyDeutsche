@@ -10,7 +10,11 @@ export interface CardWithState extends Card {
   isNew: boolean;
 }
 
-export async function getAllDecksWithCards() {
+export function getAllDecksWithCards() {
+  return swr("decks-cards", fetchAllDecksWithCards);
+}
+
+async function fetchAllDecksWithCards() {
   const supabase = getSupabaseBrowserClient();
   const [{ data: decks, error: decksError }, { data: cards, error: cardsError }] =
     await Promise.all([

@@ -7,7 +7,9 @@ import { useAuth } from "@/components/AuthProvider";
 import { useT } from "@/components/LanguageProvider";
 import { getOrCreateProfile } from "@/lib/data/profile";
 import { getSituations } from "@/lib/data/situations";
-import { getPracticeSentences } from "@/lib/data/flashcards";
+import { getAllDecksWithCards, getPracticeSentences } from "@/lib/data/flashcards";
+import { getPathSteps, getCompletedStepIds } from "@/lib/data/path";
+import { getPronunciationPhrases, getRecentPronunciationAttempts } from "@/lib/data/pronunciation";
 import type { MessageKey } from "@/lib/i18n/messages";
 import {
   IconCards,
@@ -62,8 +64,16 @@ export default function NavBar() {
   useEffect(() => {
     if (!userId) return;
     const warm = () => {
-      getSituations().catch(() => {});
-      getPracticeSentences().catch(() => {});
+      const jobs = [
+        getSituations(),
+        getPracticeSentences(),
+        getAllDecksWithCards(),
+        getPathSteps(),
+        getCompletedStepIds(userId),
+        getRecentPronunciationAttempts(userId),
+        getPronunciationPhrases(userId),
+      ];
+      jobs.forEach((j) => j.catch(() => {}));
     };
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
     if (w.requestIdleCallback) w.requestIdleCallback(warm);

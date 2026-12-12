@@ -1,4 +1,5 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { invalidate, swr } from "@/lib/swr";
 
 const AUDIO_BUCKET = "pronunciation-audio";
 
@@ -40,9 +41,14 @@ export async function savePronunciationAttempt(
     audio_path: audioPath,
   });
   if (error) throw error;
+  invalidate("attempts:");
 }
 
-export async function getRecentPronunciationAttempts(userId: string) {
+export function getRecentPronunciationAttempts(userId: string) {
+  return swr(`attempts:${userId}`, () => fetchAttempts(userId));
+}
+
+async function fetchAttempts(userId: string) {
   const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase
     .from("pronunciation_attempts")
@@ -54,7 +60,11 @@ export async function getRecentPronunciationAttempts(userId: string) {
   return data ?? [];
 }
 
-export async function getPronunciationPhrases(userId: string) {
+export function getPronunciationPhrases(userId: string) {
+  return swr(`phrases:${userId}`, () => fetchPhrases(userId));
+}
+
+async function fetchPhrases(userId: string) {
   const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase
     .from("pronunciation_phrases")
@@ -79,10 +89,12 @@ export async function addPronunciationPhrase(
       { onConflict: "user_id,text", ignoreDuplicates: true }
     );
   if (error) throw error;
+  invalidate("phrases:");
 }
 
 export async function deletePronunciationPhrase(id: string) {
   const supabase = getSupabaseBrowserClient();
   const { error } = await supabase.from("pronunciation_phrases").delete().eq("id", id);
   if (error) throw error;
+  invalidate("phrases:");
 }

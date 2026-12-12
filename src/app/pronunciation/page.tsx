@@ -336,6 +336,19 @@ function PronunciationContent() {
     <div className="animate-fade-in space-y-6">
       <SectionHeader section="pronunciation" />
 
+      <div className="flex items-center justify-between rounded-2xl border border-stone-800 bg-stone-900/50 px-4 py-2.5 lg:hidden">
+        <p className="text-sm text-stone-400">
+          <span className="font-display mr-1 text-xl font-bold text-stone-100">
+            {average === null ? "—" : `${Math.round(average * 100)}%`}
+          </span>
+          media
+        </p>
+        <p className="text-sm text-stone-400">
+          <span className="font-display mr-1 text-xl font-bold text-stone-100">{scored.length}</span>
+          intentos
+        </p>
+      </div>
+
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {!current ? (
           <p className="text-stone-500">Cargando frases de práctica...</p>
@@ -354,8 +367,8 @@ function PronunciationContent() {
               </button>
             </div>
 
-            <div className="space-y-4 bg-[radial-gradient(ellipse_at_top,rgb(240_90_45/0.08),transparent_70%)] px-4 py-8 text-center sm:px-10 sm:py-10">
-              <p className="font-display text-3xl leading-tight font-bold sm:text-5xl">
+            <div className="space-y-3 bg-[radial-gradient(ellipse_at_top,rgb(240_90_45/0.08),transparent_70%)] px-4 py-6 text-center sm:space-y-4 sm:px-10 sm:py-10">
+              <p className="font-display text-2xl leading-tight font-bold sm:text-5xl">
                 {current.text.split(/\s+/).map((w, i) => (
                   <button
                     key={i}
@@ -378,11 +391,11 @@ function PronunciationContent() {
                   className="flex items-center gap-2 rounded-full bg-stone-800 px-4 py-2 text-sm font-semibold text-stone-200 transition hover:bg-stone-700 disabled:opacity-50"
                 />
               </div>
-              <p className="text-xs text-stone-600">Toca cualquier palabra para oírla sola.</p>
+              <p className="hidden text-xs text-stone-600 sm:block">Toca cualquier palabra para oírla sola.</p>
             </div>
 
             <div
-              className={`relative flex flex-col items-center gap-6 overflow-hidden border-t border-stone-800 px-4 py-8 transition-colors sm:px-6 sm:py-10 duration-500 ${
+              className={`relative flex flex-col items-center gap-5 overflow-hidden border-t border-stone-800 px-4 py-8 transition-colors duration-500 sm:gap-6 sm:px-6 sm:py-10 ${
                 recording
                   ? "bg-[radial-gradient(ellipse_at_center,rgb(225_29_72/0.14),transparent_70%)]"
                   : "bg-[radial-gradient(ellipse_at_center,rgb(240_90_45/0.10),transparent_70%)]"
@@ -403,7 +416,7 @@ function PronunciationContent() {
                 <button
                   onClick={recording ? stopRecording : startRecording}
                   aria-label={recording ? "Parar grabación" : "Grabar"}
-                  className={`relative flex h-24 w-24 items-center justify-center rounded-full shadow-lg transition active:scale-95 ${
+                  className={`relative flex h-20 w-20 items-center justify-center rounded-full shadow-lg sm:h-24 sm:w-24 transition active:scale-95 ${
                     recording
                       ? "bg-rose-600 text-white shadow-rose-900/50"
                       : "bg-amber-500 text-stone-950 shadow-amber-900/40 hover:bg-amber-400"
@@ -447,7 +460,7 @@ function PronunciationContent() {
             </div>
 
             {hasResult && (transcript || audioUrl) && (
-              <div className="space-y-5 border-t border-stone-800 p-6">
+              <div className="space-y-4 border-t border-stone-800 p-4 sm:space-y-5 sm:p-6">
                 {audioUrl && (
                   <AudioPlayer
                     key={audioUrl}
@@ -458,11 +471,11 @@ function PronunciationContent() {
                 )}
 
                 {transcript && (
-                  <div className="flex items-start gap-5 rounded-xl bg-stone-950 p-4">
+                  <div className="flex items-start gap-4 rounded-xl bg-stone-950 p-3 sm:gap-5 sm:p-4">
                     {score !== null && (
                       <div className="shrink-0 text-center">
                         <p
-                          className={`font-display text-4xl leading-none font-bold ${
+                          className={`font-display text-3xl leading-none font-bold sm:text-4xl ${
                             score > 0.75 ? "text-emerald-400" : "text-amber-400"
                           }`}
                         >
@@ -610,7 +623,7 @@ function PronunciationContent() {
         )}
 
         <aside className="space-y-4 lg:sticky lg:top-8">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="hidden grid-cols-2 gap-3 lg:grid">
             <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
               <p className="font-display text-3xl leading-none font-bold">
                 {average === null ? "—" : `${Math.round(average * 100)}%`}

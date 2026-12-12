@@ -20,7 +20,7 @@ function SituationsContent() {
   const [showGen, setShowGen] = useState(false);
 
   function load() {
-    return getSituations(true).then(setSituations);
+    return getSituations().then(setSituations);
   }
 
   // Abre la última situación usada; si no hay, la primera predefinida.

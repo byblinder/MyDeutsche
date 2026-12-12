@@ -1,4 +1,5 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { invalidate, swr } from "@/lib/swr";
 import type { PathStep } from "@/lib/types/database";
 
 export const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1"] as const;
@@ -44,7 +45,11 @@ export async function getPathStepBySlug(slug: string): Promise<PathStep> {
   return data;
 }
 
-export async function getCompletedStepIds(userId: string): Promise<Set<string>> {
+export function getCompletedStepIds(userId: string): Promise<Set<string>> {
+  return swr(`completed:${userId}`, () => fetchCompletedStepIds(userId));
+}
+
+async function fetchCompletedStepIds(userId: string): Promise<Set<string>> {
   const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase
     .from("path_progress")
@@ -83,6 +88,7 @@ export async function markStepComplete(
     { onConflict: "user_id,step_id" }
   );
   if (error) throw error;
+  invalidate("completed:");
 }
 
 export interface LevelSummary {

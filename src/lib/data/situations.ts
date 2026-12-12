@@ -1,8 +1,8 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { swr } from "@/lib/swr";
 
-export function getSituations(fresh = false) {
-  return swr("situations", fetchSituations, fresh);
+export function getSituations() {
+  return swr("situations", fetchSituations);
 }
 
 async function fetchSituations() {
