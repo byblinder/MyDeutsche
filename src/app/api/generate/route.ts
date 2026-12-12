@@ -40,7 +40,7 @@ interface GenerateBody {
 
 const situationSchemaHint = `{
   "title": string (aleman),
-  "level": "A1"|"A2"|"B1"|"B2"|"C1",
+  "level": "A1"|"A2"|"B1"|"B2",
   "description": string (en español, una frase),
   "dialogue": [
     { "speaker": string, "text_de": string, "text_es": string, "options": [ { "text_de": string, "next": number } ] }

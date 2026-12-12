@@ -2,7 +2,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { invalidate, swr } from "@/lib/swr";
 import type { PathStep } from "@/lib/types/database";
 
-export const LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1"] as const;
+export const LEVEL_ORDER = ["A1", "A2", "B1", "B2"] as const;
 
 /** Puntuacion minima para aprobar un paso de tipo "exam" y desbloquear el
  * siguiente paso de la ruta. */
