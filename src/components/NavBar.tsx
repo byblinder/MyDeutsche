@@ -14,6 +14,7 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import {
   IconCards,
   IconChart,
+  IconCoffee,
   IconChat,
   IconCompass,
   IconFlame,
@@ -158,11 +159,9 @@ export default function NavBar() {
                   due > 0 ? "bg-sky-500/15 text-sky-300" : "bg-stone-800/90 text-stone-500"
                 }`}
               >
-                <IconCards size={20} />
+                <IconCoffee size={21} />
                 {due > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-400 px-1 text-[11px] font-bold text-sky-950">
-                    {due > 99 ? "99+" : due}
-                  </span>
+                  <span className="absolute top-0.5 right-0.5 h-3 w-3 rounded-full border-2 border-stone-950 bg-sky-400" />
                 )}
               </Link>
               <Link

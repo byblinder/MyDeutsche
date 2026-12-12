@@ -121,6 +121,16 @@ export function IconMenu({ className, size = 20 }: IconProps) {
   );
 }
 
+export function IconCoffee({ className, size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className ?? defaults.className} aria-hidden>
+      <path d="M4 10h12v5a4 4 0 01-4 4H8a4 4 0 01-4-4v-5z" />
+      <path d="M16 11h1.5a2.5 2.5 0 010 5H16" />
+      <path d="M8 3.5c0 1.2 1 1.3 1 2.5M12 3.5c0 1.2 1 1.3 1 2.5" />
+    </svg>
+  );
+}
+
 export function IconClose({ className, size = 18 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" className={className ?? defaults.className} aria-hidden>
