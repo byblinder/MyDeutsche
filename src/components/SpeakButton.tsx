@@ -21,6 +21,7 @@ export default function SpeakButton({
   className,
   stopPropagation = true,
   ariaLabel,
+  iconSize = 14,
 }: {
   getText: () => string;
   label?: string;
@@ -28,6 +29,7 @@ export default function SpeakButton({
   className?: string;
   stopPropagation?: boolean;
   ariaLabel?: string;
+  iconSize?: number;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,8 +54,8 @@ export default function SpeakButton({
         aria-label={ariaLabel ?? (label ? undefined : "Escuchar")}
         className={className ?? DEFAULT_CLASS}
       >
-        {icon && <IconVolume size={14} />}
-        {busy ? "..." : label}
+        {icon && <IconVolume size={iconSize} />}
+        {label ? (busy ? "..." : label) : null}
       </button>
       {error && (
         <p className="max-w-[220px] text-center text-[11px] leading-tight text-rose-400">

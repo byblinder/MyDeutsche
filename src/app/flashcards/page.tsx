@@ -16,6 +16,9 @@ import SectionHeader from "@/components/SectionHeader";
 import TopicIcon from "@/components/TopicIcon";
 import type { Deck } from "@/lib/types/database";
 import {
+  IconArrowRight,
+  IconChevronLeft,
+  IconChevronRight,
   IconDotsVertical,
   IconEdit,
   IconSparkles,
@@ -690,95 +693,107 @@ function FlashcardsContent() {
           onDeleted={handleDeckDeleted}
         />
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="relative">
+          <button
+            onClick={() => setFlipped((f) => !f)}
+            className="flex min-h-[320px] w-full flex-col items-center justify-center rounded-3xl border border-stone-800 bg-stone-900/60 px-6 pt-14 pb-10 text-center transition hover:border-amber-500/40 sm:min-h-[360px] sm:px-10"
+          >
+            {!flipped ? (
+              <>
+                <p className="font-display text-4xl font-bold break-words sm:text-5xl">
+                  {card.article && (
+                    <span className={`${articleClass[card.article]} mr-2`}>
+                      {card.article}
+                    </span>
+                  )}
+                  {card.word}
+                </p>
+                {card.gender && (
+                  <p className="mt-1 text-xs text-stone-500">{card.gender}</p>
+                )}
+                <p className="mt-5 text-[11px] tracking-[0.2em] text-stone-600 uppercase">
+                  Toca para ver la traducción
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-display text-3xl font-bold break-words text-amber-300 sm:text-4xl">
+                  {card.translation}
+                </p>
+                {card.example_sentence && (
+                  <div className="mt-4 space-y-1 text-sm text-stone-400">
+                    <p>{card.example_sentence}</p>
+                    <p className="italic">{card.example_translation}</p>
+                  </div>
+                )}
+                {card.tags && card.tags.length > 0 && (
+                  <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+                    {card.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-stone-700 px-2 py-0.5 text-[10px] text-stone-400"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </button>
+
+          <div className="absolute top-3 right-3">
+            <SpeakButton
+              getText={() =>
+                flipped
+                  ? card.example_sentence || card.word
+                  : card.article
+                    ? `${card.article} ${card.word}`
+                    : card.word
+              }
+              label=""
+              iconSize={20}
+              ariaLabel="Escuchar"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-500/15 text-amber-300 transition hover:bg-amber-500/25 active:scale-90 disabled:opacity-60"
+            />
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center gap-3">
           <button
             onClick={handlePrev}
             disabled={index === 0}
             aria-label="Tarjeta anterior"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-700 text-lg active:scale-90 text-stone-300 transition hover:border-amber-500 hover:text-amber-300 disabled:opacity-30 disabled:hover:border-stone-700 disabled:hover:text-stone-300"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-stone-800 text-stone-200 transition active:scale-90 hover:bg-stone-700 disabled:opacity-30"
           >
-            ‹
+            <IconChevronLeft />
           </button>
 
-          <div className="min-w-0 flex-1">
+          {flipped ? (
             <button
-              onClick={() => setFlipped((f) => !f)}
-              className="flex min-h-[340px] w-full flex-col items-center justify-center rounded-3xl border border-stone-800 bg-stone-900/60 p-10 text-center transition hover:border-amber-500/40"
+              onClick={handleContinue}
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-amber-500 text-base font-bold text-stone-950 transition active:scale-[0.98]"
             >
-              {!flipped ? (
-                <>
-                  <p className="font-display text-5xl font-bold">
-                    {card.article && (
-                      <span className={`${articleClass[card.article]} mr-2`}>
-                        {card.article}
-                      </span>
-                    )}
-                    {card.word}
-                  </p>
-                  {card.gender && (
-                    <p className="mt-1 text-xs text-stone-500">{card.gender}</p>
-                  )}
-                  <p className="mt-3 text-xs uppercase tracking-wide text-stone-500">
-                    Toca para ver la traducción
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="font-display text-4xl font-bold text-amber-300">
-                    {card.translation}
-                  </p>
-                  {card.example_sentence && (
-                    <div className="mt-4 space-y-1 text-sm text-stone-400">
-                      <p>{card.example_sentence}</p>
-                      <p className="italic">{card.example_translation}</p>
-                    </div>
-                  )}
-                  {card.tags && card.tags.length > 0 && (
-                    <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-                      {card.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-stone-700 px-2 py-0.5 text-[10px] text-stone-400"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
+              Siguiente tarjeta
+              <IconArrowRight size={18} />
             </button>
-
-            <div className="mt-3">
-              <SpeakButton
-                getText={() =>
-                  flipped
-                    ? card.example_sentence || card.word
-                    : card.article
-                      ? `${card.article} ${card.word}`
-                      : card.word
-                }
-              />
-            </div>
-          </div>
+          ) : (
+            <button
+              onClick={() => setFlipped(true)}
+              className="h-12 flex-1 rounded-full border border-stone-700 text-sm font-semibold text-stone-300 transition active:scale-[0.98] hover:border-amber-500 hover:text-amber-300"
+            >
+              Ver traducción
+            </button>
+          )}
 
           <button
             onClick={handleNext}
             aria-label="Tarjeta siguiente"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-700 text-lg active:scale-90 text-stone-300 transition hover:border-amber-500 hover:text-amber-300"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-stone-800 text-stone-200 transition active:scale-90 hover:bg-stone-700"
           >
-            ›
+            <IconChevronRight />
           </button>
         </div>
-
-        {flipped && (
-          <button
-            onClick={handleContinue}
-            className="mt-6 w-full rounded-2xl bg-amber-500 py-3.5 text-base font-bold text-stone-950 transition active:scale-[0.98]"
-          >
-            Siguiente tarjeta →
-          </button>
-        )}
       </div>
     </FlashcardsShell>
   );
