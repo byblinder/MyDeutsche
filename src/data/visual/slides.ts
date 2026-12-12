@@ -1,5 +1,7 @@
 import { A1_SLIDES } from "./a1";
 import { A2_SLIDES } from "./a2";
+import { B1_SLIDES } from "./b1";
+import { B2_SLIDES } from "./b2";
 import { EXTRA_SLIDES } from "../extra";
 
 /**
@@ -22,7 +24,7 @@ export type Slide =
   | { t: "tip"; emoji: string; text: string }
   | { t: "quick"; q: string; choices: string[]; a: string; why?: string };
 
-export const SLIDES: Record<string, Slide[]> = { ...A1_SLIDES, ...A2_SLIDES, ...EXTRA_SLIDES };
+export const SLIDES: Record<string, Slide[]> = { ...A1_SLIDES, ...A2_SLIDES, ...B1_SLIDES, ...B2_SLIDES, ...EXTRA_SLIDES };
 
 /** Lección de gramática (/lessons) -> paso de la ruta con sus tarjetas visuales. */
 export const LESSON_TO_STEP: Record<string, string> = {
