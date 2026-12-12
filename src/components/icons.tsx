@@ -113,6 +113,14 @@ export function IconFlame({ className, size = 16 }: IconProps) {
   );
 }
 
+export function IconMenu({ className, size = 20 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className={className ?? defaults.className} aria-hidden>
+      <path d="M4 8h16M4 16h10" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function IconClose({ className, size = 18 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" className={className ?? defaults.className} aria-hidden>
