@@ -96,7 +96,7 @@ function SituationsContent() {
     <div className="animate-fade-in space-y-6">
       <SectionHeader section="situations" />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
           {/* Mobile: situation picker as a scrolling chip row, generator on demand */}
           <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden [scrollbar-width:none]">

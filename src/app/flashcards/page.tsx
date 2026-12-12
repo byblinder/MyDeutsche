@@ -322,7 +322,7 @@ function FlashcardsShell({
   return (
     <div className="animate-fade-in space-y-6">
       <SectionHeader section="cards" />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">{children}</div>
         {sidebar}
       </div>

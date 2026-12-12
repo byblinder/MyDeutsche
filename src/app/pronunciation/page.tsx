@@ -349,11 +349,11 @@ function PronunciationContent() {
         </p>
       </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {!current ? (
           <p className="text-stone-500">Cargando frases de práctica...</p>
         ) : (
-          <section className="overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/50">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/50">
             <div className="flex items-center justify-between border-b border-stone-800 px-4 py-3 sm:px-6">
               <p className="font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
                 Frase de práctica

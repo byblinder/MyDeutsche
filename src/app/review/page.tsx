@@ -194,7 +194,7 @@ function StatsHeader({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="flex flex-col justify-between gap-6 rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-950/60 to-amber-950/10 p-6">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">
@@ -474,7 +474,7 @@ function ReviewContent() {
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
                   Todas las categorías · {grammar.categories.length}
                 </p>
-                <div className="grid items-start gap-3 lg:grid-cols-2">
+                <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
                   {grammar.categories.map((c) => (
                     <GrammarCategoryRow key={c.topic} category={c} />
                   ))}
@@ -510,7 +510,7 @@ function ReviewContent() {
                 <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-stone-500">
                   Todas las categorías · {vocab.categories.length}
                 </p>
-                <div className="grid items-start gap-3 lg:grid-cols-2">
+                <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
                   {vocab.categories.map((c) => (
                     <VocabCategoryRow key={c.deck.id} category={c} />
                   ))}
