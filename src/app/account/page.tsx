@@ -6,7 +6,7 @@ import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
 import PageHeader from "@/components/PageHeader";
 import Flag from "@/components/Flag";
-import { IconCheck } from "@/components/icons";
+import { IconCheck, IconLogout } from "@/components/icons";
 import { useT } from "@/components/LanguageProvider";
 import { LOCALES, type Locale } from "@/lib/i18n/messages";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -304,7 +304,7 @@ function LanguageSection() {
 }
 
 function AccountContent() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { t } = useT();
   if (!user) return null;
   return (
@@ -320,6 +320,14 @@ function AccountContent() {
         <PasswordSection />
         <GoogleSection identities={user.identities ?? []} />
       </div>
+      {/* On desktop the sidebar has its own sign-out; on mobile this is the only one. */}
+      <button
+        onClick={() => signOut()}
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-stone-800 py-3 text-sm font-semibold tracking-wide text-stone-300 uppercase transition hover:bg-stone-900 sm:hidden"
+      >
+        <IconLogout size={18} />
+        {t("nav.signOut")}
+      </button>
     </div>
   );
 }
