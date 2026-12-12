@@ -7,7 +7,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
 import { compareWords, similarityScore, speakGerman } from "@/lib/speech";
 import SpeakButton from "@/components/SpeakButton";
-import { getAllDecksWithCards } from "@/lib/data/flashcards";
+import { getPracticeSentences } from "@/lib/data/flashcards";
 import {
   savePronunciationAttempt,
   getRecentPronunciationAttempts,
@@ -137,13 +137,7 @@ function PronunciationContent() {
   }, [user]);
 
   useEffect(() => {
-    getAllDecksWithCards().then(({ cards }) => {
-      const fromCards = cards
-        .filter((c) => c.example_sentence)
-        .map((c) => ({
-          text: c.example_sentence!,
-          translation: c.example_translation ?? "",
-        }));
+    getPracticeSentences().then((fromCards) => {
       setPool(fromCards);
       setCurrent(fromCards[Math.floor(Math.random() * fromCards.length)] ?? null);
     });
@@ -347,7 +341,7 @@ function PronunciationContent() {
           <p className="text-stone-500">Cargando frases de práctica...</p>
         ) : (
           <section className="overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/50">
-            <div className="flex items-center justify-between border-b border-stone-800 px-6 py-3">
+            <div className="flex items-center justify-between border-b border-stone-800 px-4 py-3 sm:px-6">
               <p className="font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
                 Frase de práctica
               </p>
@@ -360,7 +354,7 @@ function PronunciationContent() {
               </button>
             </div>
 
-            <div className="space-y-4 bg-[radial-gradient(ellipse_at_top,rgb(240_90_45/0.08),transparent_70%)] px-6 py-10 text-center sm:px-10">
+            <div className="space-y-4 bg-[radial-gradient(ellipse_at_top,rgb(240_90_45/0.08),transparent_70%)] px-4 py-8 text-center sm:px-10 sm:py-10">
               <p className="font-display text-3xl leading-tight font-bold sm:text-5xl">
                 {current.text.split(/\s+/).map((w, i) => (
                   <button
@@ -388,7 +382,7 @@ function PronunciationContent() {
             </div>
 
             <div
-              className={`relative flex flex-col items-center gap-6 overflow-hidden border-t border-stone-800 px-6 py-10 transition-colors duration-500 ${
+              className={`relative flex flex-col items-center gap-6 overflow-hidden border-t border-stone-800 px-4 py-8 transition-colors sm:px-6 sm:py-10 duration-500 ${
                 recording
                   ? "bg-[radial-gradient(ellipse_at_center,rgb(225_29_72/0.14),transparent_70%)]"
                   : "bg-[radial-gradient(ellipse_at_center,rgb(240_90_45/0.10),transparent_70%)]"

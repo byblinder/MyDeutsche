@@ -1,6 +1,11 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { swr } from "@/lib/swr";
 
-export async function getSituations() {
+export function getSituations(fresh = false) {
+  return swr("situations", fetchSituations, fresh);
+}
+
+async function fetchSituations() {
   const supabase = getSupabaseBrowserClient();
   const { data, error } = await supabase
     .from("situations")

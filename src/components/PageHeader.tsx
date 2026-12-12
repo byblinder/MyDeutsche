@@ -13,7 +13,7 @@ export default function PageHeader({
         {eyebrow}
       </p>
       <h1 className="font-display text-4xl leading-none font-bold tracking-tight">{title}</h1>
-      {subtitle && <p className="max-w-2xl text-stone-400">{subtitle}</p>}
+      {subtitle && <p className="hidden max-w-2xl text-stone-400 sm:block">{subtitle}</p>}
     </header>
   );
 }

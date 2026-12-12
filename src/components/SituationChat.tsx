@@ -462,7 +462,7 @@ export default function SituationChat({ situation }: { situation: Situation }) {
   }
 
   return (
-    <section className="flex h-[72dvh] min-h-[480px] flex-col overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/40 lg:h-[calc(100dvh-15rem)]">
+    <section className="flex h-[calc(100dvh-24rem)] min-h-[360px] flex-col sm:h-[72dvh] sm:min-h-[480px] overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/40 lg:h-[calc(100dvh-15rem)]">
       <header className="flex items-center gap-3 border-b border-stone-800 px-5 py-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-400">
           <IconChat size={20} />

@@ -17,9 +17,10 @@ function SituationsContent() {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
+  const [showGen, setShowGen] = useState(false);
 
   function load() {
-    return getSituations().then(setSituations);
+    return getSituations(true).then(setSituations);
   }
 
   // Abre la última situación usada; si no hay, la primera predefinida.
@@ -62,6 +63,33 @@ function SituationsContent() {
     }
   }
 
+  const generator = (
+  <div className="rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/50 to-violet-950/10 p-4">
+            <p className="mb-1 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-violet-300/80 uppercase">
+              <IconSparkles size={13} />
+              Con IA
+            </p>
+            <p className="mb-3 text-sm text-stone-300">
+              Crea una situación nueva: &quot;en el gimnasio&quot;, &quot;con el
+              casero&quot;, &quot;en una entrevista&quot;...
+            </p>
+            <input
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="Tema (opcional)"
+              className="mb-2 w-full rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-sm outline-none focus:border-violet-400"
+            />
+            <button
+              onClick={handleGenerate}
+              disabled={generating}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm font-bold tracking-wide uppercase hover:bg-violet-500 disabled:opacity-50"
+            >
+              {generating ? "Generando..." : "Generar situación"}
+            </button>
+            {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
+          </div>
+  );
+
   const current = situations?.find((s) => s.slug === slug) ?? null;
 
   return (
@@ -70,6 +98,35 @@ function SituationsContent() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
+          {/* Mobile: situation picker as a scrolling chip row, generator on demand */}
+          <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden [scrollbar-width:none]">
+            <button
+              onClick={() => setShowGen((v) => !v)}
+              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition ${
+                showGen
+                  ? "border-violet-400 bg-violet-500/20 text-violet-200"
+                  : "border-violet-500/40 text-violet-300"
+              }`}
+            >
+              <IconSparkles size={14} />
+              IA
+            </button>
+            {(situations ?? []).map((s) => (
+              <button
+                key={s.id}
+                onClick={() => select(s.slug)}
+                className={`h-9 max-w-[14rem] shrink-0 truncate rounded-full border px-3.5 text-sm transition ${
+                  s.slug === slug
+                    ? "border-amber-500 bg-amber-500/15 font-semibold text-amber-300"
+                    : "border-stone-700 text-stone-300"
+                }`}
+              >
+                {s.title}
+              </button>
+            ))}
+          </div>
+          {showGen && <div className="mb-3 lg:hidden">{generator}</div>}
+
           {!situations ? (
             <div
               className="h-[60dvh] animate-pulse rounded-2xl bg-stone-900"
@@ -84,7 +141,7 @@ function SituationsContent() {
           )}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
+        <aside className="hidden space-y-4 lg:sticky lg:top-8 lg:block lg:self-start">
           <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
             <p className="mb-3 font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
               Tus situaciones
@@ -132,30 +189,7 @@ function SituationsContent() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/50 to-violet-950/10 p-4">
-            <p className="mb-1 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-violet-300/80 uppercase">
-              <IconSparkles size={13} />
-              Con IA
-            </p>
-            <p className="mb-3 text-sm text-stone-300">
-              Crea una situación nueva: &quot;en el gimnasio&quot;, &quot;con el
-              casero&quot;, &quot;en una entrevista&quot;...
-            </p>
-            <input
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder="Tema (opcional)"
-              className="mb-2 w-full rounded-xl border border-stone-700 bg-stone-950 px-3 py-2 text-sm outline-none focus:border-violet-400"
-            />
-            <button
-              onClick={handleGenerate}
-              disabled={generating}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm font-bold tracking-wide uppercase hover:bg-violet-500 disabled:opacity-50"
-            >
-              {generating ? "Generando..." : "Generar situación"}
-            </button>
-            {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
-          </div>
+          {generator}
         </aside>
       </div>
     </div>

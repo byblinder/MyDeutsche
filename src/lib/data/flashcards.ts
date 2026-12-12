@@ -1,4 +1,5 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { swr } from "@/lib/swr";
 import type { Card, Deck, SrsState } from "@/lib/types/database";
 import { createInitialSrsState, reviewCard, type ReviewQuality } from "@/lib/srs";
 
@@ -19,6 +20,21 @@ export async function getAllDecksWithCards() {
   if (decksError) throw decksError;
   if (cardsError) throw cardsError;
   return { decks: decks ?? [], cards: cards ?? [] };
+}
+
+/** Example sentences for pronunciation practice: only the two columns needed. */
+export function getPracticeSentences() {
+  return swr("practice-sentences", async () => {
+    const { data, error } = await getSupabaseBrowserClient()
+      .from("cards")
+      .select("example_sentence, example_translation")
+      .not("example_sentence", "is", null);
+    if (error) throw error;
+    return (data ?? []).map((c) => ({
+      text: c.example_sentence as string,
+      translation: c.example_translation ?? "",
+    }));
+  });
 }
 
 export async function getReviewSession(userId: string, limit = 20, newLimit = Infinity) {

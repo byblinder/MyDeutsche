@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { useT } from "@/components/LanguageProvider";
 import { getOrCreateProfile } from "@/lib/data/profile";
+import { getSituations } from "@/lib/data/situations";
+import { getPracticeSentences } from "@/lib/data/flashcards";
 import type { MessageKey } from "@/lib/i18n/messages";
 import {
   IconCards,
@@ -55,6 +57,18 @@ export default function NavBar() {
       cancelled = true;
     };
   }, [userId, pathname]);
+
+  // Warm the caches of the heavier sections once idle, so opening them is instant.
+  useEffect(() => {
+    if (!userId) return;
+    const warm = () => {
+      getSituations().catch(() => {});
+      getPracticeSentences().catch(() => {});
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm);
+    else setTimeout(warm, 800);
+  }, [userId]);
 
   // Swipe right from the left edge opens the drawer; swipe left closes it.
   useEffect(() => {
