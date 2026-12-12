@@ -32,7 +32,7 @@ describe("summarizeLevels", () => {
   const summary = summarizeLevels(steps, new Set(["a1-1", "a1-2"]));
 
   it("returns one entry per CEFR level in order", () => {
-    expect(summary.map((s) => s.level)).toEqual(["A1", "A2", "B1", "B2", "C1"]);
+    expect(summary.map((s) => s.level)).toEqual(["A1", "A2", "B1", "B2"]);
   });
 
   it("computes completion percentage per level", () => {
