@@ -7,7 +7,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { useT } from "@/components/LanguageProvider";
 import { getOrCreateProfile } from "@/lib/data/profile";
 import { getSituations } from "@/lib/data/situations";
-import { getAllDecksWithCards, getPracticeSentences } from "@/lib/data/flashcards";
+import { countDue, getAllDecksWithCards, getPracticeSentences } from "@/lib/data/flashcards";
 import { getPathSteps, getCompletedStepIds } from "@/lib/data/path";
 import { getPronunciationPhrases, getRecentPronunciationAttempts } from "@/lib/data/pronunciation";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -34,6 +34,7 @@ export default function NavBar() {
   const { user, configured, signOut } = useAuth();
   const { t } = useT();
   const [streak, setStreak] = useState<number | null>(null);
+  const [due, setDue] = useState(0);
   const userId = user?.id;
 
   useEffect(() => {
@@ -42,6 +43,11 @@ export default function NavBar() {
     getOrCreateProfile(userId)
       .then((p) => {
         if (!cancelled) setStreak(p.streak_count);
+      })
+      .catch(() => {});
+    countDue(userId)
+      .then((n) => {
+        if (!cancelled) setDue(n);
       })
       .catch(() => {});
     return () => {
@@ -144,16 +150,32 @@ export default function NavBar() {
             <span />
           )}
           {configured && user && (
-            <Link
-              href="/learn"
-              aria-label="Streak"
-              className={`flex h-11 items-center gap-2 rounded-full px-4 font-display text-lg font-bold transition active:scale-95 ${
-                (streak ?? 0) > 0 ? "bg-amber-500/15 text-amber-400" : "bg-stone-800/90 text-stone-500"
-              }`}
-            >
-              <IconFlame size={20} />
-              {streak ?? 0}
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/practice"
+                aria-label="Review"
+                className={`relative flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
+                  due > 0 ? "bg-sky-500/15 text-sky-300" : "bg-stone-800/90 text-stone-500"
+                }`}
+              >
+                <IconCards size={20} />
+                {due > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-400 px-1 text-[11px] font-bold text-sky-950">
+                    {due > 99 ? "99+" : due}
+                  </span>
+                )}
+              </Link>
+              <Link
+                href="/learn"
+                aria-label="Streak"
+                className={`flex h-11 items-center gap-2 rounded-full px-4 font-display text-lg font-bold transition active:scale-95 ${
+                  (streak ?? 0) > 0 ? "bg-amber-500/15 text-amber-400" : "bg-stone-800/90 text-stone-500"
+                }`}
+              >
+                <IconFlame size={20} />
+                {streak ?? 0}
+              </Link>
+            </div>
           )}
         </div>
       )}

@@ -83,7 +83,7 @@ function LearnContent() {
     : 0;
 
   return (
-    <div className="animate-fade-in grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+    <div className="animate-fade-in grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
       <div className="min-w-0 space-y-6">
         <LearnHeader />
 
@@ -96,7 +96,7 @@ function LearnContent() {
         {current && current.available && <StepTimeline level={current} completed={completed} />}
       </div>
 
-      <aside className="order-first space-y-4 lg:sticky lg:top-8 lg:order-none lg:self-start">
+      <aside className="hidden space-y-4 lg:sticky lg:top-8 lg:block lg:self-start">
         <StatsCard streak={streak ?? 0} xp={xp} goal={DAILY_GOAL_XP} />
         {due !== null && due > 0 && <ReviewBanner due={due} />}
       </aside>
