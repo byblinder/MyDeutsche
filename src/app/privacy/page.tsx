@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         time. Deleted accounts are removed from our database.
       </p>
       <h2 className="pt-2 text-base font-semibold text-stone-100">Contact</h2>
-      <p>CONTACT_PLACEHOLDER</p>
+      <p>aleeex.rch@gmail.com</p>
     </LegalPage>
   );
 }
