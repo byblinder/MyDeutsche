@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0c0a09"/>
-  <rect x="106" y="146" width="300" height="60" fill="#111"/>
-  <rect x="106" y="146" width="300" height="60" fill="#000000"/>
-  <rect x="106" y="226" width="300" height="60" fill="#e11d2e"/>
-  <rect x="106" y="306" width="300" height="60" fill="#f5c518"/>
-  <text x="256" y="440" font-family="Arial, sans-serif" font-size="56" font-weight="700" fill="#f5f5f4" text-anchor="middle">DE</text>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f05a2d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0c0a09"/>
+  <path fill="url(#g)" d="M160 72h192a96 96 0 0 1 96 96v120a96 96 0 0 1-96 96H214l-92 72 14-72A96 96 0 0 1 64 288V168a96 96 0 0 1 96-96z"/>
+  <path fill="#0c0a09" fill-rule="evenodd" d="M186 132h70c66 0 108 48 108 88s-42 88-108 88h-70zM238 176v88h18c32 0 56-18 56-44s-24-44-56-44z"/>
 </svg>
