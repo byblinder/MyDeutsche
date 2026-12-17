@@ -11,7 +11,7 @@ export default function LegalPage({
 }) {
   return (
     <article className="mx-auto max-w-2xl space-y-4 py-8 text-sm leading-relaxed text-stone-300">
-      <Link href="/login" className="text-xs text-stone-500 hover:text-stone-300">
+      <Link href="/about" className="text-xs text-stone-500 hover:text-stone-300">
         ← MyDeutsche
       </Link>
       <h1 className="text-2xl font-semibold text-stone-100">{title}</h1>
