@@ -13,12 +13,10 @@ import {
   getRecentPronunciationAttempts,
   uploadPronunciationAudio,
   getPronunciationAudioUrl,
-  getPronunciationPhrases,
 } from "@/lib/data/pronunciation";
-import type { PronunciationAttempt, PronunciationPhrase } from "@/lib/types/database";
+import type { PronunciationAttempt } from "@/lib/types/database";
 import SectionHeader from "@/components/SectionHeader";
 import AudioPlayer from "@/components/AudioPlayer";
-import PhraseLibrary from "@/components/PhraseLibrary";
 import { IconCheck, IconMic, IconPlay, IconRepeat, IconStop, IconVolume } from "@/components/icons";
 
 interface Analysis {
@@ -31,14 +29,27 @@ interface Practice {
   translation: string;
 }
 
-function AttemptRow({
+function formatWhen(iso: string) {
+  return new Date(iso).toLocaleString("es", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function HistoryRow({
   phrase,
+  heard,
   score,
+  createdAt,
   audioPath,
   onSelect,
 }: {
   phrase: string;
+  heard: string;
   score: number;
+  createdAt: string;
   audioPath: string | null;
   onSelect: (phrase: string) => void;
 }) {
@@ -69,14 +80,16 @@ function AttemptRow({
     }
   }
 
+  const missed = compareWords(phrase, heard).filter((w) => !w.ok);
+
   return (
-    <div className="flex items-center gap-1 rounded-xl px-1 transition hover:bg-stone-800/60">
+    <div className="flex items-start gap-2 rounded-xl px-1 py-2 transition hover:bg-stone-800/60">
       {audioPath ? (
         <button
           onClick={toggle}
           aria-label={playing ? "Parar mi grabación" : "Escuchar mi grabación"}
           title={playing ? "Parar" : "Escuchar mi grabación"}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-300 transition hover:bg-amber-500/25"
+          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-300 transition hover:bg-amber-500/25"
         >
           {playing ? <IconStop size={12} /> : <IconPlay size={12} />}
         </button>
@@ -86,13 +99,29 @@ function AttemptRow({
       <button
         onClick={() => onSelect(phrase)}
         title="Practicar esta frase otra vez"
-        className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left"
+        className="min-w-0 flex-1 space-y-1 text-left"
       >
-        <span className="min-w-0 flex-1 truncate text-sm">{phrase}</span>
-        <span
-          className={`font-mono text-xs ${score > 0.75 ? "text-emerald-400" : "text-amber-400"}`}
-        >
-          {Math.round(score * 100)}%
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="min-w-0 truncate text-sm">{phrase}</span>
+          <span
+            className={`shrink-0 font-mono text-xs ${score > 0.75 ? "text-emerald-400" : "text-amber-400"}`}
+          >
+            {Math.round(score * 100)}%
+          </span>
+        </span>
+        <span className="block truncate text-xs text-stone-500">
+          Se reconoció: <span className="text-stone-400">{heard}</span>
+        </span>
+        <span className="flex flex-wrap items-center gap-1">
+          {missed.slice(0, 4).map((w, i) => (
+            <span key={i} className="rounded bg-rose-500/10 px-1.5 py-px text-[11px] text-rose-300">
+              {w.word}
+            </span>
+          ))}
+          {missed.length > 4 && (
+            <span className="text-[11px] text-stone-500">+{missed.length - 4}</span>
+          )}
+          <span className="ml-auto font-mono text-[10px] text-stone-600">{formatWhen(createdAt)}</span>
         </span>
       </button>
     </div>
@@ -111,7 +140,6 @@ function PronunciationContent() {
   const [audioSeconds, setAudioSeconds] = useState(0);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [history, setHistory] = useState<PronunciationAttempt[]>([]);
-  const [phrases, setPhrases] = useState<PronunciationPhrase[]>([]);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
@@ -147,45 +175,24 @@ function PronunciationContent() {
     loadHistory();
   }, [loadHistory]);
 
-  const loadPhrases = useCallback(() => {
-    if (user) getPronunciationPhrases(user.id).then(setPhrases).catch(() => setPhrases([]));
-  }, [user]);
-
-  useEffect(() => {
-    loadPhrases();
-  }, [loadPhrases]);
-
   function resetResult() {
     setAnalysis(null);
     setAnalysisError(null);
     setSaveState("idle");
   }
 
-  const pickRandom = useCallback(() => {
-    const all = [
-      ...pool,
-      ...phrases.map((p) => ({ text: p.text, translation: p.translation ?? "" })),
-    ];
-    if (all.length === 0) return;
-    setCurrent(all[Math.floor(Math.random() * all.length)]);
-    setAudioBlob(null);
-    setAudioUrl(null);
-    resetResult();
-  }, [pool, phrases]);
-
-  function practiceText(text: string, translation: string) {
-    setCurrent({ text, translation });
+  function pickRandom() {
+    // Never repeat the phrase on screen.
+    const others = pool.filter((p) => p.text !== current?.text);
+    if (others.length === 0) return;
+    setCurrent(others[Math.floor(Math.random() * others.length)]);
     setAudioBlob(null);
     setAudioUrl(null);
     resetResult();
   }
 
   function repeatPhrase(phrase: string) {
-    const fromPool = pool.find((p) => p.text === phrase);
-    const saved = phrases.find((p) => p.text === phrase);
-    setCurrent(
-      fromPool ?? { text: phrase, translation: saved?.translation ?? "" }
-    );
+    setCurrent(pool.find((p) => p.text === phrase) ?? { text: phrase, translation: "" });
     setAudioBlob(null);
     setAudioUrl(null);
     resetResult();
@@ -305,22 +312,12 @@ function PronunciationContent() {
     .map((h) => ({
       id: h.id,
       phrase: h.phrase,
+      heard: h.transcript ?? "",
+      createdAt: h.created_at,
       audioPath: h.audio_path,
       score: similarityScore(h.phrase, h.transcript ?? ""),
     }));
   const average = scored.length ? scored.reduce((n, h) => n + h.score, 0) / scored.length : null;
-  // Frases cuyo último intento sigue por debajo del 75 %, las peores primero.
-  const latestByPhrase = new Map<string, (typeof scored)[number]>();
-  for (const h of scored) if (!latestByPhrase.has(h.phrase)) latestByPhrase.set(h.phrase, h);
-  const bestScores = new Map<string, number>();
-  for (const h of scored) {
-    if ((bestScores.get(h.phrase) ?? -1) < h.score) bestScores.set(h.phrase, h.score);
-  }
-  const toReview = [...latestByPhrase.values()]
-    .filter((h) => h.score <= 0.75)
-    .sort((x, y) => x.score - y.score)
-    .slice(0, 5);
-
   const checks = hasResult && transcript ? compareWords(current.text, transcript) : [];
   const phraseAttempts = current
     ? history
@@ -640,35 +637,30 @@ function PronunciationContent() {
             </div>
           </div>
 
-          {toReview.length > 0 && (
-            <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-950/40 to-amber-950/5 p-4">
-              <h2 className="mb-2 font-mono text-[11px] tracking-[0.2em] text-amber-300/80 uppercase">
-                Para repasar
-              </h2>
+          <div className="rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
+            <h2 className="mb-2 font-mono text-[11px] tracking-[0.2em] text-stone-500 uppercase">
+              Historial
+            </h2>
+            {scored.length === 0 ? (
+              <p className="text-sm text-stone-500">
+                Aún no hay intentos. Graba tu primera frase.
+              </p>
+            ) : (
               <div className="space-y-0.5">
-                {toReview.map((h) => (
-                  <AttemptRow
+                {scored.map((h) => (
+                  <HistoryRow
                     key={h.id}
                     phrase={h.phrase}
+                    heard={h.heard}
                     score={h.score}
+                    createdAt={h.createdAt}
                     audioPath={h.audioPath}
                     onSelect={repeatPhrase}
                   />
                 ))}
               </div>
-            </div>
-          )}
-
-          {user && (
-            <PhraseLibrary
-              userId={user.id}
-              phrases={phrases}
-              bestScores={bestScores}
-              activeText={current?.text ?? null}
-              onPractice={practiceText}
-              onChanged={loadPhrases}
-            />
-          )}
+            )}
+          </div>
         </aside>
       </div>
     </div>

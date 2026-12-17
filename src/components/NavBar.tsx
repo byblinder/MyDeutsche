@@ -9,7 +9,7 @@ import { getOrCreateProfile } from "@/lib/data/profile";
 import { getSituations } from "@/lib/data/situations";
 import { countDue, getAllDecksWithCards, getPracticeSentences } from "@/lib/data/flashcards";
 import { getPathSteps, getCompletedStepIds } from "@/lib/data/path";
-import { getPronunciationPhrases, getRecentPronunciationAttempts } from "@/lib/data/pronunciation";
+import { getRecentPronunciationAttempts } from "@/lib/data/pronunciation";
 import type { MessageKey } from "@/lib/i18n/messages";
 import {
   IconCards,
@@ -67,7 +67,6 @@ export default function NavBar() {
         getPathSteps(),
         getCompletedStepIds(userId),
         getRecentPronunciationAttempts(userId),
-        getPronunciationPhrases(userId),
       ];
       jobs.forEach((j) => j.catch(() => {}));
     };

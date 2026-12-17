@@ -55,46 +55,7 @@ async function fetchAttempts(userId: string) {
     .select("*")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
-    .limit(15);
+    .limit(30);
   if (error) throw error;
   return data ?? [];
-}
-
-export function getPronunciationPhrases(userId: string) {
-  return swr(`phrases:${userId}`, () => fetchPhrases(userId));
-}
-
-async function fetchPhrases(userId: string) {
-  const supabase = getSupabaseBrowserClient();
-  const { data, error } = await supabase
-    .from("pronunciation_phrases")
-    .select("*")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
-}
-
-export async function addPronunciationPhrase(
-  userId: string,
-  text: string,
-  translation: string | null,
-  source: "custom" | "situation" | "ai" = "custom"
-) {
-  const supabase = getSupabaseBrowserClient();
-  const { error } = await supabase
-    .from("pronunciation_phrases")
-    .upsert(
-      { user_id: userId, text, translation, source },
-      { onConflict: "user_id,text", ignoreDuplicates: true }
-    );
-  if (error) throw error;
-  invalidate("phrases:");
-}
-
-export async function deletePronunciationPhrase(id: string) {
-  const supabase = getSupabaseBrowserClient();
-  const { error } = await supabase.from("pronunciation_phrases").delete().eq("id", id);
-  if (error) throw error;
-  invalidate("phrases:");
 }
