@@ -21,7 +21,6 @@ import {
   IconChevronRight,
   IconDotsVertical,
   IconEdit,
-  IconRepeat,
   IconSparkles,
   IconTrash,
 } from "@/components/icons";
@@ -712,10 +711,7 @@ function FlashcardsContent() {
                 {card.gender && (
                   <p className="mt-1 text-xs text-stone-500">{card.gender}</p>
                 )}
-                <p className="mt-8 flex items-center gap-1.5 rounded-full border border-stone-700 px-3 py-1.5 text-xs text-stone-400">
-                  <IconRepeat size={13} />
-                  Toca la tarjeta para ver la traducción
-                </p>
+                <p className="mt-6 text-xs text-stone-600">Toca para ver la traducción</p>
               </>
             ) : (
               <>
@@ -765,12 +761,12 @@ function FlashcardsContent() {
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3">
+        <div className="mt-4 flex items-center gap-2 rounded-full border border-stone-800 bg-stone-900/60 p-1.5">
           <button
             onClick={handlePrev}
             disabled={index === 0}
             aria-label="Tarjeta anterior"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-stone-800 text-stone-200 transition active:scale-90 hover:bg-stone-700 disabled:opacity-30"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-300 transition hover:bg-stone-800 active:scale-90 disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <IconChevronLeft />
           </button>
@@ -778,19 +774,30 @@ function FlashcardsContent() {
           {flipped ? (
             <button
               onClick={handleContinue}
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-amber-500 text-base font-bold text-stone-950 transition active:scale-[0.98]"
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-amber-500 text-sm font-bold text-stone-950 transition hover:bg-amber-400 active:scale-[0.98]"
             >
               Siguiente tarjeta
-              <IconArrowRight size={18} />
+              <IconArrowRight size={16} />
             </button>
           ) : (
-            <div className="flex-1" aria-hidden />
+            <div
+              className="mx-3 h-1 flex-1 overflow-hidden rounded-full bg-stone-800"
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={total}
+              aria-valuenow={index + 1}
+            >
+              <div
+                className="h-full rounded-full bg-amber-500/70 transition-all"
+                style={{ width: `${((index + 1) / total) * 100}%` }}
+              />
+            </div>
           )}
 
           <button
             onClick={handleNext}
             aria-label="Tarjeta siguiente"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-stone-800 text-stone-200 transition active:scale-90 hover:bg-stone-700"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-300 transition hover:bg-stone-800 active:scale-90"
           >
             <IconChevronRight />
           </button>
