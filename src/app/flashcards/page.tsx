@@ -21,6 +21,7 @@ import {
   IconChevronRight,
   IconDotsVertical,
   IconEdit,
+  IconRepeat,
   IconSparkles,
   IconTrash,
 } from "@/components/icons";
@@ -711,12 +712,17 @@ function FlashcardsContent() {
                 {card.gender && (
                   <p className="mt-1 text-xs text-stone-500">{card.gender}</p>
                 )}
-                <p className="mt-5 text-[11px] tracking-[0.2em] text-stone-600 uppercase">
-                  Toca para ver la traducción
+                <p className="mt-8 flex items-center gap-1.5 rounded-full border border-stone-700 px-3 py-1.5 text-xs text-stone-400">
+                  <IconRepeat size={13} />
+                  Toca la tarjeta para ver la traducción
                 </p>
               </>
             ) : (
               <>
+                <p className="mb-2 text-sm text-stone-500">
+                  {card.article ? `${card.article} ` : ""}
+                  {card.word}
+                </p>
                 <p className="font-display text-3xl font-bold break-words text-amber-300 sm:text-4xl">
                   {card.translation}
                 </p>
@@ -778,12 +784,7 @@ function FlashcardsContent() {
               <IconArrowRight size={18} />
             </button>
           ) : (
-            <button
-              onClick={() => setFlipped(true)}
-              className="h-12 flex-1 rounded-full border border-stone-700 text-sm font-semibold text-stone-300 transition active:scale-[0.98] hover:border-amber-500 hover:text-amber-300"
-            >
-              Ver traducción
-            </button>
+            <div className="flex-1" aria-hidden />
           )}
 
           <button
