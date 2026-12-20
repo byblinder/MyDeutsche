@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { authFetch } from "@/lib/authFetch";
 import { useAuth } from "@/components/AuthProvider";
 import RequireAuth from "@/components/RequireAuth";
@@ -483,6 +483,8 @@ function FlashcardsContent() {
   const [queue, setQueue] = useState<CardWithState[] | null>(null);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const swipe = useRef<{ x: number; y: number; active: boolean; moved: boolean } | null>(null);
   const [sessionDone, setSessionDone] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
@@ -682,6 +684,45 @@ function FlashcardsContent() {
     setIndex((i) => Math.min(total, i + 1));
   }
 
+  const SWIPE_THRESHOLD = 70;
+
+  function onSwipeDown(e: React.PointerEvent) {
+    swipe.current = { x: e.clientX, y: e.clientY, active: false, moved: false };
+  }
+
+  function onSwipeMove(e: React.PointerEvent) {
+    const s = swipe.current;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (!s.active) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+      s.active = true;
+      s.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    setDragX(dx);
+  }
+
+  function onSwipeEnd() {
+    const s = swipe.current;
+    const dx = dragX;
+    setDragX(0);
+    if (!s?.active) {
+      swipe.current = null;
+      return;
+    }
+    // keep "moved" until the trailing click event has been ignored
+    swipe.current = { ...s, active: false };
+    setTimeout(() => (swipe.current = null), 0);
+    if (dx <= -SWIPE_THRESHOLD) {
+      if (flipped) handleContinue();
+      else handleNext();
+    } else if (dx >= SWIPE_THRESHOLD && index > 0) {
+      handlePrev();
+    }
+  }
+
   return (
     <FlashcardsShell sidebar={<CategorySidebar {...sidebarProps} />}>
       <div>
@@ -693,9 +734,23 @@ function FlashcardsContent() {
           onDeleted={handleDeckDeleted}
         />
 
-        <div className="relative">
+        <div
+          className="relative touch-pan-y select-none"
+          onPointerDown={onSwipeDown}
+          onPointerMove={onSwipeMove}
+          onPointerUp={onSwipeEnd}
+          onPointerCancel={onSwipeEnd}
+          style={{
+            transform: dragX ? `translateX(${dragX}px) rotate(${dragX / 25}deg)` : undefined,
+            opacity: dragX ? 1 - Math.min(Math.abs(dragX) / 400, 0.4) : 1,
+            transition: dragX ? "none" : "transform 0.2s, opacity 0.2s",
+          }}
+        >
           <button
-            onClick={() => setFlipped((f) => !f)}
+            onClick={() => {
+              if (swipe.current?.moved) return;
+              setFlipped((f) => !f);
+            }}
             className="flex min-h-[320px] w-full flex-col items-center justify-center rounded-3xl border border-stone-800 bg-stone-900/60 px-6 pt-14 pb-10 text-center transition hover:border-amber-500/40 sm:min-h-[360px] sm:px-10"
           >
             {!flipped ? (
@@ -711,7 +766,7 @@ function FlashcardsContent() {
                 {card.gender && (
                   <p className="mt-1 text-xs text-stone-500">{card.gender}</p>
                 )}
-                <p className="mt-6 text-xs text-stone-600">Toca para ver la traducción</p>
+                <p className="mt-6 text-xs text-stone-600">Toca para ver la traducción · desliza para pasar</p>
               </>
             ) : (
               <>
