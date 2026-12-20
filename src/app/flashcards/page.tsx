@@ -484,6 +484,7 @@ function FlashcardsContent() {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [dragX, setDragX] = useState(0);
+  const [flinging, setFlinging] = useState(false);
   const swipe = useRef<{ x: number; y: number; active: boolean; moved: boolean } | null>(null);
   const [sessionDone, setSessionDone] = useState(0);
   const [generating, setGenerating] = useState(false);
@@ -707,20 +708,31 @@ function FlashcardsContent() {
   function onSwipeEnd() {
     const s = swipe.current;
     const dx = dragX;
-    setDragX(0);
     if (!s?.active) {
       swipe.current = null;
+      setDragX(0);
       return;
     }
     // keep "moved" until the trailing click event has been ignored
     swipe.current = { ...s, active: false };
     setTimeout(() => (swipe.current = null), 0);
-    if (dx <= -SWIPE_THRESHOLD) {
-      if (flipped) handleContinue();
-      else handleNext();
-    } else if (dx >= SWIPE_THRESHOLD && index > 0) {
-      handlePrev();
+    const goNext = dx <= -SWIPE_THRESHOLD;
+    const goPrev = dx >= SWIPE_THRESHOLD && index > 0;
+    if (!goNext && !goPrev) {
+      setDragX(0);
+      return;
     }
+    // fling the card off-screen, then change card
+    setFlinging(true);
+    setDragX(goNext ? -520 : 520);
+    setTimeout(() => {
+      setFlinging(false);
+      setDragX(0);
+      if (goNext) {
+        if (flipped) handleContinue();
+        else handleNext();
+      } else handlePrev();
+    }, 160);
   }
 
   return (
@@ -734,18 +746,25 @@ function FlashcardsContent() {
           onDeleted={handleDeckDeleted}
         />
 
-        <div
-          className="relative touch-pan-y select-none"
-          onPointerDown={onSwipeDown}
-          onPointerMove={onSwipeMove}
-          onPointerUp={onSwipeEnd}
-          onPointerCancel={onSwipeEnd}
-          style={{
-            transform: dragX ? `translateX(${dragX}px) rotate(${dragX / 25}deg)` : undefined,
-            opacity: dragX ? 1 - Math.min(Math.abs(dragX) / 400, 0.4) : 1,
-            transition: dragX ? "none" : "transform 0.2s, opacity 0.2s",
-          }}
-        >
+        <div className="relative">
+          {index + 1 < total && (
+            <>
+              <div className="absolute inset-x-6 top-4 bottom-[-12px] rounded-3xl border border-stone-800/70 bg-stone-900/30" />
+              <div className="absolute inset-x-3 top-2 bottom-[-6px] rounded-3xl border border-stone-800 bg-stone-900/50" />
+            </>
+          )}
+          <div
+            className="relative touch-pan-y select-none"
+            onPointerDown={onSwipeDown}
+            onPointerMove={onSwipeMove}
+            onPointerUp={onSwipeEnd}
+            onPointerCancel={onSwipeEnd}
+            style={{
+              transform: dragX ? `translateX(${dragX}px) rotate(${dragX / 22}deg)` : undefined,
+              opacity: flinging ? 0 : 1 - Math.min(Math.abs(dragX) / 500, 0.3),
+              transition: dragX && !flinging ? "none" : "transform 0.16s ease-out, opacity 0.16s",
+            }}
+          >
           <button
             onClick={() => {
               if (swipe.current?.moved) return;
@@ -766,7 +785,7 @@ function FlashcardsContent() {
                 {card.gender && (
                   <p className="mt-1 text-xs text-stone-500">{card.gender}</p>
                 )}
-                <p className="mt-6 text-xs text-stone-600">Toca para ver la traducción · desliza para pasar</p>
+                <p className="mt-6 text-xs text-stone-600">Toca para ver la traducción</p>
               </>
             ) : (
               <>
@@ -814,9 +833,31 @@ function FlashcardsContent() {
               className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-500/15 text-amber-300 transition hover:bg-amber-500/25 active:scale-90 disabled:opacity-60"
             />
           </div>
+
+          <div
+            className="pointer-events-none absolute top-6 left-6 rounded-xl border-2 border-amber-400 px-3 py-1 text-sm font-extrabold tracking-wider text-amber-400 uppercase"
+            style={{ opacity: Math.min(Math.max(-dragX, 0) / SWIPE_THRESHOLD, 1), transform: "rotate(-8deg)" }}
+          >
+            {flipped ? "Vista ✓" : "Siguiente →"}
+          </div>
+          {index > 0 && (
+            <div
+              className="pointer-events-none absolute top-6 right-20 rounded-xl border-2 border-stone-400 px-3 py-1 text-sm font-extrabold tracking-wider text-stone-300 uppercase"
+              style={{ opacity: Math.min(Math.max(dragX, 0) / SWIPE_THRESHOLD, 1), transform: "rotate(8deg)" }}
+            >
+              ← Anterior
+            </div>
+          )}
+          </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-2 rounded-full border border-stone-800 bg-stone-900/60 p-1.5">
+        <p className="mt-3 flex items-center justify-center gap-2 text-xs text-stone-500">
+          <span className="animate-pulse">←</span>
+          desliza para pasar
+          <span className="animate-pulse">→</span>
+        </p>
+
+        <div className="mt-3 flex items-center gap-2 rounded-full border border-stone-800 bg-stone-900/60 p-1.5">
           <button
             onClick={handlePrev}
             disabled={index === 0}
