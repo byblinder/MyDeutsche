@@ -93,8 +93,10 @@ function SituationsContent() {
   const current = situations?.find((s) => s.slug === slug) ?? null;
 
   return (
-    <div className="animate-fade-in space-y-6">
-      <SectionHeader section="situations" />
+    <div className="animate-fade-in space-y-3 sm:space-y-6">
+      <div className="hidden sm:block">
+        <SectionHeader section="situations" />
+      </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">

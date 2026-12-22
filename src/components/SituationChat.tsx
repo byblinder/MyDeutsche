@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/authFetch";
+import { useT } from "@/components/LanguageProvider";
 import { speakGerman, similarityScore } from "@/lib/speech";
 import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
 import {
@@ -86,7 +87,7 @@ function PracticeLine({ text }: { text: string }) {
             start();
           }
         }}
-        className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
+        className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition ${
           listening
             ? "animate-pulse border-rose-500 text-rose-300"
             : "border-stone-600 text-stone-400 hover:border-amber-500 hover:text-amber-300"
@@ -96,7 +97,7 @@ function PracticeLine({ text }: { text: string }) {
         {listening ? "Escuchando..." : "Practicar pronunciación"}
       </button>
       {attempted && transcript && (
-        <p className="mt-1.5 text-[11px] text-stone-500">
+        <p className="mt-1.5 text-xs text-stone-500">
           Se oyó: <span className="text-stone-300">{transcript}</span>
           {score !== null && (
             <span
@@ -120,7 +121,7 @@ function VocabChips({ vocab }: { vocab?: VocabItem[] }) {
       {vocab.map((v, i) => (
         <span
           key={i}
-          className="rounded-full border border-stone-600 px-2 py-0.5 text-[10px] text-stone-300"
+          className="rounded-full border border-stone-600 px-2.5 py-1 text-xs text-stone-300"
         >
           {v.article && (
             <span className={`${articleClass[v.article]} mr-1`}>
@@ -195,14 +196,14 @@ function VoiceNote({ msg }: { msg: Msg }) {
           ))}
         </div>
         <span
-          className={`font-mono text-[11px] ${mine ? "text-stone-950/70" : "text-stone-400"}`}
+          className={`font-mono text-xs ${mine ? "text-stone-950/70" : "text-stone-400"}`}
         >
           {formatDuration(seconds)}
         </span>
       </div>
       <button
         onClick={() => setShowText((v) => !v)}
-        className={`mt-1.5 text-[11px] underline-offset-2 hover:underline ${
+        className={`mt-2 py-1 text-sm underline-offset-2 hover:underline ${
           mine ? "text-stone-950/70" : "text-stone-400"
         }`}
       >
@@ -210,10 +211,10 @@ function VoiceNote({ msg }: { msg: Msg }) {
       </button>
       {showText && (
         <div className="mt-1.5">
-          <p className="font-medium">{msg.text_de}</p>
+          <p className="text-[17px] leading-snug font-medium sm:text-base">{msg.text_de}</p>
           {msg.text_es && (
             <p
-              className={`text-sm italic ${mine ? "text-stone-950/70" : "text-stone-400"}`}
+              className={`mt-0.5 text-[15px] leading-snug italic sm:text-sm ${mine ? "text-stone-950/70" : "text-stone-400"}`}
             >
               {msg.text_es}
             </p>
@@ -230,10 +231,10 @@ function TextBubbleBody({ msg }: { msg: Msg }) {
   const mine = msg.role === "user";
   return (
     <div>
-      <p className="font-medium">{msg.text_de}</p>
+      <p className="text-[17px] leading-snug font-medium sm:text-base">{msg.text_de}</p>
       {msg.text_es && (
         <p
-          className={`text-sm italic ${mine ? "text-stone-950/70" : "text-stone-400"}`}
+          className={`mt-0.5 text-[15px] leading-snug italic sm:text-sm ${mine ? "text-stone-950/70" : "text-stone-400"}`}
         >
           {msg.text_es}
         </p>
@@ -253,7 +254,7 @@ function ListenButton({ text }: { text: string }) {
   return (
     <button
       onClick={() => speakGerman(text)}
-      className="mt-2 flex items-center gap-1.5 rounded-full border border-stone-600 px-2.5 py-1 text-[11px] text-stone-400 transition hover:border-amber-500 hover:text-amber-300"
+      className="mt-2 flex items-center gap-1.5 rounded-full border border-stone-600 px-3 py-1.5 text-xs text-stone-400 transition hover:border-amber-500 hover:text-amber-300"
     >
       <IconPlay size={10} />
       Escuchar
@@ -265,18 +266,18 @@ function Bubble({ msg }: { msg: Msg }) {
   const mine = msg.role === "user";
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[88%] sm:max-w-[75%] ${mine ? "items-end" : ""}`}>
+      <div className={`max-w-[94%] sm:max-w-[75%] ${mine ? "items-end" : ""}`}>
         {!mine && (
-          <p className="mb-1 ml-1 font-mono text-[10px] tracking-[0.2em] text-amber-400 uppercase">
+          <p className="mb-1 ml-1 font-mono text-xs tracking-[0.2em] text-amber-400 uppercase">
             {msg.speaker}
           </p>
         )}
         <div
-          className={`rounded-2xl px-4 py-3 ${
+          className={`rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 ${
             mine
               ? "rounded-tr-sm bg-amber-500 text-stone-950"
               : "rounded-tl-sm bg-stone-800 text-stone-100"
-          } ${msg.kind === "voice" ? "min-w-[15rem]" : ""}`}
+          } ${msg.kind === "voice" ? "min-w-[16rem]" : ""}`}
         >
           {msg.kind === "voice" ? (
             <VoiceNote msg={msg} />
@@ -286,14 +287,14 @@ function Bubble({ msg }: { msg: Msg }) {
         </div>
         {mine && msg.correction?.has_issues && (
           <div className="mt-1.5 rounded-xl border border-rose-800/40 bg-rose-950/20 p-2.5">
-            <p className="font-mono text-[10px] tracking-[0.2em] text-rose-300 uppercase">
+            <p className="font-mono text-xs tracking-[0.2em] text-rose-300 uppercase">
               Corrección
             </p>
-            <p className="text-sm text-emerald-300">
+            <p className="text-base text-emerald-300 sm:text-sm">
               {msg.correction.corrected}
             </p>
             {msg.correction.explanation && (
-              <p className="mt-0.5 text-xs text-stone-400">
+              <p className="mt-0.5 text-sm text-stone-400 sm:text-xs">
                 {msg.correction.explanation}
               </p>
             )}
@@ -305,6 +306,7 @@ function Bubble({ msg }: { msg: Msg }) {
 }
 
 export default function SituationChat({ situation }: { situation: Situation }) {
+  const { locale } = useT();
   const opener = situation.dialogue[0];
   const initialMessage = (): Msg => ({
     id: "opener",
@@ -377,6 +379,7 @@ export default function SituationChat({ situation }: { situation: Situation }) {
           situationContext: situation.description,
           history,
           userMessage: text,
+          locale,
         }),
       });
       const body = await res.json().catch(() => ({}));
@@ -462,13 +465,13 @@ export default function SituationChat({ situation }: { situation: Situation }) {
   }
 
   return (
-    <section className="flex h-[calc(100dvh-24rem)] min-h-[360px] flex-col sm:h-[72dvh] sm:min-h-[480px] overflow-hidden rounded-2xl border border-stone-800 bg-stone-900/40 lg:h-[calc(100dvh-15rem)]">
-      <header className="flex items-center gap-3 border-b border-stone-800 px-5 py-3">
+    <section className="-mx-4 flex h-[calc(100dvh-15rem)] min-h-[360px] flex-col overflow-hidden border-y border-stone-800 bg-stone-900/40 sm:mx-0 sm:h-[72dvh] sm:min-h-[480px] sm:rounded-2xl sm:border lg:h-[calc(100dvh-15rem)]">
+      <header className="flex items-center gap-3 border-b border-stone-800 px-4 py-2.5 sm:px-5 sm:py-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-400">
           <IconChat size={20} />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-display truncate text-lg leading-tight font-bold">
+          <h2 className="font-display truncate text-base leading-tight font-bold sm:text-lg">
             {situation.title}
           </h2>
           <p className="truncate text-xs text-stone-500">
@@ -487,7 +490,7 @@ export default function SituationChat({ situation }: { situation: Situation }) {
 
       <div
         ref={scrollRef}
-        className="flex-1 space-y-3 overflow-y-auto px-5 py-5"
+        className="flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-5 sm:py-5"
       >
         {messages.map((m) => (
           <Bubble key={m.id} msg={m} />
@@ -507,7 +510,7 @@ export default function SituationChat({ situation }: { situation: Situation }) {
         )}
       </div>
 
-      <div className="space-y-2 border-t border-stone-800 p-3">
+      <div className="space-y-2 border-t border-stone-800 p-2.5 sm:p-3">
         {suggested.length > 0 && !recording && (
           <div className="flex gap-2 overflow-x-auto pb-1">
             {suggested.map((opt, i) => (
@@ -515,7 +518,7 @@ export default function SituationChat({ situation }: { situation: Situation }) {
                 key={i}
                 onClick={() => send(opt)}
                 disabled={pending}
-                className="shrink-0 rounded-full border border-stone-700 px-3 py-1.5 text-xs text-stone-300 transition hover:border-amber-500/60 hover:text-amber-300 disabled:opacity-50"
+                className="shrink-0 rounded-full border border-stone-700 px-3.5 py-2 text-sm text-stone-300 transition hover:border-amber-500/60 hover:text-amber-300 disabled:opacity-50"
               >
                 {opt}
               </button>
@@ -558,7 +561,7 @@ export default function SituationChat({ situation }: { situation: Situation }) {
               }}
               placeholder="Escribe en alemán..."
               rows={1}
-              className="max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-stone-700 bg-stone-950 px-4 py-2.5 text-sm outline-none focus:border-amber-500"
+              className="max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-stone-700 bg-stone-950 px-4 py-2.5 text-base outline-none focus:border-amber-500"
             />
             {input.trim() || !supported ? (
               <button

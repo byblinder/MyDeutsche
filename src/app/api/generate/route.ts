@@ -7,6 +7,7 @@ import {
   getAIModel,
   getAIProvider,
 } from "@/lib/ai";
+import { LOCALES } from "@/lib/i18n/messages";
 import type { Article, DialogueStep } from "@/lib/types/database";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ interface GenerateBody {
   situationContext?: string;
   history?: HistoryTurn[];
   userMessage?: string;
+  locale?: string;
 }
 
 const situationSchemaHint = `{
@@ -47,11 +49,11 @@ const situationSchemaHint = `{
   ]
 }`;
 
-const situationReplySchemaHint = `{
-  "correction": { "has_issues": boolean, "corrected": string|null (la frase del alumno corregida en aleman, null si no hay errores), "explanation": string|null (en español, 1 frase muy breve explicando el fallo principal, null si no hay errores) },
-  "reply": { "speaker": string (el mismo personaje u otro coherente con la escena), "text_de": string (respuesta natural en aleman, 1 a 2 frases), "text_es": string (traduccion al español) },
+const situationReplySchemaHint = (lang: string) => `{
+  "correction": { "has_issues": boolean, "corrected": string|null (la frase del alumno corregida en aleman, null si no hay errores), "explanation": string|null (en ${lang}, 1 frase muy breve explicando el fallo principal, null si no hay errores) },
+  "reply": { "speaker": string (el mismo personaje u otro coherente con la escena), "text_de": string (respuesta natural en aleman, 1 a 2 frases), "text_es": string (traduccion al ${lang}) },
   "options": string[] (exactamente 3 posibles respuestas del alumno en aleman para el siguiente turno; deben sonar naturales y no ser triviales: al menos una debe ser una opcion sutilmente incorrecta o menos adecuada -ej. registro informal cuando toca formal, caso o articulo equivocado, orden de palabras raro- para que el alumno tenga que pensar, pero sin ser un error absurdo obvio),
-  "vocab": [ { "word": string (aleman, sin articulo), "article": "der"|"die"|"das"|null, "translation": string (español) } ] (0 a 3 palabras clave nuevas usadas en tu respuesta "reply")
+  "vocab": [ { "word": string (aleman, sin articulo), "article": "der"|"die"|"das"|null, "translation": string (${lang}) } ] (0 a 3 palabras clave nuevas usadas en tu respuesta "reply")
 }`;
 
 const flashcardsSchemaHint = `{
@@ -131,6 +133,7 @@ function sanitize(raw: GenerateBody): GenerateBody {
         }))
       : undefined,
     userMessage: str(raw.userMessage, 1000),
+    locale: str(raw.locale, 5),
   };
 }
 
@@ -235,6 +238,7 @@ export async function POST(req: Request) {
       }
       const situationTitle = body.situationTitle?.trim() || "Conversación en Alemania";
       const situationContext = body.situationContext?.trim() || "";
+      const langName = LOCALES.find((l) => l.code === body.locale)?.english ?? "Spanish";
       const history = (body.history ?? []).slice(-10);
       const historyText =
         history.map((h) => `${h.speaker}: ${h.text_de}`).join("\n") || "(inicio de la conversación)";
@@ -246,12 +250,16 @@ export async function POST(req: Request) {
           {
             role: "system",
             content:
-              'Eres el/los personaje(s) de un juego de rol para practicar aleman conversacional real con un hispanohablante que vive en Alemania. Mantienes la escena "' +
+              'Eres el/los personaje(s) de un juego de rol para practicar aleman conversacional real con un alumno cuya lengua materna es ' +
+              langName +
+              ' y que vive en Alemania. Mantienes la escena "' +
               situationTitle +
               '"' +
               (situationContext ? ` (${situationContext})` : "") +
-              ". Responde SIEMPRE en tu papel de personaje, de forma natural y breve (1-2 frases), continuando la conversacion de forma coherente con el historial. Antes de responder, revisa la ULTIMA frase que escribio el alumno: si tiene errores claros de gramatica, orden, articulo, caso o vocabulario, marca has_issues=true y da la version corregida y una explicacion muy breve en español; si esta bien (aunque sea sencilla), has_issues=false y corrected/explanation en null. No seas quisquilloso con errores triviales de puntuacion o mayusculas. Responde solo JSON con este formato exacto: " +
-              situationReplySchemaHint,
+              ". Responde SIEMPRE en tu papel de personaje, de forma natural y breve (1-2 frases), continuando la conversacion de forma coherente con el historial. Antes de responder, revisa la ULTIMA frase que escribio el alumno: si tiene errores claros de gramatica, orden, articulo, caso o vocabulario, marca has_issues=true y da la version corregida y una explicacion muy breve en " +
+              langName +
+              "; si esta bien (aunque sea sencilla), has_issues=false y corrected/explanation en null. No seas quisquilloso con errores triviales de puntuacion o mayusculas. Responde solo JSON con este formato exacto: " +
+              situationReplySchemaHint(langName),
           },
           {
             role: "user",
