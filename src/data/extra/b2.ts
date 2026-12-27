@@ -915,7 +915,7 @@ const b2xExamStep: ExtraStep = {
     q("«Dar importancia a la puntualidad»", ["Wert auf Pünktlichkeit legen", "Wert zu Pünktlichkeit legen", "Wert für Pünktlichkeit legen"], "Wert auf Pünktlichkeit legen", "Wert legen auf + Akkusativ."),
     q("«Eso se puede resolver.»", ["Das lässt sich lösen.", "Das lässt lösen sich.", "Das ist lösen."], "Das lässt sich lösen.", "sich lassen + infinitivo."),
     q("«A pesar del ruido»", ["Trotz des Lärms", "Trotz dem Lärm", "Trotz der Lärm"], "Trotz des Lärms", "trotz + Genitiv."),
-    q("«¿Me echas una mano?» con tono suave", ["Kannst du mir mal helfen?", "Kannst du mir eben helfen?", "Kannst du mir wohl helfen?"], "Kannst du mir mal helfen?", "mal suaviza la petición."),
+    q("«¿Me echas una mano?» con tono suave", ["Kannst du mir mal helfen?", "Kannst du mir ja helfen?", "Kannst du mir wohl helfen?"], "Kannst du mir mal helfen?", "mal suaviza la petición."),
     q("«Probablemente está de viaje.»", ["Er ist wohl verreist.", "Er ist halt verreist.", "Er ist doch verreist."], "Er ist wohl verreist.", "wohl = suposición."),
   ],
   slides: [],

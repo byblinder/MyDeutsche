@@ -19,7 +19,7 @@
         },
         {
           "heading": "Truco práctico",
-          "body": "Si dudas entre 'mein' o 'meine', pregúntate el artículo del sustantivo: der/das -> mein; die -> meine."
+          "body": "Si dudas entre 'mein' o 'meine', pregúntate el artículo del sustantivo: der/das -> mein; die -> meine (en Nominativ)."
         }
       ],
       "exercises": [
@@ -40,6 +40,30 @@
           "choices": ["sie", "Sie", "ihr", "du"],
           "answer": "Sie",
           "explanation": "'Sie' (usted/ustedes) siempre lleva mayúscula."
+        },
+        {
+          "prompt": "«___ seid sehr nett.» (vosotros)",
+          "choices": ["Ihr", "Sie", "Wir", "Du"],
+          "answer": "Ihr",
+          "explanation": "ihr = vosotros, y va con 'seid'."
+        },
+        {
+          "prompt": "«Das ist ___ Auto.» (nuestro; das Auto)",
+          "choices": ["unser", "unsere", "unseren", "euer"],
+          "answer": "unser",
+          "explanation": "Neutro en Nominativ: 'unser', sin -e."
+        },
+        {
+          "prompt": "«Wo ist ___ Tasche?» (tu, informal; die Tasche)",
+          "choices": ["deine", "dein", "deinen", "Ihre"],
+          "answer": "deine",
+          "explanation": "Femenino: 'deine'. 'Ihre' sería de usted."
+        },
+        {
+          "prompt": "En «Maria und ihr Bruder», «ihr» significa…",
+          "choices": ["su (de ella)", "vosotros", "su (de él)", "usted"],
+          "answer": "su (de ella)",
+          "explanation": "'ihr' delante de un sustantivo es el posesivo de 'sie' (ella)."
         }
       ]
     }
@@ -75,6 +99,30 @@
           "choices": ["t", "et", "st", "est"],
           "answer": "et",
           "explanation": "arbeiten termina en -t, se añade una -e- de apoyo: er arbeitet."
+        },
+        {
+          "prompt": "«Wir ___ in Berlin.» (wohnen)",
+          "choices": ["wohnen", "wohnt", "wohnst", "wohne"],
+          "answer": "wohnen",
+          "explanation": "wir -en: wir wohnen."
+        },
+        {
+          "prompt": "«Ihr ___ Spanisch.» (lernen)",
+          "choices": ["lernt", "lernen", "lernst", "lerne"],
+          "answer": "lernt",
+          "explanation": "ihr -t: ihr lernt."
+        },
+        {
+          "prompt": "«Sie ___ jeden Tag.» (ellos; arbeiten)",
+          "choices": ["arbeiten", "arbeitet", "arbeitest", "arbeite"],
+          "answer": "arbeiten",
+          "explanation": "sie (ellos) -en: sie arbeiten."
+        },
+        {
+          "prompt": "«Was ___ du am Wochenende?» (machen)",
+          "choices": ["machst", "macht", "mache", "machen"],
+          "answer": "machst",
+          "explanation": "du -st: du machst."
         }
       ]
     }
@@ -120,6 +168,30 @@
           "choices": ["sprechst", "sprichst", "spreche", "sprecht"],
           "answer": "sprichst",
           "explanation": "sprechen cambia e->i en 'du': du sprichst."
+        },
+        {
+          "prompt": "«Ihr ___ sehr müde.» (sein)",
+          "choices": ["seid", "seit", "sind", "ist"],
+          "answer": "seid",
+          "explanation": "ihr seid. Ojo: 'seit' (desde) es otra palabra."
+        },
+        {
+          "prompt": "«Er ___ gern Pizza.» (essen)",
+          "choices": ["isst", "esst", "essen", "esse"],
+          "answer": "isst",
+          "explanation": "essen cambia e -> i: du isst, er isst."
+        },
+        {
+          "prompt": "«___ du Geschwister?» (haben)",
+          "choices": ["Hast", "Hat", "Habst", "Haben"],
+          "answer": "Hast",
+          "explanation": "du hast."
+        },
+        {
+          "prompt": "«Sie ___ einen Film.» (ella; sehen)",
+          "choices": ["sieht", "seht", "sehen", "siehst"],
+          "answer": "sieht",
+          "explanation": "sehen cambia e -> ie: sie sieht."
         }
       ]
     }
@@ -155,6 +227,30 @@
           "choices": ["der", "den", "die", "dem"],
           "answer": "die",
           "explanation": "El femenino no cambia entre Nominativ y Akkusativ."
+        },
+        {
+          "prompt": "«Ich habe ___ Bruder.» (un; der Bruder)",
+          "choices": ["einen", "ein", "eine", "einem"],
+          "answer": "einen",
+          "explanation": "Masculino en Akkusativ: ein -> einen."
+        },
+        {
+          "prompt": "«Wir kaufen ___ Auto.» (das Auto)",
+          "choices": ["das", "den", "dem", "der"],
+          "answer": "das",
+          "explanation": "El neutro no cambia en Akkusativ."
+        },
+        {
+          "prompt": "«Kennst du ___ Lehrerin?» (die Lehrerin)",
+          "choices": ["die", "den", "der", "dem"],
+          "answer": "die",
+          "explanation": "El femenino no cambia en Akkusativ."
+        },
+        {
+          "prompt": "En «Der Hund sieht den Ball», ¿qué es el objeto directo?",
+          "choices": ["den Ball", "der Hund", "sieht", "no hay"],
+          "answer": "den Ball",
+          "explanation": "'den' marca el Akkusativ: es lo que se ve."
         }
       ]
     }
@@ -190,6 +286,30 @@
           "choices": ["Am", "Im", "Auf", "Zu"],
           "answer": "Am",
           "explanation": "Para días concretos se usa 'am' (a + dem): am Montag."
+        },
+        {
+          "prompt": "¿Cómo se dice 67?",
+          "choices": ["siebenundsechzig", "sechsundsiebzig", "sechzigsieben", "siebzigsechs"],
+          "answer": "siebenundsechzig",
+          "explanation": "Unidad + und + decena: sieben-und-sechzig."
+        },
+        {
+          "prompt": "«___ Juli habe ich Urlaub.» (en julio)",
+          "choices": ["Im", "Am", "Um", "In"],
+          "answer": "Im",
+          "explanation": "Meses y estaciones: im (in dem)."
+        },
+        {
+          "prompt": "«Mittwoch» es…",
+          "choices": ["miércoles", "martes", "jueves", "domingo"],
+          "answer": "miércoles",
+          "explanation": "Mittwoch = 'mitad de la semana'."
+        },
+        {
+          "prompt": "«Der Kurs beginnt ___ 9 Uhr.»",
+          "choices": ["um", "am", "im", "zu"],
+          "answer": "um",
+          "explanation": "Horas: um. Días: am. Meses: im."
         }
       ]
     }
@@ -304,6 +424,30 @@
           "choices": ["Die Rechnung, bitte.", "Der Rechnung, bitte.", "Das Rechnung, bitte.", "Rechnung ja."],
           "answer": "Die Rechnung, bitte.",
           "explanation": "die Rechnung es femenino, y así se usa en Nominativ para pedirla."
+        },
+        {
+          "prompt": "«Ich ___ ein Wasser, bitte.» (quisiera)",
+          "choices": ["möchte", "möchten", "möchtest", "möchtet"],
+          "answer": "möchte",
+          "explanation": "ich möchte: la forma educada para pedir."
+        },
+        {
+          "prompt": "¿Qué significa «zum Mitnehmen»?",
+          "choices": ["para llevar", "para tomar aquí", "sin azúcar", "con leche"],
+          "answer": "para llevar",
+          "explanation": "mitnehmen = llevarse algo."
+        },
+        {
+          "prompt": "«Ich esse kein Fleisch.» significa…",
+          "choices": ["No como carne.", "No como pescado.", "Como poca carne.", "No bebo leche."],
+          "answer": "No como carne.",
+          "explanation": "das Fleisch = la carne; 'kein' lo niega."
+        },
+        {
+          "prompt": "«Was ___ das?» (¿cuánto cuesta?)",
+          "choices": ["kostet", "kosten", "kostest", "kostete"],
+          "answer": "kostet",
+          "explanation": "Was kostet das? = ¿Cuánto cuesta?"
         }
       ]
     }
@@ -339,6 +483,30 @@
           "choices": ["Können Sie einkaufen gehen?", "Kannst du einkaufen gehen?", "Kann Sie einkaufen?", "Du können einkaufen?"],
           "answer": "Kannst du einkaufen gehen?",
           "explanation": "Con un amigo/compañero de piso se usa 'du'."
+        },
+        {
+          "prompt": "En la Ausländerbehörde pides ayuda:",
+          "choices": ["Können Sie mir helfen?", "Kannst du mir helfen?", "Kann du mir helfen?", "Können du mir helfen?"],
+          "answer": "Können Sie mir helfen?",
+          "explanation": "En la administración siempre 'Sie'."
+        },
+        {
+          "prompt": "Saludas a un niño de 8 años:",
+          "choices": ["Wie heißt du?", "Wie heißen Sie?", "Wie heißt Sie?", "Wie heißen du?"],
+          "answer": "Wie heißt du?",
+          "explanation": "A los niños se les tutea."
+        },
+        {
+          "prompt": "«Woher kommen ___?» (a tu nuevo jefe)",
+          "choices": ["Sie", "du", "ihr", "sie"],
+          "answer": "Sie",
+          "explanation": "Formal: 'Sie' con mayúscula."
+        },
+        {
+          "prompt": "Tu vecina te dice «Sagen Sie doch du zu mir». Te pide…",
+          "choices": ["que la tutees", "que le hables de usted", "que hables más alto", "que te vayas"],
+          "answer": "que la tutees",
+          "explanation": "'du sagen' = tutear."
         }
       ]
     }
@@ -374,6 +542,30 @@
           "choices": ["Mein", "Meine", "Meinen", "Meiner"],
           "answer": "Mein",
           "explanation": "der Bruder es masculino, así que el posesivo es 'mein' sin -e."
+        },
+        {
+          "prompt": "«___ Schwester heißt Lena.» (mi; die Schwester)",
+          "choices": ["Meine", "Mein", "Meinen", "Meiner"],
+          "answer": "Meine",
+          "explanation": "Femenino: meine."
+        },
+        {
+          "prompt": "Las palabras en -ung (die Zeitung, die Wohnung) son…",
+          "choices": ["femeninas", "masculinas", "neutras", "depende"],
+          "answer": "femeninas",
+          "explanation": "-ung, -heit, -keit, -ion: siempre 'die'."
+        },
+        {
+          "prompt": "Los diminutivos en -chen (das Brötchen, das Mädchen) son…",
+          "choices": ["neutros", "femeninos", "masculinos", "depende"],
+          "answer": "neutros",
+          "explanation": "-chen y -lein: siempre 'das'."
+        },
+        {
+          "prompt": "«Ich habe ___ Schwester.» (una)",
+          "choices": ["eine", "ein", "einen", "einer"],
+          "answer": "eine",
+          "explanation": "Femenino: eine (igual en Akkusativ)."
         }
       ]
     }
@@ -409,6 +601,30 @@
           "choices": ["darfst", "darf", "dürft", "dürfen"],
           "answer": "darfst",
           "explanation": "2ª persona singular de dürfen: du darfst."
+        },
+        {
+          "prompt": "«Ich ___ heute arbeiten.» (müssen)",
+          "choices": ["muss", "musst", "müsse", "müssen"],
+          "answer": "muss",
+          "explanation": "ich muss, sin -e."
+        },
+        {
+          "prompt": "«___ du Deutsch sprechen?» (können)",
+          "choices": ["Kannst", "Kann", "Könnt", "Können"],
+          "answer": "Kannst",
+          "explanation": "du kannst."
+        },
+        {
+          "prompt": "¿Cuál es correcta?",
+          "choices": ["Ich will morgen ins Kino gehen.", "Ich will gehen morgen ins Kino.", "Ich gehen will morgen ins Kino.", "Ich will morgen gehe ins Kino."],
+          "answer": "Ich will morgen ins Kino gehen.",
+          "explanation": "Modal en 2.ª posición, infinitivo al final."
+        },
+        {
+          "prompt": "«Hier ___ man nicht parken.» (está prohibido)",
+          "choices": ["darf", "muss", "will", "möchte"],
+          "answer": "darf",
+          "explanation": "nicht dürfen = estar prohibido."
         }
       ]
     }
@@ -444,6 +660,30 @@
           "choices": ["nicht", "keine", "kein", "keinen"],
           "answer": "keine",
           "explanation": "Sustantivo sin artículo definido: se niega con 'keine' (plural/femenino)."
+        },
+        {
+          "prompt": "«Ich habe ___ Auto.» (no tengo coche; das Auto)",
+          "choices": ["kein", "keine", "nicht", "keinen"],
+          "answer": "kein",
+          "explanation": "Sustantivo con 'ein' -> kein (neutro)."
+        },
+        {
+          "prompt": "«Ich komme heute ___.»",
+          "choices": ["nicht", "kein", "keine", "keinen"],
+          "answer": "nicht",
+          "explanation": "Se niega el verbo: nicht."
+        },
+        {
+          "prompt": "«Das ist ___ Problem.» (no es un problema)",
+          "choices": ["kein", "nicht", "keine", "keinen"],
+          "answer": "kein",
+          "explanation": "das Problem, neutro: kein Problem."
+        },
+        {
+          "prompt": "«Er trinkt ___ Kaffee.» (no bebe café; der Kaffee)",
+          "choices": ["keinen", "kein", "keine", "keiner"],
+          "answer": "keinen",
+          "explanation": "Masculino en Akkusativ: keinen."
         }
       ]
     }
@@ -558,6 +798,30 @@
           "choices": ["Wo", "Wohin", "Woher", "Warum"],
           "answer": "Wohin",
           "explanation": "'Wohin' pregunta por el destino: Wohin gehst du?"
+        },
+        {
+          "prompt": "«___ heißt du?»",
+          "choices": ["Wie", "Wo", "Wer", "Was"],
+          "answer": "Wie",
+          "explanation": "Wie heißt du? = ¿Cómo te llamas?"
+        },
+        {
+          "prompt": "«___ kommst du?» — «Aus Mexiko.»",
+          "choices": ["Woher", "Wohin", "Wo", "Wann"],
+          "answer": "Woher",
+          "explanation": "woher = de dónde."
+        },
+        {
+          "prompt": "«___ ist das?» — «Das ist mein Bruder.»",
+          "choices": ["Wer", "Was", "Wie", "Wo"],
+          "answer": "Wer",
+          "explanation": "wer = quién (personas)."
+        },
+        {
+          "prompt": "«___ beginnt der Film?» — «Um acht.»",
+          "choices": ["Wann", "Wie", "Wo", "Was"],
+          "answer": "Wann",
+          "explanation": "wann = cuándo."
         }
       ]
     }
@@ -578,7 +842,7 @@
         },
         {
           "heading": "El artículo en plural",
-          "body": "Todos los sustantivos en plural usan 'die', sin importar su género en singular: der Mann -> die Männer."
+          "body": "Todos los sustantivos en plural usan 'die' (en Nominativ y Akkusativ), sin importar su género en singular: der Mann -> die Männer."
         }
       ],
       "exercises": [
@@ -593,6 +857,30 @@
           "choices": ["die Autos", "die Autoen", "die Autör", "die Auten"],
           "answer": "die Autos",
           "explanation": "Palabras extranjeras suelen formar el plural con -s: die Autos."
+        },
+        {
+          "prompt": "die Frau -> plural",
+          "choices": ["die Frauen", "die Fraus", "die Fraue", "die Frauer"],
+          "answer": "die Frauen",
+          "explanation": "Muchos femeninos: -en."
+        },
+        {
+          "prompt": "der Tisch -> plural",
+          "choices": ["die Tische", "die Tischen", "die Tischs", "die Tischer"],
+          "answer": "die Tische",
+          "explanation": "Muchos masculinos: -e."
+        },
+        {
+          "prompt": "das Buch -> plural",
+          "choices": ["die Bücher", "die Buche", "die Buchs", "die Büchen"],
+          "answer": "die Bücher",
+          "explanation": "-er con Umlaut: Buch -> Bücher."
+        },
+        {
+          "prompt": "der Lehrer -> plural",
+          "choices": ["die Lehrer", "die Lehrers", "die Lehreren", "die Lehrerin"],
+          "answer": "die Lehrer",
+          "explanation": "Los masculinos en -er no cambian."
         }
       ]
     }
@@ -628,6 +916,30 @@
           "choices": ["Helfen Sie!", "Sie helfen!", "Hilf!", "Helft!"],
           "answer": "Helfen Sie!",
           "explanation": "Con 'Sie' el verbo va antes del pronombre."
+        },
+        {
+          "prompt": "Imperativo con du de «nehmen»:",
+          "choices": ["Nimm!", "Nehm!", "Nimmst!", "Nehmt!"],
+          "answer": "Nimm!",
+          "explanation": "Si cambia e -> i (du nimmst), el imperativo también: Nimm!"
+        },
+        {
+          "prompt": "Imperativo con ihr de «kommen»:",
+          "choices": ["Kommt!", "Komm!", "Kommen!", "Kommst!"],
+          "answer": "Kommt!",
+          "explanation": "ihr: igual que el presente, sin pronombre."
+        },
+        {
+          "prompt": "«___ ruhig!» (sein, con du)",
+          "choices": ["Sei", "Bist", "Seid", "Sein"],
+          "answer": "Sei",
+          "explanation": "sein es irregular: sei (du), seid (ihr), seien Sie."
+        },
+        {
+          "prompt": "«Machen Sie bitte das Fenster zu.» es…",
+          "choices": ["una petición de usted", "una orden a un amigo", "una pregunta", "una prohibición"],
+          "answer": "una petición de usted",
+          "explanation": "Verbo + Sie + bitte: imperativo formal."
         }
       ]
     }
@@ -663,6 +975,30 @@
           "choices": ["habe", "hat", "bin", "hast"],
           "answer": "bin",
           "explanation": "'gehen' es verbo de movimiento: ich bin gegangen."
+        },
+        {
+          "prompt": "Partizip II de «machen»:",
+          "choices": ["gemacht", "gemachen", "macht", "gemachte"],
+          "answer": "gemacht",
+          "explanation": "Regular: ge- + raíz + -t."
+        },
+        {
+          "prompt": "«Wir ___ gestern nach Hamburg gefahren.»",
+          "choices": ["sind", "haben", "hat", "ist"],
+          "answer": "sind",
+          "explanation": "fahren (movimiento) va con sein."
+        },
+        {
+          "prompt": "«Er hat eine Pizza ___.» (essen)",
+          "choices": ["gegessen", "geesst", "gegesst", "isst"],
+          "answer": "gegessen",
+          "explanation": "Irregular: essen -> gegessen."
+        },
+        {
+          "prompt": "«Was ___ du am Wochenende gemacht?»",
+          "choices": ["hast", "bist", "hat", "habt"],
+          "answer": "hast",
+          "explanation": "machen va con haben: du hast gemacht."
         }
       ]
     }
@@ -702,7 +1038,7 @@
           "explanation": "Plural irregular: die Kinder."
         },
         {
-          "prompt": "¿Qué artículo usan TODOS los sustantivos en plural?",
+          "prompt": "¿Qué artículo usan TODOS los sustantivos en plural (en Nominativ)?",
           "choices": ["der", "die", "das", "depende del género original"],
           "answer": "die",
           "explanation": "En plural el artículo definido es siempre 'die'."
@@ -781,6 +1117,30 @@
           "choices": ["ich", "mich", "mir", "mein"],
           "answer": "mir",
           "explanation": "'helfen' pide Dativ; 'ich' en Dativ es 'mir'."
+        },
+        {
+          "prompt": "«Ich wohne bei ___ Eltern.» (mis; plural)",
+          "choices": ["meinen", "meine", "meiner", "meinem"],
+          "answer": "meinen",
+          "explanation": "Plural en Dativ: -en (meinen Eltern)."
+        },
+        {
+          "prompt": "«Das Buch gehört ___.» (a él)",
+          "choices": ["ihm", "ihn", "er", "sein"],
+          "answer": "ihm",
+          "explanation": "gehören pide Dativ: ihm."
+        },
+        {
+          "prompt": "«Ich gebe ___ Kind einen Apfel.» (das Kind)",
+          "choices": ["dem", "das", "den", "der"],
+          "answer": "dem",
+          "explanation": "A quién se da: Dativ. das -> dem."
+        },
+        {
+          "prompt": "«Wir danken ___ für die Hilfe.» (a usted)",
+          "choices": ["Ihnen", "Sie", "Ihr", "Ihre"],
+          "answer": "Ihnen",
+          "explanation": "danken pide Dativ; Sie -> Ihnen."
         }
       ]
     }
@@ -820,6 +1180,30 @@
           "choices": ["aufstehe / -", "stehe / auf", "stehe auf / -", "aufstehe auf / -"],
           "answer": "stehe / auf",
           "explanation": "Verbo separable: 'stehe' se conjuga y 'auf' se va al final."
+        },
+        {
+          "prompt": "«Ich weiß, ___ du recht hast.»",
+          "choices": ["dass", "das", "des", "was"],
+          "answer": "dass",
+          "explanation": "Conjunción que introduce una frase: dass (con ss)."
+        },
+        {
+          "prompt": "¿Cuál está bien escrita?",
+          "choices": ["groß", "gros", "grohs", "groos"],
+          "answer": "groß",
+          "explanation": "Vocal larga + ß."
+        },
+        {
+          "prompt": "«Ich rufe dich morgen ___.» (anrufen)",
+          "choices": ["an", "auf", "um", "ab"],
+          "answer": "an",
+          "explanation": "anrufen es separable: rufe … an."
+        },
+        {
+          "prompt": "En alemán se escriben siempre con mayúscula…",
+          "choices": ["los sustantivos", "solo los nombres propios", "los verbos", "los adjetivos"],
+          "answer": "los sustantivos",
+          "explanation": "Todos los sustantivos: der Tisch, die Liebe."
         }
       ]
     }
@@ -855,6 +1239,30 @@
           "choices": ["gebekommen", "bekommen", "bekommt", "bekam"],
           "answer": "bekommen",
           "explanation": "Los verbos con prefijo inseparable no añaden 'ge-': bekommen."
+        },
+        {
+          "prompt": "«Ich habe das Buch ___.» (lesen)",
+          "choices": ["gelesen", "gelest", "gelesst", "lesen"],
+          "answer": "gelesen",
+          "explanation": "Irregular: lesen -> gelesen."
+        },
+        {
+          "prompt": "«Wir haben gestern lange ___.» (telefonieren)",
+          "choices": ["telefoniert", "getelefoniert", "telefonierten", "getelefonieren"],
+          "answer": "telefoniert",
+          "explanation": "-ieren: sin ge-."
+        },
+        {
+          "prompt": "«Er ist um 6 Uhr ___.» (aufstehen)",
+          "choices": ["aufgestanden", "aufgestehen", "geaufstanden", "aufstand"],
+          "answer": "aufgestanden",
+          "explanation": "Separable: el ge- va en medio."
+        },
+        {
+          "prompt": "«Sie hat mir eine Nachricht ___.» (schreiben)",
+          "choices": ["geschrieben", "geschreibt", "geschriebt", "schrieb"],
+          "answer": "geschrieben",
+          "explanation": "Irregular: schreiben -> geschrieben."
         }
       ]
     }
@@ -890,6 +1298,30 @@
           "choices": ["kann", "konnte", "könnte", "kannte"],
           "answer": "konnte",
           "explanation": "Präteritum de können: ich konnte."
+        },
+        {
+          "prompt": "«Wir ___ letztes Jahr in Italien.» (sein)",
+          "choices": ["waren", "warst", "war", "wart"],
+          "answer": "waren",
+          "explanation": "wir waren."
+        },
+        {
+          "prompt": "«___ du gestern Zeit?» (haben, pasado)",
+          "choices": ["Hattest", "Hatte", "Hast", "Hattet"],
+          "answer": "Hattest",
+          "explanation": "du hattest."
+        },
+        {
+          "prompt": "«Ich ___ früh aufstehen.» (müssen, pasado)",
+          "choices": ["musste", "muss", "müsste", "mussten"],
+          "answer": "musste",
+          "explanation": "Präteritum sin Umlaut: musste. 'müsste' es condicional."
+        },
+        {
+          "prompt": "«Er ___ nicht kommen.» (wollen, pasado)",
+          "choices": ["wollte", "will", "wollten", "wolltet"],
+          "answer": "wollte",
+          "explanation": "er wollte."
         }
       ]
     }
@@ -925,6 +1357,30 @@
           "choices": ["-e", "-er", "-en", "-es"],
           "answer": "-es",
           "explanation": "Con 'ein' en neutro, el adjetivo lleva la marca fuerte: -es."
+        },
+        {
+          "prompt": "die neu___ Wohnung (Nominativ)",
+          "choices": ["-e", "-en", "-er", "-es"],
+          "answer": "-e",
+          "explanation": "Tras der/die/das en Nominativ: -e."
+        },
+        {
+          "prompt": "ein alt___ Haus (das Haus, Nominativ)",
+          "choices": ["-es", "-e", "-er", "-en"],
+          "answer": "-es",
+          "explanation": "'ein' no marca el neutro: lo marca el adjetivo (-es)."
+        },
+        {
+          "prompt": "eine nett___ Kollegin (Nominativ)",
+          "choices": ["-e", "-er", "-en", "-es"],
+          "answer": "-e",
+          "explanation": "'eine' ya marca el femenino: -e."
+        },
+        {
+          "prompt": "Ich habe einen neu___ Computer. (der Computer, Akkusativ)",
+          "choices": ["-en", "-er", "-e", "-es"],
+          "answer": "-en",
+          "explanation": "Masculino en Akkusativ: einen neuen."
         }
       ]
     }
@@ -1039,6 +1495,30 @@
           "choices": ["guter", "gutter", "besser", "am besten"],
           "answer": "besser",
           "explanation": "gut tiene un comparativo irregular: besser."
+        },
+        {
+          "prompt": "Superlativo de «gut»: «Das ist ___.»",
+          "choices": ["am besten", "am gutesten", "am bester", "besser"],
+          "answer": "am besten",
+          "explanation": "gut -> besser -> am besten."
+        },
+        {
+          "prompt": "«Ich trinke ___ Tee als Kaffee.» (gern, comparativo)",
+          "choices": ["lieber", "gerner", "mehr gern", "am liebsten"],
+          "answer": "lieber",
+          "explanation": "gern -> lieber -> am liebsten."
+        },
+        {
+          "prompt": "«Mein Bruder ist ___ als ich.» (alt)",
+          "choices": ["älter", "alter", "mehr alt", "am ältesten"],
+          "answer": "älter",
+          "explanation": "Adjetivo corto con Umlaut: alt -> älter."
+        },
+        {
+          "prompt": "«Anna ist so groß ___ Maria.» (igual de alta)",
+          "choices": ["wie", "als", "wenn", "dass"],
+          "answer": "wie",
+          "explanation": "Igualdad: so … wie. Desigualdad: -er als."
         }
       ]
     }
@@ -1074,6 +1554,30 @@
           "choices": ["der", "die", "dem", "den"],
           "answer": "der",
           "explanation": "Ubicación fija (wo?) = Dativ; femenino en Dativ: der."
+        },
+        {
+          "prompt": "«Ich gehe in ___ Park.» (der Park)",
+          "choices": ["den", "dem", "der", "das"],
+          "answer": "den",
+          "explanation": "Movimiento (wohin?): Akkusativ."
+        },
+        {
+          "prompt": "«Wir sitzen in ___ Küche.» (die Küche)",
+          "choices": ["der", "die", "dem", "den"],
+          "answer": "der",
+          "explanation": "Ubicación (wo?): Dativ, die -> der."
+        },
+        {
+          "prompt": "«Das Buch liegt auf ___ Tisch.» (der Tisch)",
+          "choices": ["dem", "den", "der", "das"],
+          "answer": "dem",
+          "explanation": "liegen = estar: Dativ."
+        },
+        {
+          "prompt": "«Stell die Flasche in ___ Kühlschrank!» (der Kühlschrank)",
+          "choices": ["den", "dem", "der", "die"],
+          "answer": "den",
+          "explanation": "stellen = poner (movimiento): Akkusativ."
         }
       ]
     }
@@ -1109,6 +1613,30 @@
           "choices": ["weil", "dass", "wenn", "ob"],
           "answer": "wenn",
           "explanation": "'wenn' introduce una condición: si tengo tiempo."
+        },
+        {
+          "prompt": "«Ich glaube, dass er morgen ___.» (kommen)",
+          "choices": ["kommt", "kommen", "kommt er", "er kommt"],
+          "answer": "kommt",
+          "explanation": "Tras 'dass' el verbo va al final."
+        },
+        {
+          "prompt": "«Ich lerne Deutsch, ___ ich in Berlin arbeite.»",
+          "choices": ["weil", "denn", "deshalb", "trotzdem"],
+          "answer": "weil",
+          "explanation": "Verbo al final -> weil. Con 'denn' sería: denn ich arbeite."
+        },
+        {
+          "prompt": "¿Cuál es correcta?",
+          "choices": ["Ich weiß, dass du müde bist.", "Ich weiß, dass du bist müde.", "Ich weiß, dass bist du müde.", "Ich weiß dass, du müde bist."],
+          "answer": "Ich weiß, dass du müde bist.",
+          "explanation": "Coma antes de 'dass' y verbo al final."
+        },
+        {
+          "prompt": "«Si tengo tiempo, te llamo.»",
+          "choices": ["Wenn ich Zeit habe, rufe ich dich an.", "Wenn ich habe Zeit, ich rufe dich an.", "Wenn ich Zeit habe, ich rufe dich an.", "Wenn habe ich Zeit, rufe ich dich an."],
+          "answer": "Wenn ich Zeit habe, rufe ich dich an.",
+          "explanation": "La subordinada ocupa la 1.ª posición: después va el verbo."
         }
       ]
     }
@@ -1144,6 +1672,30 @@
           "choices": ["meine", "meiner", "meinen", "meinem"],
           "answer": "meiner",
           "explanation": "Femenino en Dativ: mein -> meiner."
+        },
+        {
+          "prompt": "«Ich besuche ___ Eltern.» (mis; Akkusativ, plural)",
+          "choices": ["meine", "meinen", "meiner", "mein"],
+          "answer": "meine",
+          "explanation": "Plural en Akkusativ: meine."
+        },
+        {
+          "prompt": "«Wir sprechen mit ___ Lehrer.» (nuestro; mit pide Dativ)",
+          "choices": ["unserem", "unseren", "unser", "unsere"],
+          "answer": "unserem",
+          "explanation": "Masculino en Dativ: -em."
+        },
+        {
+          "prompt": "«Hast du ___ Ausweis?» (tu; der Ausweis, Akkusativ)",
+          "choices": ["deinen", "dein", "deinem", "deiner"],
+          "answer": "deinen",
+          "explanation": "Masculino en Akkusativ: -en."
+        },
+        {
+          "prompt": "«Ich gebe ___ Schwester ein Geschenk.» (mi; Dativ)",
+          "choices": ["meiner", "meine", "meinem", "meinen"],
+          "answer": "meiner",
+          "explanation": "Femenino en Dativ: -er."
         }
       ]
     }
@@ -1179,6 +1731,30 @@
           "choices": ["dich", "dir", "du", "sich"],
           "answer": "dich",
           "explanation": "'sich fühlen' con 'du' usa 'dich'."
+        },
+        {
+          "prompt": "«Wir treffen ___ um acht.»",
+          "choices": ["uns", "euch", "sich", "wir"],
+          "answer": "uns",
+          "explanation": "wir -> uns."
+        },
+        {
+          "prompt": "«Er wäscht ___ die Hände.»",
+          "choices": ["sich", "ihn", "ihm", "er"],
+          "answer": "sich",
+          "explanation": "Reflexivo de er/sie/es: sich."
+        },
+        {
+          "prompt": "«Ich interessiere ___ für Kunst.»",
+          "choices": ["mich", "mir", "ich", "sich"],
+          "answer": "mich",
+          "explanation": "sich interessieren für: ich interessiere mich."
+        },
+        {
+          "prompt": "«Ich putze ___ die Zähne.» (ya hay objeto directo)",
+          "choices": ["mir", "mich", "ich", "sich"],
+          "answer": "mir",
+          "explanation": "Si hay otro objeto (die Zähne), el reflexivo va en Dativ: mir."
         }
       ]
     }
@@ -1293,6 +1869,30 @@
           "choices": ["spricht", "sprach", "gesprochen", "sprechte"],
           "answer": "sprach",
           "explanation": "sprechen es irregular en Präteritum: er sprach."
+        },
+        {
+          "prompt": "«Ich ___ gestern einen langen Artikel.» (lesen, Präteritum)",
+          "choices": ["las", "lest", "lieste", "gelesen"],
+          "answer": "las",
+          "explanation": "lesen -> las."
+        },
+        {
+          "prompt": "«Wir ___ um 8 Uhr an.» (ankommen, Präteritum)",
+          "choices": ["kamen", "kommten", "kommen", "kämen"],
+          "answer": "kamen",
+          "explanation": "kommen -> kam, wir kamen."
+        },
+        {
+          "prompt": "«Sie ___ den ganzen Tag.» (ella; arbeiten, Präteritum)",
+          "choices": ["arbeitete", "arbeitet", "arbeite", "arbeitetete"],
+          "answer": "arbeitete",
+          "explanation": "Regular en -t: -ete."
+        },
+        {
+          "prompt": "«Er ___ mir eine E-Mail.» (schreiben, Präteritum)",
+          "choices": ["schrieb", "schreibte", "schrob", "geschrieben"],
+          "answer": "schrieb",
+          "explanation": "schreiben -> schrieb."
         }
       ]
     }
@@ -1324,10 +1924,34 @@
           "explanation": "'nachdem' + acción anterior usa Plusquamperfekt: hatte gegessen."
         },
         {
-          "prompt": "Ich ___ schon nach Hause gegangen, als du anrufst hast.",
+          "prompt": "Ich ___ schon nach Hause gegangen, als du anriefst.",
           "choices": ["habe", "hatte", "war", "bin"],
           "answer": "war",
           "explanation": "'gehen' usa sein; Plusquamperfekt: war gegangen."
+        },
+        {
+          "prompt": "«Als ich ankam, ___ der Zug schon abgefahren.»",
+          "choices": ["war", "hatte", "ist", "hat"],
+          "answer": "war",
+          "explanation": "abfahren (movimiento) va con sein: war abgefahren."
+        },
+        {
+          "prompt": "«Nachdem sie das Buch gelesen ___, sah sie den Film.»",
+          "choices": ["hatte", "war", "hat", "habe"],
+          "answer": "hatte",
+          "explanation": "lesen va con haben: hatte gelesen."
+        },
+        {
+          "prompt": "«Ich ___ ihn vorher nie gesehen.» (Plusquamperfekt)",
+          "choices": ["hatte", "war", "habe", "bin"],
+          "answer": "hatte",
+          "explanation": "sehen va con haben."
+        },
+        {
+          "prompt": "Plusquamperfekt de «ich gehe»:",
+          "choices": ["ich war gegangen", "ich hatte gegangen", "ich bin gegangen", "ich ging"],
+          "answer": "ich war gegangen",
+          "explanation": "war + Partizip II. 'bin gegangen' es Perfekt."
         }
       ]
     }
@@ -1363,6 +1987,30 @@
           "choices": ["der", "den", "dem", "dessen"],
           "answer": "dem",
           "explanation": "'vertrauen' pide Dativ; masculino en Dativ: dem."
+        },
+        {
+          "prompt": "«Das ist die Frau, ___ ich gestern gesehen habe.»",
+          "choices": ["die", "der", "den", "dem"],
+          "answer": "die",
+          "explanation": "Femenino en Akkusativ: die."
+        },
+        {
+          "prompt": "«Der Kurs, ___ ich besuche, ist sehr gut.»",
+          "choices": ["den", "der", "dem", "das"],
+          "answer": "den",
+          "explanation": "Masculino en Akkusativ (ich besuche den Kurs): den."
+        },
+        {
+          "prompt": "«Die Kinder, ___ im Park spielen, sind laut.»",
+          "choices": ["die", "denen", "der", "den"],
+          "answer": "die",
+          "explanation": "Plural, sujeto (Nominativ): die."
+        },
+        {
+          "prompt": "«Mein Freund, ___ Vater Arzt ist, studiert Medizin.»",
+          "choices": ["dessen", "deren", "den", "dem"],
+          "answer": "dessen",
+          "explanation": "Posesivo de un masculino: dessen (cuyo)."
         }
       ]
     }
@@ -1398,6 +2046,30 @@
           "choices": ["habe", "hatte", "hätte", "haben würde"],
           "answer": "hätte",
           "explanation": "Konjunktiv II de haben: hätte."
+        },
+        {
+          "prompt": "«Ich ___ gern einen Kaffee.» (pedir con educación)",
+          "choices": ["hätte", "hatte", "hättest", "hattet"],
+          "answer": "hätte",
+          "explanation": "Ich hätte gern … = Querría …"
+        },
+        {
+          "prompt": "«Wenn ich du ___, würde ich das nicht machen.»",
+          "choices": ["wäre", "bin", "war", "sei"],
+          "answer": "wäre",
+          "explanation": "Hipótesis: wäre."
+        },
+        {
+          "prompt": "«An deiner Stelle ___ ich mehr schlafen.»",
+          "choices": ["würde", "werde", "wurde", "wird"],
+          "answer": "würde",
+          "explanation": "Consejo: würde + infinitivo."
+        },
+        {
+          "prompt": "«Es ___ schön, wenn du kommen könntest.»",
+          "choices": ["wäre", "ist", "war", "sei"],
+          "answer": "wäre",
+          "explanation": "Las dos partes de la hipótesis en Konjunktiv II."
         }
       ]
     }
@@ -1433,6 +2105,30 @@
           "choices": ["wird", "wurde", "war", "ist"],
           "answer": "wurde",
           "explanation": "Pasiva en pasado: wurde + Partizip II."
+        },
+        {
+          "prompt": "«Hier ___ Deutsch gesprochen.»",
+          "choices": ["wird", "werden", "hat", "ist"],
+          "answer": "wird",
+          "explanation": "Pasiva de proceso: werden + Partizip II."
+        },
+        {
+          "prompt": "«Die Fenster ___ jeden Tag geputzt.»",
+          "choices": ["werden", "wird", "haben", "hat"],
+          "answer": "werden",
+          "explanation": "Sujeto plural (die Fenster): werden."
+        },
+        {
+          "prompt": "Pasiva de «Man repariert das Auto»:",
+          "choices": ["Das Auto wird repariert.", "Das Auto hat repariert.", "Das Auto wird reparieren.", "Das Auto repariert."],
+          "answer": "Das Auto wird repariert.",
+          "explanation": "werden + Partizip II."
+        },
+        {
+          "prompt": "«Das Museum wurde 1900 ___.» (eröffnen)",
+          "choices": ["eröffnet", "eröffnen", "eröffnete", "geeröffnet"],
+          "answer": "eröffnet",
+          "explanation": "Prefijo inseparable er-: sin ge-."
         }
       ]
     }
@@ -1547,6 +2243,30 @@
           "choices": ["der", "des", "dem", "die"],
           "answer": "der",
           "explanation": "'wegen' pide Genitiv; femenino en Genitiv: der."
+        },
+        {
+          "prompt": "«Das ist das Auto ___ Nachbarn.» (mi; der Nachbar)",
+          "choices": ["meines", "meinem", "meinen", "mein"],
+          "answer": "meines",
+          "explanation": "Masculino en Genitiv: meines."
+        },
+        {
+          "prompt": "«Trotz ___ Regens gehen wir spazieren.» (Genitiv)",
+          "choices": ["des", "dem", "der", "den"],
+          "answer": "des",
+          "explanation": "trotz + Genitiv: des Regens."
+        },
+        {
+          "prompt": "«Die Farbe ___ Hauses gefällt mir.» (das Haus)",
+          "choices": ["des", "dem", "der", "das"],
+          "answer": "des",
+          "explanation": "Neutro en Genitiv: des Hauses."
+        },
+        {
+          "prompt": "«Während ___ Woche arbeite ich viel.» (die Woche)",
+          "choices": ["der", "des", "die", "dem"],
+          "answer": "der",
+          "explanation": "Femenino en Genitiv: der."
         }
       ]
     }
@@ -1582,6 +2302,30 @@
           "choices": ["um", "damit", "obwohl", "dass"],
           "answer": "damit",
           "explanation": "Sujetos distintos (ich / du) -> 'damit' con verbo conjugado."
+        },
+        {
+          "prompt": "«Ich spare Geld, ___ ich ein Auto kaufen kann.»",
+          "choices": ["damit", "um", "obwohl", "dass"],
+          "answer": "damit",
+          "explanation": "Frase completa con verbo al final: damit."
+        },
+        {
+          "prompt": "«Er geht zur Arbeit, ___ er krank ist.»",
+          "choices": ["obwohl", "deshalb", "damit", "um"],
+          "answer": "obwohl",
+          "explanation": "Contraste: obwohl."
+        },
+        {
+          "prompt": "«Ich fahre nach Berlin, um meine Freunde ___.»",
+          "choices": ["zu besuchen", "besuchen", "besuche", "zu besuche"],
+          "answer": "zu besuchen",
+          "explanation": "um … zu + infinitivo."
+        },
+        {
+          "prompt": "«___ es kalt war, gingen wir schwimmen.»",
+          "choices": ["Obwohl", "Trotzdem", "Damit", "Um"],
+          "answer": "Obwohl",
+          "explanation": "Obwohl + verbo al final; 'trotzdem' va en la principal."
         }
       ]
     }
@@ -1617,6 +2361,30 @@
           "choices": ["-e", "-er", "-es", "-en"],
           "answer": "-es",
           "explanation": "Con 'ein' en neutro Nominativ: -es."
+        },
+        {
+          "prompt": "mit dem neu___ Auto (Dativ)",
+          "choices": ["-en", "-e", "-em", "-es"],
+          "answer": "-en",
+          "explanation": "Tras artículo definido en Dativ: -en."
+        },
+        {
+          "prompt": "Ich trinke kalt___ Wasser. (sin artículo, Akkusativ, das Wasser)",
+          "choices": ["-es", "-e", "-en", "-em"],
+          "answer": "-es",
+          "explanation": "Sin artículo, el adjetivo marca el neutro: kaltes."
+        },
+        {
+          "prompt": "Ich suche eine günstig___ Wohnung. (Akkusativ)",
+          "choices": ["-e", "-en", "-er", "-es"],
+          "answer": "-e",
+          "explanation": "Femenino en Akkusativ con 'eine': -e."
+        },
+        {
+          "prompt": "Wir wohnen in einem alt___ Haus. (Dativ)",
+          "choices": ["-en", "-em", "-es", "-e"],
+          "answer": "-en",
+          "explanation": "'einem' ya marca el Dativ: -en."
         }
       ]
     }
@@ -1652,6 +2420,30 @@
           "choices": ["an", "für", "auf", "von"],
           "answer": "für",
           "explanation": "'sich interessieren für' + Akkusativ."
+        },
+        {
+          "prompt": "«Ich denke oft ___ dich.»",
+          "choices": ["an", "auf", "über", "für"],
+          "answer": "an",
+          "explanation": "denken an + Akkusativ."
+        },
+        {
+          "prompt": "«Hast du Angst ___ Hunden?»",
+          "choices": ["vor", "von", "für", "an"],
+          "answer": "vor",
+          "explanation": "Angst haben vor + Dativ."
+        },
+        {
+          "prompt": "«Wir sprechen ___ das Problem.»",
+          "choices": ["über", "von", "an", "auf"],
+          "answer": "über",
+          "explanation": "sprechen über + Akkusativ."
+        },
+        {
+          "prompt": "«Ich freue mich ___ deinen Besuch morgen.» (algo futuro)",
+          "choices": ["auf", "über", "an", "für"],
+          "answer": "auf",
+          "explanation": "Futuro: sich freuen auf. Pasado: sich freuen über."
         }
       ]
     }
@@ -1687,6 +2479,30 @@
           "choices": ["ist", "er ist", "ist er", "sein ist"],
           "answer": "ist",
           "explanation": "En la pregunta indirecta, el verbo va al final."
+        },
+        {
+          "prompt": "«Weißt du, ___ der Supermarkt öffnet?» (¿cuándo?)",
+          "choices": ["wann", "ob", "wenn", "dass"],
+          "answer": "wann",
+          "explanation": "Se mantiene la palabra interrogativa: wann."
+        },
+        {
+          "prompt": "«Er fragt, ob ich Zeit ___.»",
+          "choices": ["habe", "habe ich", "hab ich", "haben"],
+          "answer": "habe",
+          "explanation": "Verbo al final tras 'ob'."
+        },
+        {
+          "prompt": "¿Cuál es correcta?",
+          "choices": ["Ich frage mich, warum er nicht kommt.", "Ich frage mich, warum kommt er nicht.", "Ich frage mich, warum er kommt nicht.", "Ich frage mich, ob warum er nicht kommt."],
+          "answer": "Ich frage mich, warum er nicht kommt.",
+          "explanation": "Pregunta indirecta: verbo al final."
+        },
+        {
+          "prompt": "«Ist das Museum heute offen?» en pregunta indirecta:",
+          "choices": ["Wissen Sie, ob das Museum heute offen ist?", "Wissen Sie, dass das Museum heute offen ist?", "Wissen Sie, ob ist das Museum heute offen?", "Wissen Sie, wenn das Museum heute offen ist?"],
+          "answer": "Wissen Sie, ob das Museum heute offen ist?",
+          "explanation": "Pregunta de sí/no -> ob + verbo al final."
         }
       ]
     }
@@ -1801,6 +2617,30 @@
           "choices": ["hat", "habe", "hätte", "haben"],
           "answer": "habe",
           "explanation": "Konjunktiv I de haben: habe."
+        },
+        {
+          "prompt": "«Sie sagte, sie ___ morgen.» (kommen, Konjunktiv I)",
+          "choices": ["komme", "kommt", "käme", "kommen"],
+          "answer": "komme",
+          "explanation": "Konjunktiv I: raíz + -e."
+        },
+        {
+          "prompt": "«Der Sprecher erklärte, man ___ das Problem lösen.» (können, Konjunktiv I)",
+          "choices": ["könne", "kann", "könnte", "können"],
+          "answer": "könne",
+          "explanation": "können -> er könne."
+        },
+        {
+          "prompt": "«Sie sagen, sie ___ keine Zeit.» (ellos)",
+          "choices": ["hätten", "haben", "habe", "hatten"],
+          "answer": "hätten",
+          "explanation": "'sie haben' en Konjunktiv I es igual que el indicativo: se usa Konjunktiv II (hätten)."
+        },
+        {
+          "prompt": "Konjunktiv I de «er wird»:",
+          "choices": ["er werde", "er würde", "er wird", "er wurde"],
+          "answer": "er werde",
+          "explanation": "werden -> er werde."
         }
       ]
     }
@@ -1836,6 +2676,30 @@
           "choices": ["kann", "könnte", "kannte", "können"],
           "answer": "kann",
           "explanation": "El modal va conjugado, el resto al final: kann...gelöst werden."
+        },
+        {
+          "prompt": "«Die Formulare müssen bis Montag ___.» (abgeben)",
+          "choices": ["abgegeben werden", "abgeben werden", "abgegeben worden", "werden abgegeben"],
+          "answer": "abgegeben werden",
+          "explanation": "Modal + Partizip II + werden."
+        },
+        {
+          "prompt": "«Hier darf nicht ___.» (rauchen)",
+          "choices": ["geraucht werden", "rauchen werden", "geraucht wird", "geraucht worden"],
+          "answer": "geraucht werden",
+          "explanation": "Pasiva impersonal con modal."
+        },
+        {
+          "prompt": "«Das Problem ___ nicht gelöst werden.» (no se pudo)",
+          "choices": ["konnte", "kann", "könnte", "wurde"],
+          "answer": "konnte",
+          "explanation": "Pasado: el modal va en Präteritum."
+        },
+        {
+          "prompt": "«Der Termin sollte verschoben ___.»",
+          "choices": ["werden", "wird", "worden", "wurde"],
+          "answer": "werden",
+          "explanation": "Modal + Partizip II + werden (infinitivo)."
         }
       ]
     }
@@ -1871,6 +2735,30 @@
           "choices": ["die anziehende Ausstellung", "die angezogene Ausstellung", "die anziehte Ausstellung", "die Ausstellung anziehend"],
           "answer": "die anziehende Ausstellung",
           "explanation": "Partizip I (activo, en curso): anziehend + terminación -e."
+        },
+        {
+          "prompt": "«das ___ Kind» (el niño que llora)",
+          "choices": ["weinende", "geweinte", "weinte", "weinend"],
+          "answer": "weinende",
+          "explanation": "Acción en curso: Partizip I + terminación."
+        },
+        {
+          "prompt": "«die ___ Tür» (la puerta ya cerrada)",
+          "choices": ["geschlossene", "schließende", "geschlossen", "schließte"],
+          "answer": "geschlossene",
+          "explanation": "Resultado: Partizip II + terminación."
+        },
+        {
+          "prompt": "«der seit Jahren ___ Streit» (que dura desde hace años)",
+          "choices": ["andauernde", "angedauerte", "andauernd", "andauerte"],
+          "answer": "andauernde",
+          "explanation": "Algo que sigue en curso: Partizip I."
+        },
+        {
+          "prompt": "«die gestern ___ Nachricht» (publicada ayer)",
+          "choices": ["veröffentlichte", "veröffentlichende", "veröffentlicht", "veröffentlichten"],
+          "answer": "veröffentlichte",
+          "explanation": "Partizip II + -e (Nominativ, con 'die')."
         }
       ]
     }
@@ -1891,21 +2779,45 @@
         },
         {
           "heading": "Por qué se usa",
-          "body": "Permite condensar ideas: 'Weil die Technologie sich entwickelt, ...' -> 'Aufgrund der technologischen Entwicklung, ...'."
+          "body": "Permite condensar ideas: 'Weil die Technologie sich entwickelt, ...' -> 'Aufgrund der technologischen Entwicklung ...'."
         }
       ],
       "exercises": [
         {
-          "prompt": "Sustantivo de 'entwickeln' (desarrollar):",
+          "prompt": "Sustantivo en -ung de 'entwickeln' (desarrollar):",
           "choices": ["das Entwickeln", "die Entwicklung", "der Entwickler", "das Entwickelte"],
           "answer": "die Entwicklung",
           "explanation": "'entwickeln' -> 'die Entwicklung' (el desarrollo), sufijo -ung."
         },
         {
-          "prompt": "Sustantivo de 'forschen' (investigar):",
+          "prompt": "Sustantivo en -ung de 'forschen' (investigar):",
           "choices": ["das Forschen", "die Forschung", "der Forscher", "die Forschte"],
           "answer": "die Forschung",
           "explanation": "'forschen' -> 'die Forschung' (la investigación)."
+        },
+        {
+          "prompt": "Sustantivo de «ankommen»:",
+          "choices": ["die Ankunft", "die Ankommung", "das Ankommnis", "der Ankam"],
+          "answer": "die Ankunft",
+          "explanation": "Irregular: ankommen -> die Ankunft."
+        },
+        {
+          "prompt": "Sustantivo de «verkaufen»:",
+          "choices": ["der Verkauf", "die Verkaufung", "das Verkaufnis", "der Verkäufung"],
+          "answer": "der Verkauf",
+          "explanation": "Raíz sin terminación: der Verkauf."
+        },
+        {
+          "prompt": "Nominaliza «weil es regnet»:",
+          "choices": ["wegen des Regens", "wegen dem Regnen", "wegen der Regnung", "wegen Regnet"],
+          "answer": "wegen des Regens",
+          "explanation": "weil + verbo -> wegen + Genitiv."
+        },
+        {
+          "prompt": "Nominaliza «nachdem er angekommen war»:",
+          "choices": ["nach seiner Ankunft", "nach seinem Ankommen war", "nach er Ankunft", "nach seine Ankunft"],
+          "answer": "nach seiner Ankunft",
+          "explanation": "nachdem + verbo -> nach + Dativ."
         }
       ]
     }
@@ -1937,10 +2849,34 @@
           "explanation": "'je...desto': la segunda parte se introduce con 'desto'."
         },
         {
-          "prompt": "Die Lösung ist ___ einfach ___ effektiv.",
+          "prompt": "Die Lösung ist ___ einfach ___ effektiv. (es simple y además eficaz)",
           "choices": ["sowohl / als auch", "weder / noch", "je / desto", "entweder / oder"],
           "answer": "sowohl / als auch",
           "explanation": "'sowohl...als auch' une dos elementos con el mismo peso."
+        },
+        {
+          "prompt": "«Wir fahren ___ mit dem Zug ___ mit dem Bus.» (uno de los dos)",
+          "choices": ["entweder / oder", "sowohl / als auch", "weder / noch", "je / desto"],
+          "answer": "entweder / oder",
+          "explanation": "entweder … oder = o … o."
+        },
+        {
+          "prompt": "«Die Wohnung ist sowohl hell ___ ruhig.»",
+          "choices": ["als auch", "noch", "oder", "desto"],
+          "answer": "als auch",
+          "explanation": "sowohl … als auch = tanto … como."
+        },
+        {
+          "prompt": "«Er hat ___ angerufen ___ geschrieben.» (ni llamó ni escribió)",
+          "choices": ["weder / noch", "entweder / oder", "sowohl / als auch", "nicht / oder"],
+          "answer": "weder / noch",
+          "explanation": "weder … noch = ni … ni."
+        },
+        {
+          "prompt": "«Zwar ist die Wohnung klein, ___ sie ist günstig.»",
+          "choices": ["aber", "denn", "oder", "sondern"],
+          "answer": "aber",
+          "explanation": "zwar … aber = es cierto que … pero."
         }
       ]
     }
@@ -1998,13 +2934,13 @@
           "explanation": "Partizip I (activo): anziehend + -e."
         },
         {
-          "prompt": "Sustantivo de 'entwickeln':",
+          "prompt": "Sustantivo en -ung de 'entwickeln':",
           "choices": ["das Entwickeln", "die Entwicklung", "der Entwickler", "das Entwickelte"],
           "answer": "die Entwicklung",
           "explanation": "'entwickeln' -> 'die Entwicklung'."
         },
         {
-          "prompt": "Sustantivo de 'forschen':",
+          "prompt": "Sustantivo en -ung de 'forschen':",
           "choices": ["das Forschen", "die Forschung", "der Forscher", "die Forschte"],
           "answer": "die Forschung",
           "explanation": "'forschen' -> 'die Forschung'."
@@ -2016,7 +2952,7 @@
           "explanation": "'je...desto'."
         },
         {
-          "prompt": "Die Lösung ist ___ einfach ___ effektiv.",
+          "prompt": "Die Lösung ist ___ einfach ___ effektiv. (es simple y además eficaz)",
           "choices": ["sowohl / als auch", "weder / noch", "je / desto", "entweder / oder"],
           "answer": "sowohl / als auch",
           "explanation": "'sowohl...als auch' une dos elementos."
@@ -2040,7 +2976,7 @@
         },
         {
           "heading": "Preposición + wo(r)- para cosas",
-          "body": "'Das Projekt, worüber wir sprechen' en vez de 'über das wir sprechen', cuando el antecedente es una cosa."
+          "body": "Con cosas, la preposición + relativo ('über das') también puede ser wo(r)- + preposición ('worüber'). Tras alles, etwas, nichts o una frase entera, wo(r)- es obligatorio: 'Das ist alles, woran ich mich erinnere'. Con personas nunca: 'der Mann, über den wir sprechen'."
         }
       ],
       "exercises": [
@@ -2051,10 +2987,34 @@
           "explanation": "El antecedente es toda la frase anterior: se usa 'was'."
         },
         {
-          "prompt": "Das ist das Thema, ___ wir lange diskutiert haben (über + relativo, cosa).",
-          "choices": ["über das", "worüber", "über wen", "wobei"],
+          "prompt": "Das ist alles, ___ ich mich erinnern kann (sich erinnern an).",
+          "choices": ["woran", "an das", "an dem", "wofür"],
+          "answer": "woran",
+          "explanation": "Tras alles, etwas o nichts, la preposición se une a wo(r)-: woran."
+        },
+        {
+          "prompt": "«Das ist alles, ___ ich weiß.»",
+          "choices": ["was", "das", "der", "wo"],
+          "answer": "was",
+          "explanation": "Tras alles, etwas, nichts: was."
+        },
+        {
+          "prompt": "«Berlin ist die Stadt, ___ ich am liebsten lebe.»",
+          "choices": ["wo", "was", "wer", "wohin"],
+          "answer": "wo",
+          "explanation": "Lugar: wo (o 'in der')."
+        },
+        {
+          "prompt": "«Es gibt nichts, ___ ich mich mehr freue.» (sich freuen auf)",
+          "choices": ["worauf", "auf das", "wofür", "was"],
+          "answer": "worauf",
+          "explanation": "Tras 'nichts' + preposición: wo(r)- obligatorio."
+        },
+        {
+          "prompt": "«Sie hat den Job bekommen, ___ sie sehr froh ist.» (froh sein über)",
+          "choices": ["worüber", "über das", "was", "wofür"],
           "answer": "worüber",
-          "explanation": "Antecedente-cosa con 'über': se contrae en worüber."
+          "explanation": "Se refiere a toda la frase: wo(r)- + preposición."
         }
       ]
     }
@@ -2090,6 +3050,30 @@
           "choices": ["wird", "würde", "wurde", "war"],
           "answer": "wird",
           "explanation": "Futur II: wird + Partizip II + sein."
+        },
+        {
+          "prompt": "«Ich ___ dich morgen anrufen.» (promesa)",
+          "choices": ["werde", "würde", "wurde", "wird"],
+          "answer": "werde",
+          "explanation": "Futur I: werden + infinitivo."
+        },
+        {
+          "prompt": "«Bis Freitag ___ wir das Projekt abgeschlossen haben.»",
+          "choices": ["werden", "würden", "wurden", "sind"],
+          "answer": "werden",
+          "explanation": "Futur II: algo terminado en un momento futuro."
+        },
+        {
+          "prompt": "«Wo ist Tom?» — «Er ___ wohl noch im Büro sein.» (suposición)",
+          "choices": ["wird", "wurde", "werde", "worden"],
+          "answer": "wird",
+          "explanation": "werden + wohl: suposición sobre el presente."
+        },
+        {
+          "prompt": "Futur II de «er geht»:",
+          "choices": ["er wird gegangen sein", "er wird gegangen haben", "er wird gehen", "er würde gehen"],
+          "answer": "er wird gegangen sein",
+          "explanation": "gehen va con sein."
         }
       ]
     }
@@ -2115,7 +3099,7 @@
       ],
       "exercises": [
         {
-          "prompt": "Conector para introducir un contraste fuerte:",
+          "prompt": "Conector para introducir una objeción o un contraste:",
           "choices": ["außerdem", "allerdings", "zunächst", "schließlich"],
           "answer": "allerdings",
           "explanation": "'allerdings' introduce un contraste o matización."
@@ -2125,6 +3109,30 @@
           "choices": ["dennoch", "außerdem", "obwohl", "als"],
           "answer": "außerdem",
           "explanation": "'außerdem' suma un argumento nuevo."
+        },
+        {
+          "prompt": "Para empezar a ordenar tus argumentos:",
+          "choices": ["Zunächst", "Schließlich", "Dennoch", "Trotzdem"],
+          "answer": "Zunächst",
+          "explanation": "zunächst = en primer lugar."
+        },
+        {
+          "prompt": "Para cerrar el texto:",
+          "choices": ["Abschließend", "Außerdem", "Zunächst", "Allerdings"],
+          "answer": "Abschließend",
+          "explanation": "abschließend = para concluir."
+        },
+        {
+          "prompt": "«Das Angebot ist teuer. ___ kaufen es viele.» (aun así)",
+          "choices": ["Dennoch", "Deshalb", "Außerdem", "Zunächst"],
+          "answer": "Dennoch",
+          "explanation": "dennoch = aun así (como trotzdem)."
+        },
+        {
+          "prompt": "Para no repetir «die Regierung» en la frase siguiente usas…",
+          "choices": ["sie", "er", "es", "ihr"],
+          "answer": "sie",
+          "explanation": "die Regierung es femenino: sie."
         }
       ]
     }
@@ -2152,10 +3160,10 @@
           "explanation": "El antecedente es toda la frase: 'was'."
         },
         {
-          "prompt": "Das ist das Thema, ___ wir lange diskutiert haben.",
-          "choices": ["über das", "worüber", "über wen", "wobei"],
-          "answer": "worüber",
-          "explanation": "Antecedente-cosa con preposición: worüber."
+          "prompt": "Das ist alles, ___ ich mich erinnern kann (sich erinnern an).",
+          "choices": ["woran", "an das", "an dem", "wofür"],
+          "answer": "woran",
+          "explanation": "Tras alles, etwas o nichts, la preposición se une a wo(r)-: woran."
         },
         {
           "prompt": "Es ___ morgen regnen (Futur I).",
@@ -2170,7 +3178,7 @@
           "explanation": "Futur II: wird + Partizip II + sein."
         },
         {
-          "prompt": "Conector para introducir un contraste fuerte:",
+          "prompt": "Conector para introducir una objeción o un contraste:",
           "choices": ["außerdem", "allerdings", "zunächst", "schließlich"],
           "answer": "allerdings",
           "explanation": "'allerdings' introduce un contraste."
@@ -2200,7 +3208,7 @@
           "explanation": "Repaso: Partizip II como adjetivo."
         },
         {
-          "prompt": "Sustantivo de 'entwickeln':",
+          "prompt": "Sustantivo en -ung de 'entwickeln':",
           "choices": ["das Entwickeln", "die Entwicklung", "der Entwickler", "das Entwickelte"],
           "answer": "die Entwicklung",
           "explanation": "Repaso: nominalización con -ung."

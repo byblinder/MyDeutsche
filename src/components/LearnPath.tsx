@@ -136,6 +136,42 @@ export function ContinueCard({
   );
 }
 
+export function PlacementCard({
+  placement,
+  prominent,
+}: {
+  placement: string | null;
+  prominent: boolean;
+}) {
+  if (prominent) {
+    return (
+      <Link
+        href="/placement"
+        className="group flex items-center gap-4 rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/50 to-violet-950/10 p-4 transition active:scale-[0.99]"
+      >
+        <span className="font-display flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-lg font-bold text-violet-300">
+          A?
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-stone-100">¿Ya sabes algo de alemán?</span>
+          <span className="block text-sm text-stone-400">
+            Haz la prueba de nivel (5 min) y empieza donde te toca.
+          </span>
+        </span>
+        <IconArrowRight className="shrink-0 text-violet-300 transition group-hover:translate-x-0.5" />
+      </Link>
+    );
+  }
+  return (
+    <p className="text-sm text-stone-500">
+      {placement ? <>Nivel recomendado: <span className="font-semibold text-stone-300">{placement}</span> · </> : null}
+      <Link href="/placement" className="text-amber-400/90 underline-offset-2 hover:underline">
+        {placement ? "Repetir la prueba de nivel" : "Hacer la prueba de nivel"}
+      </Link>
+    </p>
+  );
+}
+
 export function LevelTabs({
   levels,
   active,

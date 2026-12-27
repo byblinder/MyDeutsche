@@ -17,7 +17,7 @@
         },
         {
           "heading": "Truco práctico",
-          "body": "Si dudas entre 'mein' o 'meine', pregúntate el artículo del sustantivo: der/das -> mein; die -> meine. Esto se aplica igual a dein, sein, ihr, unser, euer."
+          "body": "Si dudas entre 'mein' o 'meine', pregúntate el artículo del sustantivo: der/das -> mein; die -> meine (en Nominativ). Esto se aplica igual a dein, sein, ihr, unser, euer."
         }
       ],
       "exercises": [
@@ -488,7 +488,7 @@
         },
         {
           "heading": "El artículo en plural",
-          "body": "Todos los sustantivos en plural usan 'die' como artículo definido, sin importar su género en singular: der Mann -> die Männer, das Kind -> die Kinder, die Frau -> die Frauen."
+          "body": "Todos los sustantivos en plural usan 'die' como artículo definido (en Nominativ y Akkusativ), sin importar su género en singular: der Mann -> die Männer, das Kind -> die Kinder, die Frau -> die Frauen."
         },
         {
           "heading": "Cómo aprenderlo",
@@ -503,7 +503,7 @@
           "explanation": "das Kind tiene un plural irregular: die Kinder."
         },
         {
-          "prompt": "¿Qué artículo usan TODOS los sustantivos en plural?",
+          "prompt": "¿Qué artículo usan TODOS los sustantivos en plural (en Nominativ)?",
           "choices": ["der", "die", "das", "depende del género original"],
           "answer": "die",
           "explanation": "En plural el artículo definido es siempre 'die', sin importar el género en singular."
@@ -824,7 +824,7 @@
       "exercises": [
         {
           "prompt": "Ich bleibe zu Hause, weil es ___ (regnen).",
-          "choices": ["regnet", "regnet.", "es regnet", "regnet es"],
+          "choices": ["regnet", "regnen", "es regnet", "regnet es"],
           "answer": "regnet",
           "explanation": "Con 'weil' el verbo va al final de la subordinada: ..., weil es regnet."
         },
@@ -973,7 +973,7 @@
           "explanation": "'nachdem' + acción anterior usa Plusquamperfekt: hatte gegessen."
         },
         {
-          "prompt": "Ich ___ schon nach Hause gegangen, als du anrufst hast.",
+          "prompt": "Ich ___ schon nach Hause gegangen, als du anriefst.",
           "choices": ["habe", "hatte", "war", "bin"],
           "answer": "war",
           "explanation": "'gehen' usa sein; Plusquamperfekt: war gegangen (ya me había ido)."
@@ -1411,7 +1411,7 @@
       ],
       "exercises": [
         {
-          "prompt": "Sustantivo de 'lösen' (resolver):",
+          "prompt": "Sustantivo en -ung de 'lösen' (resolver):",
           "choices": ["das Lösen", "die Lösung", "der Löser", "das Gelöste"],
           "answer": "die Lösung",
           "explanation": "'lösen' -> 'die Lösung' (la solución), sufijo -ung muy productivo."
@@ -1480,7 +1480,7 @@
         },
         {
           "heading": "Preposición + wo(r)- para cosas",
-          "body": "Cuando el antecedente es una cosa (no persona) con preposición, se usa wo(r) + preposición: 'Das Projekt, worüber wir sprechen' (El proyecto del que hablamos), en vez de 'über das wir sprechen'."
+          "body": "Con cosas, la preposición + relativo ('über das') también puede ser wo(r)- + preposición ('worüber'). Tras alles, etwas, nichts o una frase entera, wo(r)- es obligatorio: 'Das ist alles, woran ich mich erinnere'. Con personas nunca: 'der Mann, über den wir sprechen'."
         }
       ],
       "exercises": [
@@ -1491,10 +1491,10 @@
           "explanation": "El antecedente es toda la frase anterior, no un sustantivo concreto: se usa 'was'."
         },
         {
-          "prompt": "Das ist das Thema, ___ wir lange diskutiert haben (über + relativo, cosa).",
-          "choices": ["über das", "worüber", "über wen", "wobei"],
-          "answer": "worüber",
-          "explanation": "Con antecedente-cosa y preposición 'über', se contrae en wo(r)-: worüber."
+          "prompt": "Das ist alles, ___ ich mich erinnern kann (sich erinnern an).",
+          "choices": ["woran", "an das", "an dem", "wofür"],
+          "answer": "woran",
+          "explanation": "Tras alles, etwas o nichts, la preposición se une a wo(r)-: woran."
         }
       ]
     }
@@ -1559,7 +1559,7 @@
       ],
       "exercises": [
         {
-          "prompt": "Conector para introducir un contraste fuerte:",
+          "prompt": "Conector para introducir una objeción o un contraste:",
           "choices": ["außerdem", "allerdings", "zunächst", "schließlich"],
           "answer": "allerdings",
           "explanation": "'allerdings' (sin embargo) introduce un contraste o matización, típico en textos argumentativos."

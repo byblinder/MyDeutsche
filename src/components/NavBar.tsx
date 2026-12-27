@@ -78,7 +78,8 @@ export default function NavBar() {
   if (pathname === "/login") return null;
 
   // Modo concentración: en una lección o repaso la barra inferior estorba.
-  const focus = pathname.startsWith("/learn/") || pathname === "/practice";
+  const focus =
+    pathname.startsWith("/learn/") || pathname === "/practice" || pathname === "/placement";
 
   return (
     <>

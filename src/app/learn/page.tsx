@@ -13,9 +13,11 @@ import {
 import { countDue } from "@/lib/data/flashcards";
 import { markActiveToday } from "@/lib/data/profile";
 import { DAILY_GOAL_XP, getXp } from "@/lib/dailyGoal";
+import { isPlacementLevel, levelsFrom } from "@/lib/placement";
 import {
   ContinueCard,
   LearnHeader,
+  PlacementCard,
   StatsCard,
   LevelTabs,
   ReviewBanner,
@@ -31,6 +33,8 @@ function LearnContent() {
   const [due, setDue] = useState<number | null>(null);
   const [streak, setStreak] = useState<number | null>(null);
   const [xp, setXp] = useState(0);
+  const placed = user?.user_metadata?.placement_level;
+  const placement = isPlacementLevel(placed) ? placed : null;
 
   useEffect(() => {
     getPathSteps().then(setSteps);
@@ -51,20 +55,24 @@ function LearnContent() {
     [steps, completed]
   );
 
+  // With a placement result, the path starts at that level; lower levels
+  // stay open but only come up once everything from there on is done.
+  const ordered = useMemo(() => levelsFrom(levels, placement), [levels, placement]);
+
   const defaultLevel = useMemo(() => {
-    const firstUnfinished = levels.find((l) => l.available && l.percent < 100);
-    const fallback = levels.find((l) => l.available);
+    const firstUnfinished = ordered.find((l) => l.available && l.percent < 100);
+    const fallback = ordered.find((l) => l.available);
     return (firstUnfinished ?? fallback)?.level ?? LEVEL_ORDER[0];
-  }, [levels]);
+  }, [ordered]);
 
   const nextStep = useMemo(() => {
     if (!steps) return null;
-    for (const level of levels) {
+    for (const level of ordered) {
       const idx = level.steps.findIndex((st) => !completed.has(st.id));
       if (idx >= 0 && isStepUnlocked(level.steps, idx, completed)) return level.steps[idx];
     }
     return null;
-  }, [steps, levels, completed]);
+  }, [steps, ordered, completed]);
 
   if (!steps) {
     return (
@@ -90,6 +98,8 @@ function LearnContent() {
         {nextStep && (
           <ContinueCard step={nextStep} number={nextNumber} fresh={completed.size === 0} />
         )}
+
+        <PlacementCard placement={placement} prominent={!placement && completed.size < 3} />
 
         <LevelTabs levels={levels} active={effectiveLevel} onSelect={setSelectedLevel} />
 
