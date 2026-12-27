@@ -7,10 +7,13 @@ const AUDIO_BUCKET = "pronunciation-audio";
  * devuelve la ruta guardada (no la URL: el bucket es privado). */
 export async function uploadPronunciationAudio(userId: string, blob: Blob) {
   const supabase = getSupabaseBrowserClient();
-  const path = `${userId}/${Date.now()}.webm`;
+  // iOS records MP4, Chrome/Firefox WebM: keep the real format so it plays back.
+  const type = blob.type.split(";")[0] || "audio/webm";
+  const ext = type.includes("mp4") ? "mp4" : type.includes("ogg") ? "ogg" : "webm";
+  const path = `${userId}/${Date.now()}.${ext}`;
   const { error } = await supabase.storage
     .from(AUDIO_BUCKET)
-    .upload(path, blob, { contentType: "audio/webm" });
+    .upload(path, blob, { contentType: type });
   if (error) throw error;
   return path;
 }

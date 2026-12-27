@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/authFetch";
 import { useT } from "@/components/LanguageProvider";
 import { speakGerman, similarityScore } from "@/lib/speech";
-import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
+import { useVoiceRecorder } from "@/lib/useVoiceRecorder";
 import {
   IconChat,
   IconClose,
@@ -69,36 +69,40 @@ function waveform(id: string, bars = 28) {
 }
 
 function PracticeLine({ text }: { text: string }) {
-  const [attempted, setAttempted] = useState(false);
-  const { supported, listening, transcript, start, stop } =
-    useSpeechRecognition();
-  if (!supported) return null;
-  const score =
-    attempted && transcript ? similarityScore(text, transcript) : null;
+  const [heard, setHeard] = useState<string | null>(null);
+  const voice = useVoiceRecorder((r) => setHeard(r.text));
+  const listening = voice.status === "recording";
+  const score = heard ? similarityScore(text, heard) : null;
 
   return (
     <div className="mt-2">
       <button
         onClick={() => {
           if (listening) {
-            stop();
+            voice.stop();
           } else {
-            setAttempted(true);
-            start();
+            setHeard(null);
+            void voice.start();
           }
         }}
-        className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition ${
+        disabled={voice.status === "transcribing"}
+        className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition disabled:opacity-60 ${
           listening
             ? "animate-pulse border-rose-500 text-rose-300"
             : "border-stone-600 text-stone-400 hover:border-amber-500 hover:text-amber-300"
         }`}
       >
         <IconMic size={12} />
-        {listening ? "Escuchando..." : "Practicar pronunciación"}
+        {listening
+          ? "Grabando… toca para parar"
+          : voice.status === "transcribing"
+            ? "Escuchándote…"
+            : "Practicar pronunciación"}
       </button>
-      {attempted && transcript && (
+      {voice.error && <p className="mt-1.5 text-xs text-rose-400">{voice.error}</p>}
+      {heard && (
         <p className="mt-1.5 text-xs text-stone-500">
-          Se oyó: <span className="text-stone-300">{transcript}</span>
+          Se oyó: <span className="text-stone-300">{heard}</span>
           {score !== null && (
             <span
               className={`ml-1.5 font-semibold ${
@@ -323,31 +327,18 @@ export default function SituationChat({ situation }: { situation: Situation }) {
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [recording, setRecording] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const cancelledRef = useRef(false);
-  const transcriptRef = useRef("");
-  const sendRef = useRef<(text: string, audioUrl?: string) => void>(() => {});
-
-  const { supported, listening, transcript, start, stop } =
-    useSpeechRecognition({
-      onEnd: () => {
-        if (recorderRef.current?.state === "recording")
-          recorderRef.current.stop();
-      },
-    });
-
-  useEffect(() => {
-    transcriptRef.current = transcript;
-  }, [transcript]);
+  const voice = useVoiceRecorder(({ blob, text }) => {
+    if (text) void send(text, URL.createObjectURL(blob));
+  });
+  const recording = voice.status === "recording";
+  const transcribing = voice.status === "transcribing";
 
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [messages, pending]);
+  }, [messages, pending, transcribing]);
 
   async function send(rawText: string, audioUrl?: string) {
     const text = rawText.trim();
@@ -411,52 +402,6 @@ export default function SituationChat({ situation }: { situation: Situation }) {
     }
   }
 
-  useEffect(() => {
-    sendRef.current = send;
-  });
-
-  async function startRecording() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      cancelledRef.current = false;
-      recorder.ondataavailable = (e) => chunksRef.current.push(e.data);
-      recorder.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
-        setRecording(false);
-        const text = transcriptRef.current.trim();
-        if (cancelledRef.current) return;
-        if (!text) {
-          setError("No se entendió el audio. Inténtalo de nuevo.");
-          return;
-        }
-        const url = URL.createObjectURL(
-          new Blob(chunksRef.current, { type: "audio/webm" }),
-        );
-        sendRef.current(text, url);
-      };
-      recorder.start();
-      recorderRef.current = recorder;
-      setError(null);
-      setRecording(true);
-      start();
-    } catch {
-      setRecording(false);
-      setError("No se pudo acceder al micrófono.");
-    }
-  }
-
-  function finishRecording() {
-    stop();
-    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
-  }
-
-  function cancelRecording() {
-    cancelledRef.current = true;
-    finishRecording();
-  }
-
   function restart() {
     setMessages([initialMessage()]);
     setSuggested(initialSuggestions());
@@ -495,6 +440,13 @@ export default function SituationChat({ situation }: { situation: Situation }) {
         {messages.map((m) => (
           <Bubble key={m.id} msg={m} />
         ))}
+        {transcribing && (
+          <div className="flex justify-end">
+            <p className="animate-pulse rounded-2xl rounded-tr-sm bg-amber-500/20 px-4 py-3 text-sm text-amber-200">
+              Procesando nota de voz…
+            </p>
+          </div>
+        )}
         {pending && (
           <div className="flex justify-start">
             <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm bg-stone-800 px-4 py-3.5">
@@ -525,12 +477,14 @@ export default function SituationChat({ situation }: { situation: Situation }) {
             ))}
           </div>
         )}
-        {error && <p className="px-1 text-xs text-rose-400">{error}</p>}
+        {(error || voice.error) && (
+          <p className="px-1 text-xs text-rose-400">{error || voice.error}</p>
+        )}
 
         {recording ? (
           <div className="flex items-center gap-3 rounded-2xl bg-stone-950 px-3 py-2">
             <button
-              onClick={cancelRecording}
+              onClick={voice.cancel}
               aria-label="Cancelar grabación"
               className="rounded-full p-2 text-stone-400 transition hover:bg-stone-800 hover:text-rose-300"
             >
@@ -538,10 +492,10 @@ export default function SituationChat({ situation }: { situation: Situation }) {
             </button>
             <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-rose-500" />
             <p className="min-w-0 flex-1 truncate text-sm text-stone-400">
-              {transcript || (listening ? "Habla ahora..." : "Grabando...")}
+              Grabando… toca enviar al terminar
             </p>
             <button
-              onClick={finishRecording}
+              onClick={voice.stop}
               aria-label="Enviar nota de voz"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500 text-stone-950 transition hover:bg-amber-400"
             >
@@ -563,7 +517,7 @@ export default function SituationChat({ situation }: { situation: Situation }) {
               rows={1}
               className="max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-stone-700 bg-stone-950 px-4 py-2.5 text-base outline-none focus:border-amber-500"
             />
-            {input.trim() || !supported ? (
+            {input.trim() ? (
               <button
                 onClick={() => send(input)}
                 disabled={!input.trim() || pending}
@@ -574,8 +528,11 @@ export default function SituationChat({ situation }: { situation: Situation }) {
               </button>
             ) : (
               <button
-                onClick={startRecording}
-                disabled={pending}
+                onClick={() => {
+                  setError(null);
+                  void voice.start();
+                }}
+                disabled={pending || transcribing}
                 aria-label="Grabar nota de voz"
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500 text-stone-950 transition hover:bg-amber-400 disabled:opacity-40"
               >

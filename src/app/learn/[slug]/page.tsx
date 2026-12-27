@@ -15,7 +15,7 @@ import {
 } from "@/lib/data/path";
 import { getCardsByDeckId, seedCardsForReview } from "@/lib/data/flashcards";
 import { similarityScore, speakGerman } from "@/lib/speech";
-import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
+import { useVoiceRecorder } from "@/lib/useVoiceRecorder";
 import { buildCardExercises, fromGrammar, type Exercise } from "@/lib/exercises";
 import { addXp, XP_PER_CORRECT } from "@/lib/dailyGoal";
 import { haptic } from "@/lib/feedback";
@@ -62,7 +62,9 @@ function StepContent() {
   const [vocabFlipped, setVocabFlipped] = useState(false);
 
   const [pronIndex, setPronIndex] = useState(0);
-  const { supported, listening, transcript, start, stop } = useSpeechRecognition();
+  const [transcript, setTranscript] = useState("");
+  const voice = useVoiceRecorder((r) => setTranscript(r.text));
+  const listening = voice.status === "recording";
 
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<QuizResult | null>(null);
@@ -300,17 +302,24 @@ function StepContent() {
                 stopPropagation={false}
                 className="flex items-center gap-2 rounded-full border border-sky-500/40 bg-sky-500/10 px-5 py-3 text-sm font-semibold text-sky-300 transition active:scale-95"
               />
-              {supported && (
-                <button
-                  onClick={() => (listening ? stop() : start())}
-                  className={`rounded-full px-5 py-3 text-sm font-semibold transition active:scale-95 ${
-                    listening ? "animate-pulse bg-stone-700" : "bg-rose-600"
-                  }`}
-                >
-                  {listening ? "Parar" : "Repetir"}
-                </button>
-              )}
+              <button
+                onClick={() => {
+                  if (listening) {
+                    voice.stop();
+                  } else {
+                    setTranscript("");
+                    void voice.start();
+                  }
+                }}
+                disabled={voice.status === "transcribing"}
+                className={`rounded-full px-5 py-3 text-sm font-semibold transition active:scale-95 disabled:opacity-60 ${
+                  listening ? "animate-pulse bg-stone-700" : "bg-rose-600"
+                }`}
+              >
+                {listening ? "Parar" : voice.status === "transcribing" ? "Escuchando…" : "Repetir"}
+              </button>
             </div>
+            {voice.error && <p className="mt-4 text-sm text-rose-400">{voice.error}</p>}
             {transcript && (
               <div className="mt-5 rounded-2xl bg-stone-950 p-3 text-left">
                 <p className="text-xs text-stone-500">Se reconoció:</p>
@@ -325,6 +334,7 @@ function StepContent() {
           </div>
           <button
             onClick={() => {
+              setTranscript("");
               if (pronIndex + 1 < pronunciationPhrases.length) {
                 setPronIndex((i) => i + 1);
               } else {

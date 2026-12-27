@@ -9,7 +9,7 @@ The **Aprender** (Learn) tab (`/learn`) is the main screen: you pick a level (A1
 - **Next.js 16** (App Router, TypeScript, Tailwind CSS)
 - **Supabase** (Auth + Postgres + Storage)
 - **Groq API** (recommended) or **OpenAI** to generate cards, situations and pronunciation feedback
-- Web Speech API + MediaRecorder for pronunciation (browser built-ins, free)
+- MediaRecorder + Whisper (Groq/OpenAI, `/api/transcribe`) for every voice recording; Web Speech API only for text-to-speech
 - Installable PWA (manifest + custom service worker, no external dependencies)
 
 ## Getting started

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/authFetch";
 import RequireAuth from "@/components/RequireAuth";
 import { useAuth } from "@/components/AuthProvider";
-import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
+import { useVoiceRecorder, type VoiceResult } from "@/lib/useVoiceRecorder";
 import { compareWords, similarityScore, speakGerman } from "@/lib/speech";
 import SpeakButton from "@/components/SpeakButton";
 import { getPracticeSentences } from "@/lib/data/flashcards";
@@ -134,7 +134,7 @@ function PronunciationContent() {
   const [current, setCurrent] = useState<Practice | null>(null);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [recording, setRecording] = useState(false);
+  const [transcript, setTranscript] = useState("");
   const [attemptPhrase, setAttemptPhrase] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [audioSeconds, setAudioSeconds] = useState(0);
@@ -143,22 +143,8 @@ function PronunciationContent() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const startedAtRef = useRef(0);
-  const transcriptRef = useRef("");
-  const processRef = useRef<(blob: Blob) => void>(() => {});
-
-  const { supported, transcript, error, start, stop } =
-    useSpeechRecognition({
-      // El reconocimiento detecta por sí solo el silencio al final de la
-      // frase y termina; en ese momento cerramos también la grabación de
-      // audio, tanto si fue automático como si el usuario tocó "Parar".
-      onEnd: () => {
-        mediaRecorderRef.current?.stop();
-        setRecording(false);
-      },
-    });
+  const voice = useVoiceRecorder(handleRecorded);
+  const recording = voice.status === "recording";
 
   const loadHistory = useCallback(() => {
     if (user) getRecentPronunciationAttempts(user.id).then(setHistory);
@@ -204,55 +190,31 @@ function PronunciationContent() {
     return () => clearInterval(id);
   }, [recording]);
 
-  async function startRecording() {
+  function startRecording() {
     setElapsed(0);
     setAttemptPhrase(current?.text ?? null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (e) => chunksRef.current.push(e.data);
-      recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-        setAudioBlob(blob);
-        setAudioUrl(URL.createObjectURL(blob));
-        setAudioSeconds((Date.now() - startedAtRef.current) / 1000);
-        stream.getTracks().forEach((t) => t.stop());
-        processRef.current(blob);
-      };
-      recorder.start();
-      startedAtRef.current = Date.now();
-      mediaRecorderRef.current = recorder;
-      setAudioUrl(null);
-      resetResult();
-      setRecording(true);
-      start();
-    } catch {
-      setRecording(false);
-    }
+    setTranscript("");
+    setAudioUrl(null);
+    resetResult();
+    void voice.start();
   }
 
-  function stopRecording() {
-    if (supported) {
-      stop();
-    } else {
-      mediaRecorderRef.current?.stop();
-      setRecording(false);
-    }
+  function handleRecorded({ blob, text, seconds }: VoiceResult) {
+    setAudioBlob(blob);
+    setAudioUrl(URL.createObjectURL(blob));
+    setAudioSeconds(seconds);
+    setTranscript(text);
+    void processAttempt(blob, text);
   }
 
   // El resultado solo vale para la frase con la que se grabó.
   const hasResult = !!current && attemptPhrase === current.text;
   const score = hasResult && transcript ? similarityScore(current.text, transcript) : null;
 
-  useEffect(() => {
-    transcriptRef.current = transcript;
-  }, [transcript]);
-
   /** Al terminar de grabar: guarda el intento y pide el análisis, sin pasos manuales. */
-  async function processAttempt(blob: Blob) {
+  async function processAttempt(blob: Blob, text: string) {
     const phrase = current?.text;
-    const heard = transcriptRef.current.trim();
+    const heard = text.trim();
     if (!phrase || !heard) return;
     const missed = compareWords(phrase, heard)
       .filter((w) => !w.ok)
@@ -302,10 +264,6 @@ function PronunciationContent() {
 
     await Promise.all([feedback, save]);
   }
-
-  useEffect(() => {
-    processRef.current = processAttempt;
-  });
 
   const scored = history
     .filter((h) => h.transcript !== null)
@@ -411,7 +369,8 @@ function PronunciationContent() {
                   </>
                 )}
                 <button
-                  onClick={recording ? stopRecording : startRecording}
+                  onClick={recording ? voice.stop : startRecording}
+                  disabled={voice.status === "transcribing"}
                   aria-label={recording ? "Parar grabación" : "Grabar"}
                   className={`relative flex h-20 w-20 items-center justify-center rounded-full shadow-lg sm:h-24 sm:w-24 transition active:scale-95 ${
                     recording
@@ -434,26 +393,26 @@ function PronunciationContent() {
                       <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-rose-500" />
                       {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
                     </p>
-                    <p className="mx-auto mt-1 max-w-md truncate text-sm text-stone-300">
-                      {transcript || "Habla ahora..."}
+                    <p className="mx-auto mt-1 max-w-md text-sm text-stone-300">
+                      Habla ahora. Toca el botón al terminar.
                     </p>
                   </>
+                ) : voice.status === "transcribing" ? (
+                  <p className="animate-pulse pt-2 font-semibold text-stone-300">Escuchándote…</p>
                 ) : (
                   <>
                     <p className="font-semibold text-stone-200">Toca para grabarte</p>
                     <p className="mt-1 text-xs text-stone-500">
-                      Di la frase completa; se detiene sola al terminar.
+                      Di la frase completa y toca otra vez para parar.
                     </p>
                   </>
                 )}
               </div>
-              {!supported && (
-                <p className="max-w-sm text-center text-xs text-amber-400">
-                  Tu navegador no soporta reconocimiento de voz (funciona mejor en Chrome).
-                  Puedes seguir grabando y comparando de oído.
+              {voice.error && (
+                <p role="alert" className="max-w-sm text-center text-sm text-rose-400">
+                  {voice.error}
                 </p>
               )}
-              {error && <p className="text-xs text-rose-400">Error: {error}</p>}
             </div>
 
             {hasResult && (transcript || audioUrl) && (
