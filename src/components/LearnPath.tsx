@@ -1,10 +1,7 @@
-import { useState } from "react";
 import Link from "next/link";
 import { isStepUnlocked, type LevelSummary } from "@/lib/data/path";
 import type { PathStep } from "@/lib/types/database";
-import { IconArrowRight, IconCheck, IconClose, IconFlame, IconLock } from "@/components/icons";
-
-const PLACEMENT_DISMISSED = "placement-card-dismissed";
+import { IconArrowRight, IconCheck, IconFlame, IconLock } from "@/components/icons";
 
 export function LearnHeader() {
   return (
@@ -136,59 +133,6 @@ export function ContinueCard({
         <IconArrowRight className="transition group-hover:translate-x-0.5" />
       </p>
     </Link>
-  );
-}
-
-export function PlacementCard({
-  placement,
-  prominent,
-}: {
-  placement: string | null;
-  prominent: boolean;
-}) {
-  // The exam is optional: once dismissed, only the small link stays.
-  const [dismissed, setDismissed] = useState(
-    () => typeof window !== "undefined" && localStorage.getItem(PLACEMENT_DISMISSED) === "1"
-  );
-  if (prominent && !dismissed) {
-    return (
-      <div className="relative">
-        <Link
-          href="/placement"
-          className="group flex items-center gap-4 rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/50 to-violet-950/10 p-4 pr-12 transition active:scale-[0.99]"
-        >
-          <span className="font-display flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-lg font-bold text-violet-300">
-            A?
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-stone-100">¿Ya sabes algo de alemán?</span>
-            <span className="block text-sm text-stone-400">
-              Haz el examen de nivel (10 min, opcional) y empieza donde te toca.
-            </span>
-          </span>
-          <IconArrowRight className="shrink-0 text-violet-300 transition group-hover:translate-x-0.5" />
-        </Link>
-        <button
-          onClick={() => {
-            localStorage.setItem(PLACEMENT_DISMISSED, "1");
-            setDismissed(true);
-          }}
-          aria-label="Ahora no"
-          title="Ahora no"
-          className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full text-stone-500 hover:bg-stone-800 hover:text-stone-300"
-        >
-          <IconClose size={16} />
-        </button>
-      </div>
-    );
-  }
-  return (
-    <p className="text-sm text-stone-500">
-      {placement ? <>Empiezas en <span className="font-semibold text-stone-300">{placement}</span> · </> : null}
-      <Link href="/placement" className="text-amber-400/90 underline-offset-2 hover:underline">
-        {placement ? "Ver informe o repetir el examen" : "Hacer el examen de nivel"}
-      </Link>
-    </p>
   );
 }
 

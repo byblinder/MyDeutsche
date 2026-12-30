@@ -17,7 +17,6 @@ import { isPlacementLevel, levelsFrom } from "@/lib/placement";
 import {
   ContinueCard,
   LearnHeader,
-  PlacementCard,
   StatsCard,
   LevelTabs,
   ReviewBanner,
@@ -98,8 +97,6 @@ function LearnContent() {
         {nextStep && (
           <ContinueCard step={nextStep} number={nextNumber} fresh={completed.size === 0} />
         )}
-
-        <PlacementCard placement={placement} prominent={!placement && completed.size < 3} />
 
         <LevelTabs levels={levels} active={effectiveLevel} onSelect={setSelectedLevel} />
 

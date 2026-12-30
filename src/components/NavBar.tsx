@@ -37,6 +37,9 @@ export default function NavBar() {
   const [streak, setStreak] = useState<number | null>(null);
   const [due, setDue] = useState(0);
   const userId = user?.id;
+  const placed = user?.user_metadata?.placement_level;
+  const level = typeof placed === "string" && /^[AB][12]$/.test(placed) ? placed : null;
+  const onPlacement = pathname === "/placement";
 
   useEffect(() => {
     if (!userId) return;
@@ -102,6 +105,22 @@ export default function NavBar() {
                 {t(label)}
               </Link>
             ))}
+            {configured && user && (
+              <Link
+                href="/placement"
+                className={`mt-2 flex items-center gap-3 rounded-xl border-t border-stone-800 px-3 py-3 transition-colors ${
+                  onPlacement ? "bg-violet-500/15 text-violet-200" : "text-stone-300 hover:bg-stone-800"
+                }`}
+              >
+                <span className="font-display flex h-6 w-8 shrink-0 items-center justify-center rounded-md bg-violet-500/20 text-xs font-bold text-violet-300">
+                  {level ?? "?"}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold tracking-wide uppercase">{t("nav.level")}</span>
+                  <span className="block truncate text-xs text-stone-500">{t("nav.levelTest")}</span>
+                </span>
+              </Link>
+            )}
           </nav>
           {configured && user && (
             <div className="mt-4 space-y-1 border-t border-stone-800 pt-4">
@@ -152,6 +171,13 @@ export default function NavBar() {
           )}
           {configured && user && (
             <div className="flex items-center gap-2">
+              <Link
+                href="/placement"
+                aria-label={t("nav.levelTest")}
+                className="font-display flex h-11 items-center justify-center rounded-full bg-violet-500/15 px-4 text-lg font-bold text-violet-300 transition active:scale-95"
+              >
+                {level ?? <span className="text-sm">{t("nav.level")}</span>}
+              </Link>
               <Link
                 href="/practice"
                 aria-label="Review"
