@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import OpenAI from "openai";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { rateLimit, requireUser } from "@/lib/api-auth";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@/lib/ai";
 import { LOCALES } from "@/lib/i18n/messages";
 import type { Article, DialogueStep } from "@/lib/types/database";
+import { isPlacementLevel, normalizeProductionEval, placementEvalMessages } from "@/lib/placement";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +26,8 @@ interface GenerateBody {
     | "flashcards"
     | "flashcards-expand"
     | "pronunciation-feedback"
-    | "phrase-translate";
+    | "phrase-translate"
+    | "placement-eval";
   topic?: string;
   level?: string;
   count?: number;
@@ -38,6 +41,12 @@ interface GenerateBody {
   history?: HistoryTurn[];
   userMessage?: string;
   locale?: string;
+  /** placement-eval: which production task was answered. */
+  mode?: "writing" | "speaking";
+  /** placement-eval: the learner's text or speech transcript. */
+  answer?: string;
+  /** placement-eval: length of the recording. */
+  seconds?: number;
 }
 
 const situationSchemaHint = `{
@@ -101,6 +110,7 @@ const TYPES = new Set<GenerateBody["type"]>([
   "flashcards-expand",
   "pronunciation-feedback",
   "phrase-translate",
+  "placement-eval",
 ]);
 
 /** Expensive generations (they write content to the database) get a tight quota. */
@@ -134,6 +144,12 @@ function sanitize(raw: GenerateBody): GenerateBody {
       : undefined,
     userMessage: str(raw.userMessage, 1000),
     locale: str(raw.locale, 5),
+    mode: raw.mode === "speaking" ? "speaking" : raw.mode === "writing" ? "writing" : undefined,
+    answer: str(raw.answer, 2000),
+    seconds:
+      typeof raw.seconds === "number" && Number.isFinite(raw.seconds)
+        ? Math.min(Math.max(Math.round(raw.seconds), 0), 300)
+        : undefined,
   };
 }
 
@@ -516,6 +532,47 @@ export async function POST(req: Request) {
         german: parsed.german.trim(),
         translation: parsed.translation?.trim() ?? "",
       });
+    }
+
+    if (body.type === "placement-eval") {
+      const answer = body.answer?.trim() ?? "";
+      if (!body.mode || !isPlacementLevel(body.level)) {
+        return NextResponse.json({ error: "Faltan la tarea o el nivel." }, { status: 400 });
+      }
+      if (answer.split(/\s+/).filter(Boolean).length < 3) {
+        const what = body.mode === "speaking" ? "Di" : "Escribe";
+        return NextResponse.json({ error: `${what} al menos una frase completa.` }, { status: 400 });
+      }
+      const level = body.level;
+      const langName = LOCALES.find((l) => l.code === body.locale)?.english ?? "Spanish";
+      const messages = placementEvalMessages({
+        level,
+        mode: body.mode,
+        answer,
+        seconds: body.seconds,
+        langName,
+      });
+      // One retry: the model sometimes breaks the JSON format on odd answers.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const completion = await ai.chat.completions.create({
+            model,
+            temperature: 0.2,
+            response_format: { type: "json_object" },
+            messages,
+          });
+          const raw = completion.choices[0]?.message?.content;
+          const result = raw ? normalizeProductionEval(JSON.parse(raw), level, body.mode) : null;
+          if (result) return NextResponse.json({ eval: result });
+        } catch (err) {
+          const badJson = err instanceof SyntaxError || (err instanceof OpenAI.APIError && err.status === 400);
+          if (!badJson) throw err;
+        }
+      }
+      return NextResponse.json(
+        { error: "No se pudo evaluar tu respuesta. Revisa que sea un texto en alemán sobre la tarea." },
+        { status: 422 }
+      );
     }
 
     return NextResponse.json({ error: "Tipo no soportado." }, { status: 400 });

@@ -12,7 +12,7 @@ export interface VoiceResult {
   seconds: number;
 }
 
-/** Recordings stop on their own after this long. */
+/** Recordings stop on their own after this long, unless the caller sets another limit. */
 const MAX_SECONDS = 20;
 /** Shorter than this is an accidental tap, not speech. */
 const MIN_MS = 500;
@@ -51,7 +51,7 @@ async function transcribe(blob: Blob): Promise<string> {
  * every browser: the Web Speech API is not reliable on iOS Safari (works once
  * per tab, breaks after audio playback, competes with MediaRecorder).
  */
-export function useVoiceRecorder(onDone: (result: VoiceResult) => void) {
+export function useVoiceRecorder(onDone: (result: VoiceResult) => void, maxSeconds = MAX_SECONDS) {
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -158,8 +158,8 @@ export function useVoiceRecorder(onDone: (result: VoiceResult) => void) {
     setStatus("recording");
     timerRef.current = setTimeout(() => {
       if (recorder.state === "recording") recorder.stop();
-    }, MAX_SECONDS * 1000);
-  }, [releaseMic]);
+    }, maxSeconds * 1000);
+  }, [releaseMic, maxSeconds]);
 
-  return { status, error, start, stop, cancel, maxSeconds: MAX_SECONDS };
+  return { status, error, start, stop, cancel, maxSeconds };
 }
