@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import RequireAuth from "@/components/RequireAuth";
@@ -38,10 +38,14 @@ import {
 } from "@/lib/placement";
 import {
   IconArrowRight,
+  IconCards,
+  IconChart,
   IconCheck,
+  IconChevronRight,
   IconClose,
   IconEdit,
   IconMic,
+  IconRepeat,
   IconStop,
   IconVolume,
 } from "@/components/icons";
@@ -142,15 +146,52 @@ function evalOf(p: Production): ProductionEval | null {
   return p && p !== "skipped" ? p : null;
 }
 
-function ExitButton() {
+const LEVEL_NAME: Record<PlacementLevel, string> = {
+  A1: "Principiante",
+  A2: "Elemental",
+  B1: "Intermedio",
+  B2: "Intermedio alto",
+};
+
+/** A1–B2 as a staircase; the current level is lit, the ones below it tinted. */
+function LevelScale({ current }: { current: PlacementLevel | null }) {
+  const at = current ? PLACEMENT_LEVELS.indexOf(current) : -1;
   return (
-    <Link
-      href="/learn"
-      aria-label="Salir"
-      className="flex h-10 w-10 items-center justify-center rounded-full text-stone-400 active:bg-stone-800"
-    >
-      <IconClose size={20} />
-    </Link>
+    <div className="grid grid-cols-4 items-end gap-2" role="img" aria-label={current ? `Tu nivel: ${current}` : "Niveles de A1 a B2"}>
+      {PLACEMENT_LEVELS.map((level, i) => (
+        <div key={level} className="space-y-2">
+          <div
+            className={`font-display flex justify-center rounded-xl pt-2 text-sm font-bold ${
+              i === at
+                ? "bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/25"
+                : i < at
+                  ? "bg-amber-500/20 text-amber-200"
+                  : "bg-stone-800/80 text-stone-400"
+            }`}
+            style={{ height: `${2.5 + i * 1.25}rem` }}
+          >
+            {level}
+          </div>
+          <p className={`h-7 text-center text-[11px] leading-tight ${i === at ? "text-amber-300" : "text-stone-500"}`}>
+            {LEVEL_NAME[level]}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function HowStep({ icon, title, meta, text }: { icon: ReactNode; title: string; meta: string; text: string }) {
+  return (
+    <li className="flex gap-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-stone-800 text-amber-400">{icon}</span>
+      <div className="min-w-0 space-y-0.5">
+        <p className="text-sm font-semibold text-stone-100">
+          {title} <span className="font-normal text-stone-500">· {meta}</span>
+        </p>
+        <p className="text-sm leading-relaxed text-stone-400">{text}</p>
+      </div>
+    </li>
   );
 }
 
@@ -206,117 +247,178 @@ function Intro({
         Object.entries(report.skills).map(([k, [correct, total]]) => [k, { correct, total }])
       )
     : null;
+  const savedStage = saved
+    ? saved.phase === "test"
+      ? `Parte 1 · bloque ${saved.blocks.length + 1} (${saved.level})`
+      : "Parte 2 · expresión escrita y oral"
+    : null;
 
   return (
-    <div className="animate-fade-in mx-auto max-w-xl space-y-6 pb-8">
-      <ExitButton />
-      <div className="space-y-3">
-        <p className={EYEBROW}>Examen de nivel · opcional</p>
-        <h1 className="font-display text-4xl leading-none font-bold tracking-tight">¿Qué nivel tienes?</h1>
-        <p className="text-stone-400">
-          Un examen adaptativo de A1 a B2, al estilo de Goethe y telc. Al final tienes tu nivel, un
-          perfil por destrezas y por dónde seguir.
-        </p>
-      </div>
-
-      {saved && (
-        <div className="space-y-3 rounded-2xl border border-amber-500/30 bg-amber-950/30 p-4">
-          <p className="text-sm text-amber-200">Tienes un examen a medias.</p>
-          <button onClick={onResume} className={PRIMARY_BTN}>
-            Continuar donde lo dejé
-            <IconArrowRight />
-          </button>
-        </div>
-      )}
-
-      {lastLevel && !saved && (
-        <div className="space-y-4 rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
-          <div className="flex items-baseline justify-between">
-            <p className="text-sm text-stone-400">Tu último resultado</p>
-            {lastAt && (
-              <p className="font-mono text-xs text-stone-500">
-                {new Date(lastAt).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}
+    <div className="animate-fade-in grid grid-cols-1 gap-6 pb-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+      <div className="min-w-0 space-y-6">
+        <section className="overflow-hidden rounded-3xl border border-stone-800 bg-gradient-to-br from-stone-900 via-stone-900/60 to-amber-950/40 p-6 sm:p-8">
+          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_15rem] xl:items-end">
+            <div className="space-y-4">
+              <p className={EYEBROW}>Examen de nivel · opcional</p>
+              <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl">
+                ¿Qué nivel de alemán tienes?
+              </h1>
+              <p className="max-w-md text-stone-400">
+                Un examen adaptativo de A1 a B2, al estilo de Goethe y telc. Sabrás tu nivel, tus puntos
+                fuertes y por dónde seguir.
               </p>
-            )}
+              <ul className="flex flex-wrap gap-2">
+                {["≈ 15 min", "4 destrezas", "Se adapta a ti", "Corrección con IA"].map((chip) => (
+                  <li key={chip} className="rounded-full border border-stone-700/80 px-3 py-1 text-xs text-stone-300">
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <LevelScale current={lastLevel} />
           </div>
-          <p className="text-stone-200">
-            Empiezas en <span className="font-display text-2xl font-bold text-amber-400">{lastLevel}</span>
-            {report?.writing && <span className="ml-3 text-sm text-stone-400">Escritura {report.writing}</span>}
-            {report?.speaking && <span className="ml-3 text-sm text-stone-400">Oral {report.speaking}</span>}
-          </p>
-          {skills && <SkillBars totals={skills} />}
-        </div>
-      )}
+        </section>
 
-      <div className="space-y-3 rounded-2xl border border-stone-800 bg-stone-900/50 p-5 text-sm text-stone-300">
-        <div className="flex gap-3">
-          <span className="font-mono text-amber-400">1</span>
-          <p>
-            <span className="font-semibold text-stone-100">Comprensión</span> (5–10 min): gramática,
-            vocabulario, lectura y audio. Sube o baja de nivel según aciertes. Necesitas sonido.
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <span className="font-mono text-amber-400">2</span>
-          <p>
-            <span className="font-semibold text-stone-100">Expresión</span> (5 min, opcional): escribe
-            un texto corto y habla un minuto. La IA lo evalúa como un examinador.
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <span className="font-mono text-amber-400">3</span>
-          <p>
-            No corrige sobre la marcha. Si no sabes algo, pulsa «No lo sé»: adivinar te pondría en un
-            nivel que no es el tuyo. Puedes salir y seguir luego.
-          </p>
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        <p className="font-semibold text-stone-100">¿Cuánto alemán sabes ahora?</p>
-        <div className="grid grid-cols-2 gap-2.5">
-          {START_OPTIONS.map((o) => (
+        {saved && (
+          <section className="flex flex-col gap-4 rounded-2xl border border-amber-500/40 bg-amber-950/30 p-5 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-amber-100">Tienes un examen a medias</p>
+              <p className="text-sm text-amber-200/70">{savedStage}</p>
+            </div>
             <button
-              key={o.title}
-              onClick={() => setChoice(o.level)}
-              aria-pressed={choice === o.level}
-              className={`rounded-2xl border p-3.5 text-left transition active:scale-[0.98] ${
-                choice === o.level
-                  ? "border-amber-500 bg-amber-500/15"
-                  : "border-stone-700 hover:border-stone-500"
-              }`}
+              onClick={onResume}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 font-bold text-stone-950 transition active:scale-[0.98]"
             >
-              <span className="block font-semibold text-stone-100">{o.title}</span>
-              <span className="mt-0.5 block text-xs text-stone-400">{o.text}</span>
+              Continuar
+              <IconArrowRight />
             </button>
-          ))}
-        </div>
+          </section>
+        )}
+
+        <section className="space-y-4">
+          <div className="space-y-1">
+            <h2 className="font-display text-2xl font-bold">¿Cuánto alemán sabes ahora?</h2>
+            <p className="text-sm text-stone-500">El examen empieza ahí y sube o baja según aciertes.</p>
+          </div>
+          <div className="grid gap-2.5 xl:grid-cols-2">
+            {START_OPTIONS.map((o) => {
+              const active = choice === o.level;
+              return (
+                <button
+                  key={o.title}
+                  onClick={() => setChoice(o.level)}
+                  aria-pressed={active}
+                  className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition active:scale-[0.99] ${
+                    active ? "border-amber-500 bg-amber-500/10" : "border-stone-800 bg-stone-900/40 hover:border-stone-600"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${
+                      active ? "border-amber-500 bg-amber-500 text-stone-950" : "border-stone-600"
+                    }`}
+                  >
+                    {active && <IconCheck size={12} />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="font-semibold text-stone-100">{o.title}</span>
+                      <span className={`shrink-0 font-mono text-[11px] ${active ? "text-amber-300" : "text-stone-500"}`}>
+                        {o.level ? `desde ${o.level}` : "sin examen"}
+                      </span>
+                    </span>
+                    <span className="mt-1 block text-sm text-stone-400">{o.text}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {choice === null ? (
+          <div className="space-y-2">
+            <button onClick={onBeginner} className={PRIMARY_BTN}>
+              Empezar la ruta en A1
+              <IconArrowRight />
+            </button>
+            <button onClick={() => onStart("A1")} className={SECONDARY_BTN}>
+              Hacer el examen igualmente
+            </button>
+          </div>
+        ) : (
+          <button onClick={() => choice && onStart(choice)} disabled={choice === undefined} className={PRIMARY_BTN}>
+            {choice === undefined ? "Elige una opción para empezar" : saved ? "Empezar uno nuevo" : "Empezar el examen"}
+            {choice !== undefined && <IconArrowRight />}
+          </button>
+        )}
       </div>
 
-      {choice === null ? (
-        <div className="space-y-2">
-          <button onClick={onBeginner} className={PRIMARY_BTN}>
-            Empezar en A1
-            <IconArrowRight />
-          </button>
-          <button onClick={() => onStart("A1")} className={SECONDARY_BTN}>
-            Hacer el examen igualmente
-          </button>
-        </div>
-      ) : (
-        <button
-          onClick={() => choice && onStart(choice)}
-          disabled={choice === undefined}
-          className={PRIMARY_BTN}
-        >
-          {saved ? "Empezar de nuevo" : "Empezar el examen"}
-          <IconArrowRight />
-        </button>
-      )}
+      <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
+        {lastLevel && (
+          <section className="space-y-4 rounded-3xl border border-stone-800 bg-stone-900/50 p-5">
+            <div className="flex items-baseline justify-between">
+              <p className={EYEBROW}>Tu último resultado</p>
+              {lastAt && (
+                <p className="font-mono text-xs text-stone-500">
+                  {new Date(lastAt).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="font-display text-5xl leading-none font-bold text-amber-400">{lastLevel}</span>
+              <div>
+                <p className="font-semibold text-stone-100">{LEVEL_NAME[lastLevel]}</p>
+                <p className="text-sm text-stone-500">
+                  {report?.mastered ? "Has superado todo el examen" : "Tu ruta empieza aquí"}
+                </p>
+              </div>
+            </div>
+            {(report?.writing || report?.speaking) && (
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ["Escrito", report.writing],
+                    ["Oral", report.speaking],
+                  ] as const
+                ).map(([label, level]) => (
+                  <div key={label} className="rounded-xl bg-stone-900 px-3 py-2">
+                    <p className="text-xs text-stone-500">{label}</p>
+                    <p className="font-display text-lg font-bold text-violet-300">{level ?? "—"}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {skills && <SkillBars totals={skills} />}
+          </section>
+        )}
 
-      <Link href="/learn" className="block text-center text-sm text-stone-500 hover:text-stone-300">
-        Ahora no
-      </Link>
+        <section className="space-y-5 rounded-3xl border border-stone-800 p-5">
+          <p className={EYEBROW}>Cómo funciona</p>
+          <ol className="space-y-4">
+            <HowStep
+              icon={<IconCards />}
+              title="Comprensión"
+              meta="5–10 min"
+              text="Gramática, vocabulario, lectura y audio. Sube o baja de nivel según aciertes. Necesitas sonido."
+            />
+            <HowStep
+              icon={<IconMic />}
+              title="Expresión"
+              meta="5 min · opcional"
+              text="Escribes un texto corto y hablas un minuto. La IA lo evalúa como un examinador."
+            />
+            <HowStep
+              icon={<IconChart />}
+              title="Resultado"
+              meta="al momento"
+              text="Tu nivel, un perfil por destrezas y qué practicar. Tu ruta empieza ahí."
+            />
+          </ol>
+          <p className="rounded-2xl bg-stone-900 p-4 text-sm leading-relaxed text-stone-400">
+            <span className="font-semibold text-stone-200">Consejo:</span> si no sabes algo, pulsa «No lo
+            sé». Adivinar te pondría en un nivel que no es el tuyo. Puedes salir y seguir luego.
+          </p>
+        </section>
+      </aside>
     </div>
   );
 }
@@ -386,10 +488,22 @@ function QuestionView({
 
   return (
     <div className="animate-fade-in mx-auto max-w-xl space-y-5 pb-8">
-      <div className="flex items-center gap-3">
-        <ExitButton />
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <p className={EYEBROW}>
+            Bloque {blockNumber} · {SKILL_LABEL[question.skill]}
+          </p>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-xs text-stone-500">
+              {position + 1}/{size}
+            </span>
+            <span className="rounded-full bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">
+              {level}
+            </span>
+          </div>
+        </div>
         <div
-          className="h-2 flex-1 overflow-hidden rounded-full bg-stone-800"
+          className="h-2 overflow-hidden rounded-full bg-stone-800"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={size}
@@ -397,14 +511,7 @@ function QuestionView({
         >
           <div className="h-full rounded-full bg-amber-500 transition-all" style={{ width: `${(position / size) * 100}%` }} />
         </div>
-        <span className="rounded-full bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">
-          {level}
-        </span>
       </div>
-
-      <p className={EYEBROW}>
-        Bloque {blockNumber} · {SKILL_LABEL[question.skill]} · {position + 1}/{size}
-      </p>
 
       {question.passage && (
         <blockquote lang="de" className="rounded-2xl border border-stone-800 bg-stone-900/60 p-4 text-[17px] leading-relaxed text-stone-100">
@@ -468,7 +575,6 @@ function PartOneDone({
 }) {
   return (
     <div className="animate-fade-in mx-auto max-w-xl space-y-6 pb-8">
-      <ExitButton />
       <div className="space-y-2">
         <p className={EYEBROW}>Parte 1 completada</p>
         <h1 className="font-display text-3xl leading-tight font-bold">
@@ -620,7 +726,6 @@ function WritingStep({
 
   return (
     <div className="animate-fade-in mx-auto max-w-xl space-y-5 pb-8">
-      <ExitButton />
       <TaskCard eyebrow="Parte 2 · Expresión escrita" task={task} unit="palabras" />
 
       {result ? (
@@ -720,7 +825,6 @@ function SpeakingStep({
   if (result) {
     return (
       <div className="animate-fade-in mx-auto max-w-xl space-y-5 pb-8">
-        <ExitButton />
         <TaskCard eyebrow="Parte 2 · Expresión oral" task={task} unit="segundos" />
         <EvalCard result={result} />
       </div>
@@ -729,7 +833,6 @@ function SpeakingStep({
 
   return (
     <div className="animate-fade-in mx-auto max-w-xl space-y-5 pb-8">
-      <ExitButton />
       <TaskCard eyebrow="Parte 2 · Expresión oral" task={task} unit="segundos" />
 
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-stone-800 bg-stone-900/50 p-6">
@@ -802,120 +905,138 @@ function ResultView({ progress, onRestart }: { progress: Progress; onRestart: ()
   const uniqueTips = tips.filter((t, i) => tips.findIndex((o) => o.text === t.text) === i);
 
   return (
-    <div className="animate-fade-in mx-auto max-w-xl space-y-6 pb-8">
-      <ExitButton />
-      <div className="space-y-4 rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-950/60 to-amber-950/10 p-6 text-center">
-        <p className="font-mono text-[11px] tracking-[0.2em] text-amber-300/80 uppercase">
-          {outcome.mastered ? "Has superado todo el examen" : "Empiezas en"}
-        </p>
-        <p className="font-display animate-pop text-7xl leading-none font-bold text-amber-400">{outcome.level}</p>
-        <p className="text-stone-300">
-          {outcome.mastered
-            ? "Has acertado casi todo, incluso en B2. Repasa B2 para pulir los detalles."
-            : START_TEXT[outcome.level]}
-        </p>
-        <p className="text-sm text-stone-400">
-          {outcome.mastered
-            ? "Nivel que ya dominas: B2"
-            : known
-              ? `Nivel que ya dominas: ${known}`
-              : "Empiezas desde la base: perfecto para construir bien."}
-        </p>
+    <div className="animate-fade-in grid grid-cols-1 gap-6 pb-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+      <div className="min-w-0 space-y-6">
+        <section className="overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-950/70 via-stone-900/70 to-stone-900/30 p-6 sm:p-8">
+          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_15rem] xl:items-end">
+            <div className="space-y-3">
+              <p className="font-mono text-[11px] tracking-[0.2em] text-amber-300/80 uppercase">
+                {outcome.mastered ? "Has superado todo el examen" : "Tu resultado · empiezas en"}
+              </p>
+              <div className="flex items-end gap-4">
+                <span className="font-display animate-pop text-7xl leading-none font-bold text-amber-400 sm:text-8xl">
+                  {outcome.level}
+                </span>
+                <span className="pb-2 text-lg font-semibold text-stone-200">{LEVEL_NAME[outcome.level]}</span>
+              </div>
+              <p className="max-w-md text-stone-300">
+                {outcome.mastered
+                  ? "Has acertado casi todo, incluso en B2. Repasa B2 para pulir los detalles."
+                  : START_TEXT[outcome.level]}
+              </p>
+              <p className="text-sm text-stone-400">
+                {outcome.mastered
+                  ? "Nivel que ya dominas: B2"
+                  : known
+                    ? `Nivel que ya dominas: ${known}`
+                    : "Empiezas desde la base: perfecto para construir bien."}
+              </p>
+            </div>
+            <LevelScale current={outcome.level} />
+          </div>
+        </section>
+
+        <section className="space-y-3 rounded-3xl border border-stone-800 bg-stone-900/50 p-5">
+          <p className="font-display text-lg font-bold">Tu perfil</p>
+          <SkillBars totals={totals} />
+          {(writing || speaking) && (
+            <div className="grid grid-cols-2 gap-2 border-t border-stone-800 pt-4">
+              {(
+                [
+                  ["Expresión escrita", writing],
+                  ["Expresión oral", speaking],
+                ] as const
+              ).map(([label, result]) => (
+                <div key={label} className="rounded-xl bg-stone-900 px-3 py-2.5">
+                  <p className="text-xs text-stone-500">{label}</p>
+                  <p className="font-display text-2xl font-bold text-violet-300">{result?.level ?? "—"}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-2.5">
+          <p className="font-display text-lg font-bold">Qué practicar</p>
+          {uniqueTips.length ? (
+            uniqueTips.map((t) => (
+              <Link
+                key={t.text}
+                href={t.href}
+                className="flex items-center gap-3 rounded-2xl border border-stone-800 bg-stone-900/40 p-4 transition hover:border-stone-600"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-stone-100">{t.label}</span>
+                  <span className="block text-sm text-stone-400">{t.text}</span>
+                </span>
+                <IconArrowRight className="shrink-0 text-stone-500" />
+              </Link>
+            ))
+          ) : (
+            <p className="text-sm text-stone-400">
+              Vas equilibrado en todas las destrezas. Sigue la ruta desde {outcome.level}.
+            </p>
+          )}
+        </section>
+
+        <div className="space-y-2">
+          <button onClick={() => router.push("/learn")} className={PRIMARY_BTN}>
+            Empezar en {outcome.level}
+            <IconArrowRight />
+          </button>
+          <p className="text-center text-xs text-stone-500">Los niveles anteriores siguen abiertos por si quieres repasar.</p>
+        </div>
       </div>
 
-      <section className="space-y-3 rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
-        <p className="font-semibold text-stone-100">Tu perfil</p>
-        <SkillBars totals={totals} />
+      <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
+        <section className="space-y-3 rounded-3xl border border-stone-800 p-5">
+          <p className={EYEBROW}>Recorrido del examen</p>
+          {progress.blocks.map((b, i) => {
+            const { correct, scored } = blockScore(b.answers);
+            const passed = blockPassed(b);
+            return (
+              <div key={`${b.level}-${i}`} className="flex items-center gap-3 text-sm">
+                <span className="w-8 font-mono font-bold text-stone-300">{b.level}</span>
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-800">
+                  <div
+                    className={`h-full rounded-full ${passed ? "bg-emerald-500" : "bg-rose-500/70"}`}
+                    style={{ width: `${scored ? (correct / scored) * 100 : 0}%` }}
+                  />
+                </div>
+                <span className="w-10 text-right font-mono text-stone-400">
+                  {correct}/{scored}
+                </span>
+                <span className={passed ? "text-emerald-400" : "text-stone-600"}>
+                  {passed ? <IconCheck size={14} /> : <IconClose size={14} />}
+                </span>
+              </div>
+            );
+          })}
+          <p className="pt-1 text-xs text-stone-500">Se aprueba un nivel con el 75% de aciertos.</p>
+        </section>
+
         {(writing || speaking) && (
-          <div className="flex gap-3 border-t border-stone-800 pt-3">
-            {writing && (
-              <div className="flex-1 rounded-xl bg-stone-900 p-3">
-                <p className="text-xs text-stone-500">Expresión escrita</p>
-                <p className="font-display text-2xl font-bold text-violet-300">{writing.level}</p>
-              </div>
-            )}
-            {speaking && (
-              <div className="flex-1 rounded-xl bg-stone-900 p-3">
-                <p className="text-xs text-stone-500">Expresión oral</p>
-                <p className="font-display text-2xl font-bold text-violet-300">{speaking.level}</p>
-              </div>
-            )}
-          </div>
-        )}
-      </section>
-
-      <section className="space-y-2 rounded-2xl border border-stone-800 bg-stone-900/50 p-4">
-        <p className="font-semibold text-stone-100">Recorrido del examen</p>
-        {progress.blocks.map((b, i) => {
-          const { correct, scored } = blockScore(b.answers);
-          const passed = blockPassed(b);
-          return (
-            <div key={`${b.level}-${i}`} className="flex items-center gap-3 text-sm">
-              <span className="w-8 font-mono font-bold text-stone-300">{b.level}</span>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-800">
-                <div
-                  className={`h-full rounded-full ${passed ? "bg-emerald-500" : "bg-rose-500/70"}`}
-                  style={{ width: `${scored ? (correct / scored) * 100 : 0}%` }}
-                />
-              </div>
-              <span className="w-10 text-right font-mono text-stone-400">
-                {correct}/{scored}
-              </span>
-              <span className={passed ? "text-emerald-400" : "text-stone-600"}>
-                {passed ? <IconCheck size={14} /> : <IconClose size={14} />}
-              </span>
+          <details className="group rounded-3xl border border-stone-800 p-5">
+            <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-stone-100">
+              <IconEdit size={16} />
+              <span className="flex-1">Correcciones de tu texto y tu voz</span>
+              <IconChevronRight size={16} className="text-stone-500 transition group-open:rotate-90" />
+            </summary>
+            <div className="mt-4 space-y-4">
+              {writing && <EvalCard result={writing} />}
+              {speaking && <EvalCard result={speaking} />}
             </div>
-          );
-        })}
-        <p className="pt-1 text-xs text-stone-500">Se aprueba un nivel con el 75% de aciertos.</p>
-      </section>
-
-      {(writing || speaking) && (
-        <details className="group rounded-2xl border border-stone-800 bg-stone-900/30 p-4">
-          <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-stone-100">
-            <IconEdit size={16} />
-            Correcciones de tu texto y tu voz
-          </summary>
-          <div className="mt-4 space-y-4">
-            {writing && <EvalCard result={writing} />}
-            {speaking && <EvalCard result={speaking} />}
-          </div>
-        </details>
-      )}
-
-      <section className="space-y-2.5">
-        <p className="font-semibold text-stone-100">Qué practicar</p>
-        {uniqueTips.length ? (
-          uniqueTips.map((t) => (
-            <Link
-              key={t.text}
-              href={t.href}
-              className="flex items-center gap-3 rounded-2xl border border-stone-800 p-3.5 transition hover:border-stone-600"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-stone-100">{t.label}</span>
-                <span className="block text-sm text-stone-400">{t.text}</span>
-              </span>
-              <IconArrowRight className="shrink-0 text-stone-500" />
-            </Link>
-          ))
-        ) : (
-          <p className="text-sm text-stone-400">
-            Vas equilibrado en todas las destrezas. Sigue la ruta desde {outcome.level}.
-          </p>
+          </details>
         )}
-      </section>
 
-      <div className="space-y-2">
-        <button onClick={() => router.push("/learn")} className={PRIMARY_BTN}>
-          Empezar en {outcome.level}
-          <IconArrowRight />
-        </button>
-        <p className="text-center text-xs text-stone-500">Los niveles anteriores siguen abiertos por si quieres repasar.</p>
-        <button onClick={onRestart} className="block w-full pt-2 text-center text-sm text-stone-500 hover:text-stone-300">
+        <button
+          onClick={onRestart}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-stone-800 py-3 text-sm text-stone-400 transition hover:border-stone-600 hover:text-stone-200"
+        >
+          <IconRepeat size={14} />
           Repetir el examen
         </button>
-      </div>
+      </aside>
     </div>
   );
 }
