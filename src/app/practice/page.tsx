@@ -86,7 +86,7 @@ function PracticeContent() {
   }
 
   return (
-    <div className="animate-fade-in mx-auto max-w-2xl space-y-4 pb-28">
+    <div className="animate-fade-in mx-auto max-w-2xl space-y-4">
       <div className="flex items-center gap-3">
         <Link
           href="/learn"

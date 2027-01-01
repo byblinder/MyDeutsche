@@ -170,7 +170,7 @@ function StepContent() {
   }
 
   return (
-    <div className="animate-fade-in mx-auto max-w-2xl space-y-5 pb-28">
+    <div className="animate-fade-in mx-auto max-w-2xl space-y-5">
       <div className="flex items-center gap-3">
         <Link
           href="/learn"

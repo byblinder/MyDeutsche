@@ -5,6 +5,7 @@ import { speakGerman } from "@/lib/speech";
 import { haptic } from "@/lib/feedback";
 import { isTypedCorrect, type Exercise } from "@/lib/exercises";
 import SpeakButton from "@/components/SpeakButton";
+import BottomBar from "@/components/BottomBar";
 
 export type QuizResult = { correct: number; total: number };
 
@@ -177,8 +178,8 @@ export default function QuizRunner({
         )}
       </div>
 
-      <div
-        className={`fixed inset-x-0 bottom-0 z-50 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-colors ${
+      <BottomBar
+        className={`z-50 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-colors ${
           checked === null
             ? "border-stone-800 bg-stone-950"
             : checked
@@ -220,7 +221,7 @@ export default function QuizRunner({
             {checked === null ? "Comprobar" : "Continuar"}
           </button>
         </div>
-      </div>
+      </BottomBar>
     </div>
   );
 }

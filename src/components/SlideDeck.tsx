@@ -5,6 +5,7 @@ import { speakGerman } from "@/lib/speech";
 import { haptic } from "@/lib/feedback";
 import GermanText, { ExplainLine, SpanishText, plain } from "@/components/GermanText";
 import { IconVolume } from "@/components/icons";
+import BottomBar from "@/components/BottomBar";
 import type { Ex, Slide } from "@/data/visual/slides";
 
 function say(text: string) {
@@ -351,14 +352,14 @@ export default function SlideDeck({
         </span>
       </div>
 
-      <div key={i} className="animate-slide-in pb-28">
+      <div key={i} className="animate-slide-in">
         <SlideBody
           slide={slide}
           onAnswered={(ok) => setAnswered((a) => ({ ...a, [i]: ok }))}
         />
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-stone-800 bg-stone-950 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <BottomBar className="z-50 border-t border-stone-800 bg-stone-950 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-2xl">
           <button
             disabled={needsAnswer}
@@ -372,7 +373,7 @@ export default function SlideDeck({
             {last ? "¡Entendido! Vamos a practicar" : "Siguiente"}
           </button>
         </div>
-      </div>
+      </BottomBar>
     </div>
   );
 }

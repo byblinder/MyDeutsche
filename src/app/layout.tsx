@@ -59,13 +59,13 @@ export default async function RootLayout({
       lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className="flex min-h-dvh flex-col bg-stone-950 text-stone-100">
+      <body className="group/body flex min-h-dvh flex-col bg-stone-950 text-stone-100">
         <LanguageProvider initialLocale={locale}>
         <AuthProvider>
           <LocaleSync />
           <NavBar />
           <main className="w-full flex-1 sm:pl-60">
-            <div className="mx-auto w-full max-w-7xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 sm:px-8 sm:pb-10 sm:pt-8">
+            <div className="mx-auto w-full max-w-7xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] group-has-[[data-bottom-nav]]/body:pb-28 sm:px-8 sm:pb-10 sm:pt-8 sm:group-has-[[data-bottom-nav]]/body:pb-10">
               {children}
             </div>
           </main>

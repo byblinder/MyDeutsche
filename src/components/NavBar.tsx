@@ -207,6 +207,7 @@ export default function NavBar() {
 
       {/* Mobile floating island: icons only, the page title already names the section */}
       <nav
+        data-bottom-nav={focus ? undefined : ""}
         className={`fixed inset-x-0 bottom-0 z-40 justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:hidden ${focus ? "hidden" : "flex"}`}
       >
         <div className="flex items-center gap-1 rounded-full border border-stone-800 bg-stone-900/95 p-1.5 shadow-2xl shadow-black/60 backdrop-blur">
