@@ -277,6 +277,13 @@ function PronunciationContent() {
     }));
   const average = scored.length ? scored.reduce((n, h) => n + h.score, 0) / scored.length : null;
   const checks = hasResult && transcript ? compareWords(current.text, transcript) : [];
+  const showResult = hasResult && Boolean(transcript);
+
+  // On a phone the result lands below the recorder: bring it into view, only as far as needed.
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showResult) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [showResult, transcript]);
   const phraseAttempts = current
     ? history
         .filter((h) => h.phrase === current.text && h.transcript !== null)
@@ -322,7 +329,7 @@ function PronunciationContent() {
               </button>
             </div>
 
-            <div className="space-y-3 bg-[radial-gradient(ellipse_at_top,rgb(240_90_45/0.08),transparent_70%)] px-4 py-6 text-center sm:space-y-4 sm:px-10 sm:py-10">
+            <div className="space-y-2.5 bg-[radial-gradient(ellipse_at_top,rgb(240_90_45/0.08),transparent_70%)] px-4 py-5 text-center sm:space-y-4 sm:px-10 sm:py-10">
               <p className="font-display text-2xl leading-tight font-bold sm:text-5xl">
                 {current.text.split(/\s+/).map((w, i) => (
                   <button
@@ -350,7 +357,7 @@ function PronunciationContent() {
             </div>
 
             <div
-              className={`relative flex flex-col items-center gap-5 overflow-hidden border-t border-stone-800 px-4 py-8 transition-colors duration-500 sm:gap-6 sm:px-6 sm:py-10 ${
+              className={`relative flex flex-col items-center gap-4 overflow-hidden border-t border-stone-800 px-4 py-6 transition-colors duration-500 sm:gap-6 sm:px-6 sm:py-10 ${
                 recording
                   ? "bg-[radial-gradient(ellipse_at_center,rgb(225_29_72/0.14),transparent_70%)]"
                   : "bg-[radial-gradient(ellipse_at_center,rgb(240_90_45/0.10),transparent_70%)]"
@@ -417,17 +424,8 @@ function PronunciationContent() {
 
             {hasResult && (transcript || audioUrl) && (
               <div className="space-y-4 border-t border-stone-800 p-4 sm:space-y-5 sm:p-6">
-                {audioUrl && (
-                  <AudioPlayer
-                    key={audioUrl}
-                    src={audioUrl}
-                    blob={audioBlob}
-                    durationHint={audioSeconds}
-                  />
-                )}
-
                 {transcript && (
-                  <div className="flex items-start gap-4 rounded-xl bg-stone-950 p-3 sm:gap-5 sm:p-4">
+                  <div ref={resultRef} className="flex scroll-mb-28 items-start gap-4 rounded-xl bg-stone-950 p-3 sm:gap-5 sm:p-4">
                     {score !== null && (
                       <div className="shrink-0 text-center">
                         <p
@@ -464,6 +462,15 @@ function PronunciationContent() {
                       </p>
                     </div>
                   </div>
+                )}
+
+                {audioUrl && (
+                  <AudioPlayer
+                    key={audioUrl}
+                    src={audioUrl}
+                    blob={audioBlob}
+                    durationHint={audioSeconds}
+                  />
                 )}
 
                 {analyzing && (
