@@ -85,14 +85,16 @@ function EmailSection({ email, pending }: { email: string; pending: string | nul
     const next = value.trim().toLowerCase();
     if (next === email.toLowerCase()) return setMsg({ kind: "error", text: t("account.err.sameEmail") });
     setBusy(true);
-    const { error } = await getSupabaseBrowserClient().auth.updateUser(
+    const { data, error } = await getSupabaseBrowserClient().auth.updateUser(
       { email: next },
       { emailRedirectTo: `${window.location.origin}/account` }
     );
     setBusy(false);
     if (error) return setMsg(authError(t, error.code));
     setValue("");
-    setMsg({ kind: "ok", text: t("account.email.sent") });
+    // Without email confirmation the change applies at once; otherwise a link is on its way.
+    const applied = data.user?.email?.toLowerCase() === next;
+    setMsg({ kind: "ok", text: t(applied ? "account.email.changed" : "account.email.sent") });
   }
 
   return (
