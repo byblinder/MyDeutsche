@@ -14,8 +14,7 @@ import {
   EXAM_PASS_SCORE,
 } from "@/lib/data/path";
 import { getCardsByDeckId, seedCardsForReview } from "@/lib/data/flashcards";
-import { similarityScore, speakGerman } from "@/lib/speech";
-import { useVoiceRecorder } from "@/lib/useVoiceRecorder";
+import { speakGerman } from "@/lib/speech";
 import { buildCardExercises, fromGrammar, type Exercise } from "@/lib/exercises";
 import { addXp, XP_PER_CORRECT } from "@/lib/dailyGoal";
 import { haptic } from "@/lib/feedback";
@@ -25,6 +24,7 @@ import QuizRunner, { type QuizResult } from "@/components/QuizRunner";
 import Confetti from "@/components/Confetti";
 import { splitSentences } from "@/components/GermanText";
 import SlideDeck from "@/components/SlideDeck";
+import PronunciationDrill, { type DrillPhrase } from "@/components/PronunciationDrill";
 import { SLIDES, type Slide } from "@/data/visual/slides";
 import type { Card, PathStep } from "@/lib/types/database";
 
@@ -44,6 +44,9 @@ const PHASE_LABEL: Record<Phase, string> = {
   done: "",
 };
 
+/** Enough to practise the lesson's sounds without dragging on. */
+const PRONUNCIATION_PHRASES = 5;
+
 const PRIMARY_BTN =
   "w-full rounded-2xl bg-amber-500 py-3.5 text-base font-bold text-stone-950 transition active:scale-[0.98]";
 
@@ -60,11 +63,6 @@ function StepContent() {
 
   const [vocabIndex, setVocabIndex] = useState(0);
   const [vocabFlipped, setVocabFlipped] = useState(false);
-
-  const [pronIndex, setPronIndex] = useState(0);
-  const [transcript, setTranscript] = useState("");
-  const voice = useVoiceRecorder((r) => setTranscript(r.text));
-  const listening = voice.status === "recording";
 
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<QuizResult | null>(null);
@@ -102,8 +100,12 @@ function StepContent() {
     if (allowed === false) router.replace("/learn");
   }, [allowed, router]);
 
-  const pronunciationPhrases = useMemo(
-    () => cards.filter((c) => c.example_sentence).map((c) => c.example_sentence!),
+  const pronunciationPhrases: DrillPhrase[] = useMemo(
+    () =>
+      cards
+        .filter((c) => c.example_sentence)
+        .slice(0, PRONUNCIATION_PHRASES)
+        .map((c) => ({ text: c.example_sentence!, translation: c.example_translation })),
     [cards]
   );
 
@@ -286,73 +288,7 @@ function StepContent() {
         </div>
       )}
 
-      {phase === "pronunciation" && (
-        <div className="space-y-4">
-          <p className="text-center text-xs text-stone-500">
-            Frase {pronIndex + 1} / {pronunciationPhrases.length}
-          </p>
-          <div className="rounded-3xl border border-stone-800 bg-stone-900/50 p-6 text-center">
-            <p className="mb-5 text-xl font-semibold leading-snug">
-              {pronunciationPhrases[pronIndex]}
-            </p>
-            <div className="flex items-center justify-center gap-3">
-              <SpeakButton
-                getText={() => pronunciationPhrases[pronIndex]}
-                label="Nativo"
-                stopPropagation={false}
-                className="flex items-center gap-2 rounded-full border border-sky-500/40 bg-sky-500/10 px-5 py-3 text-sm font-semibold text-sky-300 transition active:scale-95"
-              />
-              <button
-                onClick={() => {
-                  if (listening) {
-                    voice.stop();
-                  } else {
-                    setTranscript("");
-                    void voice.start();
-                  }
-                }}
-                disabled={voice.status === "transcribing"}
-                className={`rounded-full px-5 py-3 text-sm font-semibold transition active:scale-95 disabled:opacity-60 ${
-                  listening ? "animate-pulse bg-stone-700" : "bg-rose-600"
-                }`}
-              >
-                {listening ? "Parar" : voice.status === "transcribing" ? "Escuchando…" : "Repetir"}
-              </button>
-            </div>
-            {voice.error && <p className="mt-4 text-sm text-rose-400">{voice.error}</p>}
-            {transcript && (
-              <div className="mt-5 rounded-2xl bg-stone-950 p-3 text-left">
-                <p className="text-xs text-stone-500">Se reconoció:</p>
-                <p className="text-sm">{transcript}</p>
-                <p className="mt-1 text-sm font-semibold text-amber-400">
-                  {similarityScore(pronunciationPhrases[pronIndex], transcript) > 0.75
-                    ? "Bien dicho."
-                    : "Casi: escucha al nativo y repite."}
-                </p>
-              </div>
-            )}
-          </div>
-          <button
-            onClick={() => {
-              setTranscript("");
-              if (pronIndex + 1 < pronunciationPhrases.length) {
-                setPronIndex((i) => i + 1);
-              } else {
-                goNext();
-              }
-            }}
-            className={PRIMARY_BTN}
-          >
-            {pronIndex + 1 < pronunciationPhrases.length ? "Siguiente frase" : "Continuar"}
-          </button>
-          <button
-            onClick={goNext}
-            className="w-full py-2 text-sm text-stone-500 active:text-stone-300"
-          >
-            Saltar práctica de voz
-          </button>
-        </div>
-      )}
+      {phase === "pronunciation" && <PronunciationDrill phrases={pronunciationPhrases} onDone={goNext} />}
 
       {phase === "quiz" && !result && (
         <>

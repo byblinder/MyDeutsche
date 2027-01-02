@@ -12,6 +12,7 @@ import {
   blockPassed,
   levelsFrom,
   normalizeProductionEval,
+  pathOrder,
   pickBlock,
   placementStep,
   skillTotals,
@@ -156,6 +157,25 @@ describe("levelsFrom", () => {
 
   it("starts at the placed level and wraps around", () => {
     expect(levelsFrom(levels, "B1").map((l) => l.level)).toEqual(["B1", "B2", "A1", "A2"]);
+  });
+});
+
+describe("pathOrder", () => {
+  const level = (name: string, completedCount: number, percent: number) => ({ level: name, completedCount, percent });
+
+  it("follows the placement when nothing is under way", () => {
+    const levels = [level("A1", 0, 0), level("A2", 0, 0), level("B1", 0, 0), level("B2", 0, 0)];
+    expect(pathOrder(levels, "B1").map((l) => l.level)).toEqual(["B1", "B2", "A1", "A2"]);
+  });
+
+  it("keeps a level under way first after a new placement", () => {
+    const levels = [level("A1", 4, 40), level("A2", 0, 0), level("B1", 0, 0), level("B2", 0, 0)];
+    expect(pathOrder(levels, "B1").map((l) => l.level)).toEqual(["A1", "B1", "B2", "A2"]);
+  });
+
+  it("does not hold on to finished levels", () => {
+    const levels = [level("A1", 10, 100), level("A2", 0, 0), level("B1", 0, 0), level("B2", 0, 0)];
+    expect(pathOrder(levels, "B1").map((l) => l.level)).toEqual(["B1", "B2", "A1", "A2"]);
   });
 });
 

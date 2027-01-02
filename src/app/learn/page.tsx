@@ -13,7 +13,7 @@ import {
 import { countDue } from "@/lib/data/flashcards";
 import { markActiveToday } from "@/lib/data/profile";
 import { DAILY_GOAL_XP, getXp } from "@/lib/dailyGoal";
-import { isPlacementLevel, levelsFrom } from "@/lib/placement";
+import { isPlacementLevel, pathOrder } from "@/lib/placement";
 import {
   ContinueCard,
   LearnHeader,
@@ -55,8 +55,9 @@ function LearnContent() {
   );
 
   // With a placement result, the path starts at that level; lower levels
-  // stay open but only come up once everything from there on is done.
-  const ordered = useMemo(() => levelsFrom(levels, placement), [levels, placement]);
+  // stay open but only come up once everything from there on is done. A
+  // level already under way keeps priority over a newer placement.
+  const ordered = useMemo(() => pathOrder(levels, placement), [levels, placement]);
 
   const defaultLevel = useMemo(() => {
     const firstUnfinished = ordered.find((l) => l.available && l.percent < 100);

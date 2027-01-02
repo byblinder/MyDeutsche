@@ -115,6 +115,20 @@ export function levelsFrom<T extends { level: string }>(levels: T[], start: stri
   return i <= 0 ? levels : [...levels.slice(i), ...levels.slice(0, i)];
 }
 
+/**
+ * Order in which the path offers levels: from the placement result, except
+ * that a level already under way (started, not finished) always comes first,
+ * so a new placement never moves the learner off what they were doing.
+ */
+export function pathOrder<T extends { level: string; completedCount: number; percent: number }>(
+  levels: T[],
+  placement: string | null
+): T[] {
+  const ordered = levelsFrom(levels, placement);
+  const started = ordered.filter((l) => l.completedCount > 0 && l.percent < 100);
+  return [...started, ...ordered.filter((l) => !started.includes(l))];
+}
+
 /** CEFR levels the writing and speaking assessment can return. */
 export const PRODUCTION_LEVELS = ["A0", "A1", "A2", "B1", "B2", "C1"] as const;
 export type ProductionLevel = (typeof PRODUCTION_LEVELS)[number];
