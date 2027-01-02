@@ -162,6 +162,16 @@ export type Profile = {
   created_at: string;
 };
 
+export type Feedback = {
+  id: string;
+  user_id: string;
+  kind: "bug" | "idea" | "opinion";
+  message: string;
+  locale: string | null;
+  user_agent: string | null;
+  created_at: string;
+};
+
 type TableDef<Row> = {
   Row: Row;
   Insert: Partial<Row>;
@@ -185,6 +195,7 @@ export type Database = {
       profiles: TableDef<Profile>;
       api_usage: TableDef<ApiUsage>;
       blocked_email_domains: TableDef<BlockedEmailDomain>;
+      feedback: TableDef<Feedback>;
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

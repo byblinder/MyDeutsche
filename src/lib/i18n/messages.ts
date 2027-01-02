@@ -107,6 +107,18 @@ const es = {
   "account.google.only": "Es tu único método de acceso: para desvincularlo, vincula antes otro método.",
   "account.google.switch": "Para cambiar de cuenta: desvincula la actual y vincula la nueva (o vincula la nueva primero).",
   "account.google.unlinked": "Google desvinculado.",
+  "account.fb.title": "Opinión y errores",
+  "account.fb.hint": "¿Algo falla o se te ocurre una mejora? Lo leemos todo.",
+  "account.fb.bug": "Error",
+  "account.fb.idea": "Idea",
+  "account.fb.opinion": "Opinión",
+  "account.fb.phBug": "¿Qué ha pasado y dónde? Por ejemplo: «En Pronunciación, al tocar el micro no graba».",
+  "account.fb.phIdea": "¿Qué te gustaría que tuviera la app?",
+  "account.fb.phOpinion": "¿Qué te parece la app? ¿Qué cambiarías?",
+  "account.fb.send": "Enviar",
+  "account.fb.sent": "¡Gracias! Lo hemos recibido.",
+  "account.fb.error": "No se pudo enviar. Inténtalo de nuevo en un rato.",
+  "account.fb.device": "Se adjunta tu navegador y dispositivo para poder reproducir el fallo.",
 } as const;
 
 export type MessageKey = keyof typeof es;
@@ -199,6 +211,18 @@ const en: Dict = {
   "account.google.only": "It is your only way to sign in: link another method before unlinking it.",
   "account.google.switch": "To switch accounts: unlink the current one and link the new one (or link the new one first).",
   "account.google.unlinked": "Google unlinked.",
+  "account.fb.title": "Feedback and bugs",
+  "account.fb.hint": "Something broken or an idea to improve? We read everything.",
+  "account.fb.bug": "Bug",
+  "account.fb.idea": "Idea",
+  "account.fb.opinion": "Opinion",
+  "account.fb.phBug": "What happened and where? E.g. “In Pronunciation, the mic doesn't record”.",
+  "account.fb.phIdea": "What would you like the app to have?",
+  "account.fb.phOpinion": "What do you think of the app? What would you change?",
+  "account.fb.send": "Send",
+  "account.fb.sent": "Thanks! We got it.",
+  "account.fb.error": "Could not send. Please try again in a while.",
+  "account.fb.device": "Your browser and device are attached so we can reproduce the bug.",
 };
 
 const de: Dict = {
@@ -288,6 +312,18 @@ const de: Dict = {
   "account.google.only": "Das ist dein einziger Zugang: verknüpfe zuerst eine andere Methode, bevor du trennst.",
   "account.google.switch": "Zum Wechseln: aktuelles Konto trennen und das neue verknüpfen (oder zuerst das neue verknüpfen).",
   "account.google.unlinked": "Google getrennt.",
+  "account.fb.title": "Feedback und Fehler",
+  "account.fb.hint": "Funktioniert etwas nicht oder hast du eine Idee? Wir lesen alles.",
+  "account.fb.bug": "Fehler",
+  "account.fb.idea": "Idee",
+  "account.fb.opinion": "Meinung",
+  "account.fb.phBug": "Was ist passiert und wo? Z. B. „Bei Aussprache nimmt das Mikro nicht auf“.",
+  "account.fb.phIdea": "Was sollte die App noch können?",
+  "account.fb.phOpinion": "Wie gefällt dir die App? Was würdest du ändern?",
+  "account.fb.send": "Senden",
+  "account.fb.sent": "Danke! Ist angekommen.",
+  "account.fb.error": "Senden fehlgeschlagen. Versuch es später noch einmal.",
+  "account.fb.device": "Browser und Gerät werden mitgeschickt, damit wir den Fehler nachstellen können.",
 };
 
 
@@ -328,6 +364,18 @@ const fr: Partial<Dict> = {
   "account.google.only": "C'est ta seule méthode d'accès : lie-en une autre avant de dissocier.",
   "account.google.switch": "Pour changer de compte : dissocie l'actuel et lie le nouveau (ou lie d'abord le nouveau).",
   "account.google.unlinked": "Google dissocié.",
+  "account.fb.title": "Avis et bugs",
+  "account.fb.hint": "Quelque chose ne marche pas ou une idée ? On lit tout.",
+  "account.fb.bug": "Bug",
+  "account.fb.idea": "Idée",
+  "account.fb.opinion": "Avis",
+  "account.fb.phBug": "Que s'est-il passé et où ? Ex. : « Dans Prononciation, le micro n'enregistre pas ».",
+  "account.fb.phIdea": "Qu'aimerais-tu trouver dans l'app ?",
+  "account.fb.phOpinion": "Que penses-tu de l'app ? Que changerais-tu ?",
+  "account.fb.send": "Envoyer",
+  "account.fb.sent": "Merci ! Bien reçu.",
+  "account.fb.error": "Envoi impossible. Réessaie plus tard.",
+  "account.fb.device": "Ton navigateur et ton appareil sont joints pour reproduire le bug.",
 };
 
 const it: Partial<Dict> = {
@@ -367,6 +415,18 @@ const it: Partial<Dict> = {
   "account.google.only": "È il tuo unico metodo di accesso: collegane un altro prima di scollegarlo.",
   "account.google.switch": "Per cambiare account: scollega quello attuale e collega il nuovo (o collega prima il nuovo).",
   "account.google.unlinked": "Google scollegato.",
+  "account.fb.title": "Opinioni e bug",
+  "account.fb.hint": "Qualcosa non va o hai un'idea? Leggiamo tutto.",
+  "account.fb.bug": "Bug",
+  "account.fb.idea": "Idea",
+  "account.fb.opinion": "Opinione",
+  "account.fb.phBug": "Cosa è successo e dove? Es.: «In Pronuncia il microfono non registra».",
+  "account.fb.phIdea": "Cosa vorresti trovare nell'app?",
+  "account.fb.phOpinion": "Cosa pensi dell'app? Cosa cambieresti?",
+  "account.fb.send": "Invia",
+  "account.fb.sent": "Grazie! Ricevuto.",
+  "account.fb.error": "Invio non riuscito. Riprova tra un po'.",
+  "account.fb.device": "Alleghiamo browser e dispositivo per riprodurre il bug.",
 };
 
 const pt: Partial<Dict> = {
@@ -406,6 +466,18 @@ const pt: Partial<Dict> = {
   "account.google.only": "É o seu único método de acesso: associe outro antes de desassociar.",
   "account.google.switch": "Para mudar de conta: desassocie a atual e associe a nova (ou associe primeiro a nova).",
   "account.google.unlinked": "Google desassociado.",
+  "account.fb.title": "Opinião e erros",
+  "account.fb.hint": "Algo falha ou tem uma ideia? Lemos tudo.",
+  "account.fb.bug": "Erro",
+  "account.fb.idea": "Ideia",
+  "account.fb.opinion": "Opinião",
+  "account.fb.phBug": "O que aconteceu e onde? Ex.: «Em Pronúncia, o microfone não grava».",
+  "account.fb.phIdea": "O que gostaria que a app tivesse?",
+  "account.fb.phOpinion": "O que acha da app? O que mudaria?",
+  "account.fb.send": "Enviar",
+  "account.fb.sent": "Obrigado! Recebido.",
+  "account.fb.error": "Não foi possível enviar. Tente mais tarde.",
+  "account.fb.device": "O seu navegador e dispositivo são anexados para reproduzir o erro.",
 };
 
 const pl: Partial<Dict> = {
@@ -445,6 +517,18 @@ const pl: Partial<Dict> = {
   "account.google.only": "To Twoja jedyna metoda logowania: połącz inną, zanim odłączysz.",
   "account.google.switch": "Aby zmienić konto: odłącz obecne i połącz nowe (lub najpierw połącz nowe).",
   "account.google.unlinked": "Google odłączone.",
+  "account.fb.title": "Opinie i błędy",
+  "account.fb.hint": "Coś nie działa albo masz pomysł? Czytamy wszystko.",
+  "account.fb.bug": "Błąd",
+  "account.fb.idea": "Pomysł",
+  "account.fb.opinion": "Opinia",
+  "account.fb.phBug": "Co się stało i gdzie? Np. „W Wymowie mikrofon nie nagrywa”.",
+  "account.fb.phIdea": "Co chciałbyś mieć w aplikacji?",
+  "account.fb.phOpinion": "Co sądzisz o aplikacji? Co byś zmienił?",
+  "account.fb.send": "Wyślij",
+  "account.fb.sent": "Dzięki! Otrzymaliśmy.",
+  "account.fb.error": "Nie udało się wysłać. Spróbuj później.",
+  "account.fb.device": "Dołączamy przeglądarkę i urządzenie, by odtworzyć błąd.",
 };
 
 const tr: Partial<Dict> = {
@@ -484,6 +568,18 @@ const tr: Partial<Dict> = {
   "account.google.only": "Tek giriş yöntemin bu: kaldırmadan önce başka bir yöntem bağla.",
   "account.google.switch": "Hesap değiştirmek için: mevcut hesabın bağlantısını kaldır ve yenisini bağla (ya da önce yenisini bağla).",
   "account.google.unlinked": "Google bağlantısı kaldırıldı.",
+  "account.fb.title": "Görüş ve hatalar",
+  "account.fb.hint": "Bir şey çalışmıyor mu, fikrin mi var? Hepsini okuyoruz.",
+  "account.fb.bug": "Hata",
+  "account.fb.idea": "Fikir",
+  "account.fb.opinion": "Görüş",
+  "account.fb.phBug": "Ne oldu, nerede? Örn.: “Telaffuz'da mikrofon kaydetmiyor”.",
+  "account.fb.phIdea": "Uygulamada neler olsun istersin?",
+  "account.fb.phOpinion": "Uygulama hakkında ne düşünüyorsun? Neyi değiştirirdin?",
+  "account.fb.send": "Gönder",
+  "account.fb.sent": "Teşekkürler! Aldık.",
+  "account.fb.error": "Gönderilemedi. Biraz sonra tekrar dene.",
+  "account.fb.device": "Hatayı tekrarlayabilmemiz için tarayıcın ve cihazın eklenir.",
 };
 
 const ru: Partial<Dict> = {
@@ -523,6 +619,18 @@ const ru: Partial<Dict> = {
   "account.google.only": "Это твой единственный способ входа: сначала привяжи другой.",
   "account.google.switch": "Чтобы сменить аккаунт: отвяжи текущий и привяжи новый (или сначала привяжи новый).",
   "account.google.unlinked": "Google отвязан.",
+  "account.fb.title": "Отзывы и ошибки",
+  "account.fb.hint": "Что-то не работает или есть идея? Мы читаем всё.",
+  "account.fb.bug": "Ошибка",
+  "account.fb.idea": "Идея",
+  "account.fb.opinion": "Отзыв",
+  "account.fb.phBug": "Что случилось и где? Например: «В Произношении микрофон не записывает».",
+  "account.fb.phIdea": "Чего тебе не хватает в приложении?",
+  "account.fb.phOpinion": "Как тебе приложение? Что бы ты изменил?",
+  "account.fb.send": "Отправить",
+  "account.fb.sent": "Спасибо! Получили.",
+  "account.fb.error": "Не удалось отправить. Попробуй позже.",
+  "account.fb.device": "Мы прикладываем браузер и устройство, чтобы воспроизвести ошибку.",
 };
 
 /** Partial dictionaries fall back to English for any key not translated yet. */

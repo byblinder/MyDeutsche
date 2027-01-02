@@ -303,6 +303,80 @@ function LanguageSection() {
   );
 }
 
+const FEEDBACK_KINDS = ["bug", "idea", "opinion"] as const;
+type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
+const FEEDBACK_PLACEHOLDER = { bug: "account.fb.phBug", idea: "account.fb.phIdea", opinion: "account.fb.phOpinion" } as const;
+
+function FeedbackSection({ userId }: { userId: string }) {
+  const { t, locale } = useT();
+  const [kind, setKind] = useState<FeedbackKind>("bug");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<Msg>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = await getSupabaseBrowserClient()
+      .from("feedback")
+      .insert({
+        user_id: userId,
+        kind,
+        message: message.trim(),
+        locale,
+        user_agent: navigator.userAgent.slice(0, 400),
+      });
+    setBusy(false);
+    if (error) {
+      setMsg({ kind: "error", text: t("account.fb.error") });
+      return;
+    }
+    setMessage("");
+    setMsg({ kind: "ok", text: t("account.fb.sent") });
+  }
+
+  return (
+    <Section title={t("account.fb.title")} hint={t("account.fb.hint")}>
+      <form onSubmit={submit} className="space-y-3">
+        <div className="grid grid-cols-3 gap-1 rounded-xl border border-stone-800 bg-stone-950 p-1" role="radiogroup">
+          {FEEDBACK_KINDS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={kind === k}
+              onClick={() => setKind(k)}
+              className={`rounded-lg py-2 text-sm font-semibold transition ${
+                kind === k ? "bg-stone-800 text-amber-300" : "text-stone-400 hover:text-stone-200"
+              }`}
+            >
+              {t(`account.fb.${k}`)}
+            </button>
+          ))}
+        </div>
+        <textarea
+          value={message}
+          onChange={(e) => {
+            setMessage(e.target.value);
+            setMsg(null);
+          }}
+          required
+          minLength={3}
+          maxLength={2000}
+          rows={4}
+          placeholder={t(FEEDBACK_PLACEHOLDER[kind])}
+          className={`${INPUT} resize-none leading-relaxed`}
+        />
+        {kind === "bug" && <p className="text-xs text-stone-500">{t("account.fb.device")}</p>}
+        <button type="submit" disabled={busy || message.trim().length < 3} className={BTN}>
+          {t("account.fb.send")}
+        </button>
+        <Notice msg={msg} />
+      </form>
+    </Section>
+  );
+}
+
 function AccountContent() {
   const { user, signOut } = useAuth();
   const { t } = useT();
@@ -319,6 +393,7 @@ function AccountContent() {
         <EmailSection email={user.email ?? ""} />
         <PasswordSection />
         <GoogleSection identities={user.identities ?? []} />
+        <FeedbackSection userId={user.id} />
       </div>
       {/* On desktop the sidebar has its own sign-out; on mobile this is the only one. */}
       <button
