@@ -8,7 +8,7 @@ import PageHeader from "@/components/PageHeader";
 import Flag from "@/components/Flag";
 import { IconCheck, IconLogout } from "@/components/icons";
 import { useT } from "@/components/LanguageProvider";
-import { LOCALES, type Locale } from "@/lib/i18n/messages";
+import { LOCALES, type Locale, type MessageKey } from "@/lib/i18n/messages";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const INPUT =
@@ -47,7 +47,34 @@ function Notice({ msg }: { msg: Msg }) {
   );
 }
 
-function EmailSection({ email }: { email: string }) {
+/** Supabase error codes we can explain; anything else gets a generic message. */
+const AUTH_ERRORS: Record<string, MessageKey> = {
+  email_exists: "account.err.emailExists",
+  user_already_exists: "account.err.emailExists",
+  email_address_invalid: "account.err.emailInvalid",
+  over_email_send_rate_limit: "account.err.rateLimit",
+  over_request_rate_limit: "account.err.rateLimit",
+  same_password: "account.err.samePassword",
+  weak_password: "account.err.weakPassword",
+  reauthentication_not_valid: "account.err.codeInvalid",
+  identity_already_exists: "account.err.googleTaken",
+  manual_linking_disabled: "account.err.linkingDisabled",
+};
+
+function authError(t: (key: MessageKey) => string, code: string | undefined): Msg {
+  return { kind: "error", text: t((code && AUTH_ERRORS[code]) || "account.err.generic") };
+}
+
+/** Error Supabase appends to the URL when the Google linking flow fails. */
+function oauthErrorCode(): string | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  const has = (key: string) => params.get(key) ?? hash.get(key);
+  return has("error") || has("error_code") ? (has("error_code") ?? "") : null;
+}
+
+function EmailSection({ email, pending }: { email: string; pending: string | null }) {
   const { t } = useT();
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,29 +82,43 @@ function EmailSection({ email }: { email: string }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const next = value.trim().toLowerCase();
+    if (next === email.toLowerCase()) return setMsg({ kind: "error", text: t("account.err.sameEmail") });
     setBusy(true);
-    const { error } = await getSupabaseBrowserClient().auth.updateUser({ email: value.trim() });
-    setBusy(false);
-    setMsg(
-      error
-        ? { kind: "error", text: error.message }
-        : { kind: "ok", text: t("account.email.sent") }
+    const { error } = await getSupabaseBrowserClient().auth.updateUser(
+      { email: next },
+      { emailRedirectTo: `${window.location.origin}/account` }
     );
-    if (!error) setValue("");
+    setBusy(false);
+    if (error) return setMsg(authError(t, error.code));
+    setValue("");
+    setMsg({ kind: "ok", text: t("account.email.sent") });
   }
 
   return (
     <Section title={t("account.email.title")} hint={`${t("account.email.current")}: ${email}`}>
+      {pending && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-sm">
+          <p className="text-amber-100">
+            {t("account.email.pending")} <span className="font-semibold">{pending}</span>
+          </p>
+          <p className="mt-1 text-xs text-amber-200/70">{t("account.email.both")}</p>
+        </div>
+      )}
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
         <input
           type="email"
           required
+          autoComplete="email"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setMsg(null);
+          }}
           placeholder={t("account.email.new")}
           className={INPUT}
         />
-        <button disabled={busy || !value} className={`${BTN} shrink-0`}>
+        <button disabled={busy || !value.trim()} className={`${BTN} shrink-0`}>
           {t("account.email.change")}
         </button>
       </form>
@@ -90,6 +131,10 @@ function PasswordSection() {
   const { t } = useT();
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
+  const [show, setShow] = useState(false);
+  // Set when Supabase asks to confirm the change with a code sent by email.
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
 
@@ -97,26 +142,74 @@ function PasswordSection() {
     e.preventDefault();
     if (pw.length < 8) return setMsg({ kind: "error", text: t("account.pw.min") });
     if (pw !== pw2) return setMsg({ kind: "error", text: t("account.pw.mismatch") });
+    const supabase = getSupabaseBrowserClient();
     setBusy(true);
-    const { error } = await getSupabaseBrowserClient().auth.updateUser({ password: pw });
-    setBusy(false);
-    setMsg(error ? { kind: "error", text: error.message } : { kind: "ok", text: t("account.pw.ok") });
-    if (!error) {
-      setPw("");
-      setPw2("");
+    const { error } = await supabase.auth.updateUser(
+      needsCode ? { password: pw, nonce: code.trim() } : { password: pw }
+    );
+    if (error?.code === "reauthentication_needed") {
+      const sent = await supabase.auth.reauthenticate();
+      setBusy(false);
+      if (sent.error) return setMsg(authError(t, sent.error.code));
+      setNeedsCode(true);
+      setMsg({ kind: "ok", text: t("account.pw.code") });
+      return;
     }
+    setBusy(false);
+    if (error) return setMsg(authError(t, error.code));
+    setPw("");
+    setPw2("");
+    setCode("");
+    setNeedsCode(false);
+    setMsg({ kind: "ok", text: t("account.pw.ok") });
   }
 
+  const inputType = show ? "text" : "password";
   return (
-    <Section title={t("account.pw.title")}>
+    <Section title={t("account.pw.title")} hint={t("account.pw.min")}>
       <form onSubmit={submit} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder={t("account.pw.new")} autoComplete="new-password" className={INPUT} />
-          <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder={t("account.pw.repeat")} autoComplete="new-password" className={INPUT} />
+          <input
+            type={inputType}
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+            placeholder={t("account.pw.new")}
+            autoComplete="new-password"
+            minLength={8}
+            className={INPUT}
+          />
+          <input
+            type={inputType}
+            value={pw2}
+            onChange={(e) => setPw2(e.target.value)}
+            placeholder={t("account.pw.repeat")}
+            autoComplete="new-password"
+            className={INPUT}
+          />
         </div>
-        <button disabled={busy || !pw} className={BTN}>
-          {t("account.pw.save")}
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          className="text-xs font-semibold text-stone-400 transition hover:text-stone-200"
+        >
+          {show ? t("account.pw.hide") : t("account.pw.show")}
         </button>
+        {needsCode && (
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder={t("account.pw.codePh")}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+            className={`${INPUT} font-mono tracking-[0.3em]`}
+          />
+        )}
+        <div>
+          <button disabled={busy || !pw || !pw2 || (needsCode && !code.trim())} className={BTN}>
+            {needsCode ? t("account.pw.confirm") : t("account.pw.save")}
+          </button>
+        </div>
       </form>
       <Notice msg={msg} />
     </Section>
@@ -126,32 +219,42 @@ function PasswordSection() {
 function GoogleSection({ identities }: { identities: UserIdentity[] }) {
   const { t } = useT();
   const google = identities.find((i) => i.provider === "google");
+  const onlyMethod = identities.length < 2;
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<Msg>(null);
+  const [msg, setMsg] = useState<Msg>(() => {
+    const code = oauthErrorCode();
+    return code === null ? null : authError(t, code);
+  });
   const googleEmail = (google?.identity_data as { email?: string } | undefined)?.email;
+
+  // Drop the error Supabase left in the URL so a reload does not show it again.
+  useEffect(() => {
+    if (oauthErrorCode() !== null) window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   async function link() {
     setBusy(true);
+    setMsg(null);
     const { error } = await getSupabaseBrowserClient().auth.linkIdentity({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/account` },
     });
+    // On success the browser is already on its way to Google.
     if (error) {
       setBusy(false);
-      setMsg({ kind: "error", text: error.message });
+      setMsg(authError(t, error.code));
     }
   }
 
   async function unlink() {
-    if (!google) return;
+    if (!google || onlyMethod) return;
     setBusy(true);
-    const { error } = await getSupabaseBrowserClient().auth.unlinkIdentity(google);
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.auth.unlinkIdentity(google);
+    // The session still lists the old identities until it is refreshed.
+    if (!error) await supabase.auth.refreshSession();
     setBusy(false);
-    setMsg(
-      error
-        ? { kind: "error", text: error.message }
-        : { kind: "ok", text: t("account.google.unlinked") }
-    );
+    setMsg(error ? authError(t, error.code) : { kind: "ok", text: t("account.google.unlinked") });
   }
 
   return (
@@ -165,30 +268,19 @@ function GoogleSection({ identities }: { identities: UserIdentity[] }) {
           : t("account.google.notLinked")
       }
     >
-      <div className="flex flex-wrap gap-3">
-        {google ? (
-          <>
-            <button onClick={unlink} disabled={busy} className={BTN_GHOST}>
-              {t("account.google.unlink")}
-            </button>
-            <button onClick={link} disabled={busy} className={BTN_GHOST}>
-              {t("account.google.other")}
-            </button>
-          </>
+      {google ? (
+        onlyMethod ? (
+          <p className="text-sm text-stone-400">{t("account.google.only")}</p>
         ) : (
-          <button onClick={link} disabled={busy} className={BTN}>
-            {t("account.google.link")}
+          <button onClick={unlink} disabled={busy} className={BTN_GHOST}>
+            {t("account.google.unlink")}
           </button>
-        )}
-      </div>
-      {google && identities.length < 2 && (
-        <p className="text-xs text-stone-500">
-          {t("account.google.only")}
-        </p>
+        )
+      ) : (
+        <button onClick={link} disabled={busy} className={BTN}>
+          {t("account.google.link")}
+        </button>
       )}
-      <p className="text-xs text-stone-600">
-        {t("account.google.switch")}
-      </p>
       <Notice msg={msg} />
     </Section>
   );
@@ -390,7 +482,7 @@ function AccountContent() {
       />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <LanguageSection />
-        <EmailSection email={user.email ?? ""} />
+        <EmailSection email={user.email ?? ""} pending={user.new_email ?? null} />
         <PasswordSection />
         <GoogleSection identities={user.identities ?? []} />
         <FeedbackSection userId={user.id} />
